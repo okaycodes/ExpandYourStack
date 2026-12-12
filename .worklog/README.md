@@ -33,13 +33,13 @@ The first command should list the commits for that decision. The second should s
 
 ## About your build
 
-| | |
-|---|---|
-| Stack you built in | |
-| Interface (API, CLI, UI, other) | |
-| Coding agent(s) and model(s) | |
-| LLM used in the agent feature | |
-| Extensions built, if any | |
+|                                 |     |
+| ------------------------------- | --- |
+| Stack you built in              |     |
+| Interface (API, CLI, UI, other) |     |
+| Coding agent(s) and model(s)    |     |
+| LLM used in the agent feature   |     |
+| Extensions built, if any        |     |
 
 ## Decisions
 
@@ -61,7 +61,7 @@ Copy the block below once per decision.
 
 ### Example
 
-*Delete this example before you submit.*
+_Delete this example before you submit._
 
 ### D1. Use one shared formatter config instead of editor defaults
 
