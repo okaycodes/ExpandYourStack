@@ -1,8 +1,8 @@
 # Expand Your Stack — Build Plan
 
 **Target:** Complete the core hackathon solution within 24 hours.  
-**Status:** Planned; implementation has not started.  
-**Last updated:** 2026-12-12
+**Status:** Step 1 implementation in progress; local server verification pending.
+**Last updated:** 2026-12-13
 
 Use this as the working plan. Check off items as they are completed. If the scope or a decision changes, update the relevant step and add a dated note under [Plan changes](#plan-changes).
 
@@ -10,7 +10,7 @@ Use this as the working plan. Check off items as they are completed. If the scop
 
 - **Backend and primary stack:** Python 3.12 with FastAPI.
 - **Browser UI:** Jinja templates, HTMX, and CSS. No TypeScript, React Native, or Flutter in the core build.
-- **Persistence:** SQLite for one local demo learner, accessed through SQLAlchemy 2.0 with Alembic-managed migrations. Store the database at `instance/app.db` and keep it out of Git.
+- **Persistence:** SQLite for one local demo learner, accessed through SQLAlchemy 2.x with Alembic-managed migrations. Store the database at `instance/app.db` and keep it out of Git.
 - **Skill source:** the supplied [`skills.json`](skills.json), loaded as the catalog for skills and graph-backed search.
 - **Agent provider:** OpenAI through the official Python SDK and Responses API. Read `OPENAI_API_KEY` and optional `OPENAI_MODEL` from the environment; default the model to `gpt-6-luna`.
 - **Demo goal:** “Build a task-tracker REST API with Python/FastAPI,” starting from an editable JavaScript/TypeScript/React.js learner profile.
@@ -21,17 +21,19 @@ Use this as the working plan. Check off items as they are completed. If the scop
 
 ### 1. Start the app and dashboard shell — 2 hours
 
-- [ ] Set up a Python virtual environment and dependency list for FastAPI, Uvicorn, Jinja2, form handling, and the OpenAI SDK.
-- [ ] Create the FastAPI entry point, health route, base Jinja layout, empty dashboard, and CSS.
-- [ ] Serve a local HTMX asset so dashboard interactions do not depend on a CDN.
-- [ ] Add the local run instructions to the project README as the commands become known.
+- [x] Set up the Python dependency list for FastAPI, Uvicorn, Jinja2, form handling, SQLAlchemy, and the OpenAI SDK.
+- [x] Create the FastAPI entry point and minimal SQLAlchemy engine for `instance/app.db`.
+- [x] Create a `/health` route that reports database readiness with HTTP 200 or 503.
+- [x] Create the base Jinja layout, branded empty dashboard, and CSS.
+- [x] Serve a local HTMX asset so dashboard interactions do not depend on a CDN.
+- [x] Add the local run instructions to the project README as the commands become known.
 
 **Done when:** the app starts locally and the browser displays the dashboard shell.
 
 ### 2. Load the graph and persist the learner profile — 3 hours
 
 - [ ] Load skill IDs, names, and parent links from `skills.json`.
-- [ ] Create SQLite storage for the single learner's goal, profile skills, proficiency levels, years of experience, goal requirements, and completed steps.
+- [ ] Create SQLAlchemy models and Alembic migrations for the single learner's goal, profile skills, proficiency levels, years of experience, goal requirements, and completed steps.
 - [ ] Seed an editable demo profile with JavaScript, TypeScript, and React.js skills and the task-tracker API goal.
 - [ ] Add profile editing for skills, levels, experience, and goal.
 
@@ -118,4 +120,5 @@ The initial path order is fixed for the demo goal. Skills added later enter the 
 | Date | Change | Reason |
 |---|---|---|
 | 2026-12-12 | Initial plan recorded. | Lock the 24-hour core scope and provide a checklist for implementation and demo readiness. |
+| 2026-12-13 | Move minimal SQLAlchemy engine setup and database-aware health check into step 1; keep models and Alembic migrations in step 2. | The owner chose for `/health` to report database readiness, so the engine must exist in the initial app shell. |
 

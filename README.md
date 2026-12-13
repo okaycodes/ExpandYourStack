@@ -6,6 +6,17 @@ This repo contains the info to get you started with this challenge and submit yo
 
 Questions go to the [#hackathon-2026](https://proxify.slack.com/archives/C0CM2646JDD) channel in the network Slack.
 
+## Run the application locally
+
+The project uses Python 3.12 and [uv](https://docs.astral.sh/uv/). From the repository root, install the locked dependencies and start the development server:
+
+```sh
+uv sync
+uv run uvicorn app.main:app --reload
+```
+
+Open <http://127.0.0.1:8000/> for the dashboard. The database readiness endpoint is <http://127.0.0.1:8000/health>.
+
 ## Your distance and stacks
 
 Your distance (close, medium, or far) and available stacks are on your dashboard in the Proxify Hackathons app. Pick one stack for your solution and start building with it.

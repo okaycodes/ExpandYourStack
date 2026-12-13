@@ -97,10 +97,21 @@ The first command should list the commits for that decision. The second should s
 - **Area:** database architecture
 - **Context:** the build plan called for direct `sqlite3` access, while the architecture specified SQLAlchemy and Alembic. The project needs one consistent persistence approach and a defined local database location.
 - **Options considered:** use Python's built-in `sqlite3` directly with hand-managed schema changes; use SQLAlchemy for database access and Alembic for versioned schema migrations.
-- **Choice:** use SQLAlchemy 2.0 and Alembic with SQLite, storing the local database at `instance/app.db` and ignoring the database file in Git.
+- **Choice:** use SQLAlchemy 2.x and Alembic with SQLite, storing the local database at `instance/app.db` and ignoring the database file in Git.
 - **Why:** SQLAlchemy provides the agreed database access layer, while Alembic provides explicit, repeatable schema migrations. The trade-off is learning and maintaining those tools rather than issuing SQL directly through `sqlite3`.
 - **Agent's role:** the agent explained the distinction and updated the architecture and build plan to match my choice.
 - **Commits:** `35b2fd3` (architecture, build plan, `.gitignore`, and this entry). This commit does not have a `Decision: D5` trailer.
+
+### D6. Make application health depend on SQLite readiness
+
+- **When:** 2026-12-13
+- **Area:** application behavior and operations
+- **Context:** the initial app shell needs a health endpoint, and a successful response should indicate that the app can use its configured database.
+- **Options considered:** report only that the web process is running; include a SQLite connectivity check in readiness.
+- **Choice:** have `GET /health` return HTTP 200 when SQLite is reachable and HTTP 503 when it is unavailable. Set up the minimal SQLAlchemy engine in the app-shell step; keep models and migrations in the persistence step.
+- **Why:** a readiness response that checks the database communicates whether the initial application dependencies are available. The trade-off is bringing minimal database setup into the first build step.
+- **Agent's role:** the agent identified the sequencing dependency and asked me to choose; I chose database-aware readiness and HTTP 503 on failure.
+- **Commits:** pending (implement the route and engine with the `Decision: D6` trailer).
 
 ## Anything else
 

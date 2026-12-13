@@ -18,7 +18,7 @@ The architecture prioritises clear feature boundaries, maintainability, and simp
 | Browser interactions  | HTMX           |
 | Styling               | CSS            |
 | Database              | SQLite         |
-| ORM                   | SQLAlchemy 2.0 |
+| ORM                   | SQLAlchemy 2.x |
 | Migrations            | Alembic        |
 | AI integration        | OpenAI API     |
 | Testing               | pytest         |
@@ -157,7 +157,7 @@ Feature-specific templates remain within their owning feature. Configure Jinja t
 
 Use SQLite as the initial database, stored at `instance/app.db`. The database file is local runtime data and must be ignored by Git.
 
-Use SQLAlchemy 2.0 for ORM models, queries, relationships and sessions.
+Use SQLAlchemy's 2.x ORM API for models, queries, relationships and sessions.
 
 Shared database infrastructure owns:
 
