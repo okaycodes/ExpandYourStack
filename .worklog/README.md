@@ -88,7 +88,7 @@ The first command should list the commits for that decision. The second should s
 - **Choice:** use `grill-with-docs`, `to-spec`, `to-tickets`, TDD implementation, and `code-review` for each feature, with the workflow documented in `AGENTS.md`.
 - **Why:** the sequence makes design and acceptance explicit before implementation, keeps slices verifiable, and gives each feature a red-green test loop and a final review.
 - **Agent's role:** I installed Matt Pocock's skills and chose this sequence. The agent translated the agreed workflow and project-specific constraints into `AGENTS.md`.
-- **Commits:** pending (record this entry and `AGENTS.md` together; add the `Decision: D4` trailer).
+- **Commits:** `e6ff127` (skills, skill lock, initial `AGENTS.md`, and this entry), `35b2fd3` (expanded `AGENTS.md`). These commits do not have `Decision: D4` trailers.
 - **Looking back:** use the installed skill instructions as the detailed process reference and keep this project guidance focused on how they apply here.
 
 ### D5. Use SQLAlchemy and Alembic for SQLite persistence
@@ -100,7 +100,7 @@ The first command should list the commits for that decision. The second should s
 - **Choice:** use SQLAlchemy 2.0 and Alembic with SQLite, storing the local database at `instance/app.db` and ignoring the database file in Git.
 - **Why:** SQLAlchemy provides the agreed database access layer, while Alembic provides explicit, repeatable schema migrations. The trade-off is learning and maintaining those tools rather than issuing SQL directly through `sqlite3`.
 - **Agent's role:** the agent explained the distinction and updated the architecture and build plan to match my choice.
-- **Commits:** pending (record this entry with the aligned documentation and `.gitignore`; add the `Decision: D5` trailer).
+- **Commits:** `35b2fd3` (architecture, build plan, `.gitignore`, and this entry). This commit does not have a `Decision: D5` trailer.
 
 ## Anything else
 
