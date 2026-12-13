@@ -1,0 +1,11 @@
+[project]
+name = "expandyourstack"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168.0",
+    "jinja2>=3.1.6",
+    "openai>=3.68.0",
+    "python-multipart>=0.0.34",
+    "uvicorn[standard]>=0.56.0",
+]
