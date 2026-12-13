@@ -79,6 +79,18 @@ The first command should list the commits for that decision. The second should s
 - **Commits:** `107576d`, `0d99ffd` (existing plan/setup commits; no decision trailers)
 - **Looking back:** I would keep the uv setup and timeboxed plan. These entries are retrospective; future decisions will be logged with their implementation and tagged in the commit message.
 
+### D4. Use a documented feature workflow with Matt Pocock's skills and TDD
+
+- **When:** day 2
+- **Area:** development process and agent guidance
+- **Context:** I wanted to build the application while learning Python and make the AI engineering process visible and repeatable.
+- **Options considered:** implement features directly from the build plan; use a consistent workflow that clarifies each feature, defines test seams, breaks work into vertical slices, and implements behavior test-first.
+- **Choice:** use `grill-with-docs`, `to-spec`, `to-tickets`, TDD implementation, and `code-review` for each feature, with the workflow documented in `AGENTS.md`.
+- **Why:** the sequence makes design and acceptance explicit before implementation, keeps slices verifiable, and gives each feature a red-green test loop and a final review.
+- **Agent's role:** I installed Matt Pocock's skills and chose this sequence. The agent translated the agreed workflow and project-specific constraints into `AGENTS.md`.
+- **Commits:** pending (record this entry and `AGENTS.md` together; add the `Decision: D4` trailer).
+- **Looking back:** use the installed skill instructions as the detailed process reference and keep this project guidance focused on how they apply here.
+
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.
