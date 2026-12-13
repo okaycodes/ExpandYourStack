@@ -91,6 +91,17 @@ The first command should list the commits for that decision. The second should s
 - **Commits:** pending (record this entry and `AGENTS.md` together; add the `Decision: D4` trailer).
 - **Looking back:** use the installed skill instructions as the detailed process reference and keep this project guidance focused on how they apply here.
 
+### D5. Use SQLAlchemy and Alembic for SQLite persistence
+
+- **When:** day 2
+- **Area:** database architecture
+- **Context:** the build plan called for direct `sqlite3` access, while the architecture specified SQLAlchemy and Alembic. The project needs one consistent persistence approach and a defined local database location.
+- **Options considered:** use Python's built-in `sqlite3` directly with hand-managed schema changes; use SQLAlchemy for database access and Alembic for versioned schema migrations.
+- **Choice:** use SQLAlchemy 2.0 and Alembic with SQLite, storing the local database at `instance/app.db` and ignoring the database file in Git.
+- **Why:** SQLAlchemy provides the agreed database access layer, while Alembic provides explicit, repeatable schema migrations. The trade-off is learning and maintaining those tools rather than issuing SQL directly through `sqlite3`.
+- **Agent's role:** the agent explained the distinction and updated the architecture and build plan to match my choice.
+- **Commits:** pending (record this entry with the aligned documentation and `.gitignore`; add the `Decision: D5` trailer).
+
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.

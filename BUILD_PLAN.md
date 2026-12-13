@@ -8,9 +8,9 @@ Use this as the working plan. Check off items as they are completed. If the scop
 
 ## Locked decisions
 
-- **Backend and primary stack:** Python 3.11+ with FastAPI.
+- **Backend and primary stack:** Python 3.12 with FastAPI.
 - **Browser UI:** Jinja templates, HTMX, and CSS. No TypeScript, React Native, or Flutter in the core build.
-- **Persistence:** SQLite for one local demo learner; use Python's built-in `sqlite3` module.
+- **Persistence:** SQLite for one local demo learner, accessed through SQLAlchemy 2.0 with Alembic-managed migrations. Store the database at `instance/app.db` and keep it out of Git.
 - **Skill source:** the supplied [`skills.json`](skills.json), loaded as the catalog for skills and graph-backed search.
 - **Agent provider:** OpenAI through the official Python SDK and Responses API. Read `OPENAI_API_KEY` and optional `OPENAI_MODEL` from the environment; default the model to `gpt-6-luna`.
 - **Demo goal:** “Build a task-tracker REST API with Python/FastAPI,” starting from an editable JavaScript/TypeScript/React.js learner profile.

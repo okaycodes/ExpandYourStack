@@ -1,0 +1,228 @@
+# Architecture
+
+## 1. Overview
+
+The application follows a **feature-first modular monolith** architecture using Python and FastAPI.
+
+Each business capability owns its application logic, persistence operations, and feature-specific templates. Shared infrastructure provides database connectivity, configuration, and reusable presentation resources.
+
+The architecture prioritises clear feature boundaries, maintainability, and simplicity appropriate to the hackathon scope.
+
+## 2. Technology stack
+
+| Concern               | Technology     |
+| --------------------- | -------------- |
+| Language              | Python 3.12    |
+| Web framework         | FastAPI        |
+| Templates             | Jinja2         |
+| Browser interactions  | HTMX           |
+| Styling               | CSS            |
+| Database              | SQLite         |
+| ORM                   | SQLAlchemy 2.0 |
+| Migrations            | Alembic        |
+| AI integration        | OpenAI API     |
+| Testing               | pytest         |
+| Dependency management | uv             |
+
+## 3. Project structure
+
+```text
+app/
+├── main.py
+│
+├── core/
+│   ├── config.py
+│   ├── database.py
+│   ├── dependencies.py
+│   └── exceptions.py
+│
+├── domain/
+│   └── skill_graph.py
+│
+├── features/
+│   ├── skill_profile/
+│   ├── gap_analysis/
+│   ├── learning_paths/
+│   ├── progress/
+│   └── agent/
+│
+└── shared/
+    ├── templates/
+    │   ├── base.html
+    │   ├── layouts/
+    │   └── components/
+    │
+    └── static/
+        ├── css/
+        ├── js/
+        └── images/
+
+alembic/
+├── versions/
+└── env.py
+
+instance/
+└── (local application data; ignored by Git)
+
+tests/
+├── conftest.py
+└── features/
+
+docs/
+├── domain/
+├── specifications/
+└── adr/
+
+skills.json
+alembic.ini
+AGENTS.md
+ARCHITECTURE.md
+BUILD_PLAN.md
+README.md
+pyproject.toml
+.worklog/
+└── README.md
+```
+
+Create modules and supporting files as needed rather than introducing empty scaffolding prematurely.
+
+## 4. Feature boundaries
+
+Each feature owns its business logic and implementation details.
+
+| Feature          | Responsibility                                                              |
+| ---------------- | --------------------------------------------------------------------------- |
+| `skill_profile`  | User skills, proficiency levels, experience and learning goals.             |
+| `gap_analysis`   | Identify missing skills by comparing profiles against target requirements.  |
+| `learning_paths` | Generate ordered learning steps based on identified gaps and prerequisites. |
+| `progress`       | Track completed steps, next actions and learning path changes.              |
+| `agent`          | Provide LLM-powered assistance and contextual recommendations.              |
+
+Features communicate through explicit service interfaces. Avoid direct dependencies on another feature's internal repositories or implementation details.
+
+## 5. Feature module conventions
+
+A feature may contain:
+
+```text
+feature_name/
+├── router.py
+├── service.py
+├── repository.py
+├── models.py
+├── schemas.py
+└── templates/
+    └── feature_name/
+```
+
+Responsibilities:
+
+- `router.py`: HTTP endpoints and HTMX responses.
+- `service.py`: Business logic and orchestration.
+- `repository.py`: Feature-specific database operations.
+- `models.py`: SQLAlchemy models.
+- `schemas.py`: Data validation and contracts.
+- `templates/`: Feature-specific pages and partials.
+
+Only introduce modules that the feature actually needs.
+
+## 6. Shared infrastructure
+
+### Core
+
+`app/core/` contains application-wide technical infrastructure:
+
+- Configuration and environment settings.
+- Database engine and session management.
+- Shared FastAPI dependencies.
+- Application-level exceptions.
+
+### Domain
+
+`app/domain/` contains shared domain concepts and rules.
+
+The supplied `skills.json` remains the initial source of the skill taxonomy. A dedicated skill graph component loads and validates it, providing skill lookup and prerequisite information.
+
+Keep taxonomy data separate from user-specific skill records.
+
+### Shared presentation
+
+`app/shared/templates/` contains reusable layouts and components.
+
+`app/shared/static/` contains global CSS, JavaScript and images.
+
+Feature-specific templates remain within their owning feature. Configure Jinja to discover both shared and feature template directories.
+
+## 7. Database architecture
+
+Use SQLite as the initial database, stored at `instance/app.db`. The database file is local runtime data and must be ignored by Git.
+
+Use SQLAlchemy 2.0 for ORM models, queries, relationships and sessions.
+
+Shared database infrastructure owns:
+
+- Engine creation.
+- Declarative model base.
+- Session factory and lifecycle.
+
+Feature modules own their respective models and persistence operations.
+
+Use Alembic for schema migrations. All feature models must be discoverable through Alembic's shared metadata configuration.
+
+Use synchronous database sessions initially. Keep the database path independent of the process's working directory.
+
+## 8. Application and presentation flow
+
+FastAPI routers handle HTTP requests, validation and responses.
+
+Business logic belongs in feature services, not routers.
+
+Jinja renders full pages and reusable partials. HTMX handles browser interactions and partial page updates.
+
+Business services should remain independent of HTTP and presentation concerns.
+
+## 9. Agent architecture
+
+The agent integrates with the OpenAI API but does not own core business rules.
+
+- Skill gap calculations remain deterministic.
+- Learning path generation follows application-defined rules.
+- Progress is maintained by application services.
+- The agent can provide explanations, recommendations and contextual assistance.
+
+Handle API failures, unavailable credentials, network errors and invalid responses gracefully.
+
+Core functionality must remain usable when the LLM is unavailable.
+
+## 10. Testing
+
+Use pytest and organise tests by feature.
+
+Prioritise testing:
+
+- Feature business logic.
+- Skill graph operations.
+- Gap analysis and learning path generation.
+- Progress tracking and reconciliation.
+- Database persistence.
+- HTTP and HTMX behavior.
+- Agent success and failure scenarios.
+
+Use an isolated test database. Avoid requiring live OpenAI API calls in the default test suite.
+
+## 11. Architectural principles
+
+1. Prefer feature ownership over global technical-layer organisation.
+2. Keep business logic independent of HTTP and presentation.
+3. Share infrastructure, not feature-specific business logic.
+4. Use explicit interfaces between features.
+5. Keep deterministic functionality independent of LLM availability.
+6. Avoid premature abstractions and unnecessary dependencies.
+7. Preserve existing data and Git history.
+8. Introduce architectural changes only when justified by actual requirements.
+
+## 12. Future considerations
+
+Potential future changes include PostgreSQL support, dynamic skill taxonomy management, additional agent capabilities and additional client interfaces.
+
+These are not current implementation requirements.
