@@ -1,0 +1,121 @@
+# Expand Your Stack — Build Plan
+
+**Target:** Complete the core hackathon solution within 24 hours.  
+**Status:** Planned; implementation has not started.  
+**Last updated:** 2026-12-12
+
+Use this as the working plan. Check off items as they are completed. If the scope or a decision changes, update the relevant step and add a dated note under [Plan changes](#plan-changes).
+
+## Locked decisions
+
+- **Backend and primary stack:** Python 3.11+ with FastAPI.
+- **Browser UI:** Jinja templates, HTMX, and CSS. No TypeScript, React Native, or Flutter in the core build.
+- **Persistence:** SQLite for one local demo learner; use Python's built-in `sqlite3` module.
+- **Skill source:** the supplied [`skills.json`](skills.json), loaded as the catalog for skills and graph-backed search.
+- **Agent provider:** OpenAI through the official Python SDK and Responses API. Read `OPENAI_API_KEY` and optional `OPENAI_MODEL` from the environment; default the model to `gpt-6-luna`.
+- **Demo goal:** “Build a task-tracker REST API with Python/FastAPI,” starting from an editable JavaScript/TypeScript/React.js learner profile.
+- **Core path order:** Python → API → REST API → FastAPI → SQL → SQLite → Docker. These are skill graph entries; the initial learning order is an explicit goal sequence, not an assumption that every taxonomy parent is a prerequisite.
+- **Deferred extension:** A Kotlin Android client is out of the 24-hour core. If pursued later, place it in `android/`, keep the existing repo, and first confirm it fits the assigned-stack rules. A mobile client will need a JSON API in addition to the v1 server-rendered interface.
+
+## Build steps
+
+### 1. Start the app and dashboard shell — 2 hours
+
+- [ ] Set up a Python virtual environment and dependency list for FastAPI, Uvicorn, Jinja2, form handling, and the OpenAI SDK.
+- [ ] Create the FastAPI entry point, health route, base Jinja layout, empty dashboard, and CSS.
+- [ ] Serve a local HTMX asset so dashboard interactions do not depend on a CDN.
+- [ ] Add the local run instructions to the project README as the commands become known.
+
+**Done when:** the app starts locally and the browser displays the dashboard shell.
+
+### 2. Load the graph and persist the learner profile — 3 hours
+
+- [ ] Load skill IDs, names, and parent links from `skills.json`.
+- [ ] Create SQLite storage for the single learner's goal, profile skills, proficiency levels, years of experience, goal requirements, and completed steps.
+- [ ] Seed an editable demo profile with JavaScript, TypeScript, and React.js skills and the task-tracker API goal.
+- [ ] Add profile editing for skills, levels, experience, and goal.
+
+**Done when:** the profile displays graph-backed skills, can be edited, and survives a browser reload and app restart.
+
+### 3. Implement graph-backed gap analysis — 3 hours
+
+- [ ] Seed the goal requirements with Python, API, REST API, FastAPI, SQL, SQLite, and Docker from the supplied graph.
+- [ ] Calculate gaps from required skill IDs against the learner's current and completed skills.
+- [ ] Add a skill search backed by `skills.json` and controls to add or remove goal requirements.
+- [ ] Recalculate and display gaps immediately after profile or goal-requirement changes.
+
+**Done when:** the learner can see missing skills, add or remove a graph skill, and see the gap list update.
+
+### 4. Build the learning path and progress flow — 3 hours
+
+- [ ] Render the ordered path for the goal and clearly distinguish pending, active, and completed steps.
+- [ ] Let the learner mark a step complete; add the skill to the profile at Beginner level and 0 years of experience so it can be edited later.
+- [ ] Show the next incomplete step after a completion.
+- [ ] When requirements change, keep completion for retained skills, remove excluded steps, add new steps as pending, and recalculate the next step.
+
+**Done when:** step completion and path changes persist and produce the expected next step.
+
+### 5. Complete the visual dashboard — 3 hours
+
+- [ ] Keep profile, goal/gaps, learning path/progress, and the agent action visible in one responsive dashboard.
+- [ ] Use HTMX forms and partial responses for profile edits, graph search, requirement changes, and progress actions.
+- [ ] Add clear empty, loading, success, and error states; keep the UI legible at demo screen-recording size.
+
+**Done when:** the five capabilities can be followed on screen without using API documentation or a separate client.
+
+### 6. Add the OpenAI learning coach and failure fallback — 3 hours
+
+- [ ] Add a “Create a practice challenge” action for the next incomplete skill.
+- [ ] Send only the current skills, goal, and next skill to OpenAI; return a short, contextual practice task in the dashboard.
+- [ ] Handle missing credentials, timeout, provider/API errors, and empty output with a clearly labeled local fallback challenge.
+- [ ] Keep the deterministic gap and progress logic in Python; the model provides coaching, not authoritative path state.
+
+**Done when:** the live response changes the learner experience, and a simulated provider failure returns useful fallback guidance without breaking the dashboard.
+
+### 7. Verify, document, and prepare the demo — 3 hours plus 4-hour buffer
+
+- [ ] Verify profile edits persist after reload and app restart.
+- [ ] Verify graph search, gap recalculation, add/remove behavior, path ordering, step completion, and path-change behavior.
+- [ ] Verify OpenAI success plus missing-key, timeout, error, and empty-response fallbacks.
+- [ ] Finish the README with the stack and exact local setup/run instructions.
+- [ ] Record decisions in [`.worklog/README.md`](.worklog/README.md) as they are implemented; tag relevant commits with `Decision: Dn` trailers and preserve Git history.
+- [ ] Check that no API key, token, `.env` value, personal path, email, or account ID is committed or included in submitted logs.
+- [ ] Rehearse a screen-only demo under three minutes covering profile → gaps → path → progress/path update → agent.
+- [ ] Use the remaining four hours for integration fixes and demo rehearsal; do not start optional Kotlin work until all core acceptance items pass.
+
+**Done when:** the local run guide works, the full five-capability walkthrough is reliable, and the submission materials are ready.
+
+## Interfaces and behavior
+
+The v1 product is a server-rendered browser app. Jinja returns complete pages; HTMX requests return page fragments. Keep business logic in Python services so a future JSON API can reuse it.
+
+- `GET /` — dashboard.
+- `GET /skills/search?q=...` — graph-backed skill suggestions.
+- `POST /profile` — save goal and profile skills.
+- `POST /goal/skills` — add or remove a graph skill from goal requirements.
+- `POST /progress/{skill_id}` — complete a learning step and return the updated progress fragment.
+- `POST /agent/practice` — request a practice challenge and return the result or fallback fragment.
+
+The initial path order is fixed for the demo goal. Skills added later enter the path as pending. Retained skills keep their completion state; removed requirements disappear from the path. Marking a step complete adds it to the learner profile at Beginner / 0 years until edited.
+
+## Acceptance walkthrough
+
+1. Show the learner's current skills, levels, experience, and goal.
+2. Show the missing skills derived from the graph and add or remove one requirement.
+3. Show the learning path change to reflect that edit.
+4. Complete a step and show the updated profile and next step.
+5. Generate an OpenAI practice challenge; verify failure fallback separately with a simulated provider error.
+
+## References
+
+- Challenge requirements and submission rules: [`README.md`](README.md).
+- Supplied graph: [`skills.json`](skills.json).
+- Decision-log and commit-trailer rules: [`.worklog/README.md`](.worklog/README.md).
+- [FastAPI templates guide](https://fastapi.tiangolo.com/advanced/templates/), [HTMX documentation](https://htmx.org/docs/), and the [OpenAI Python SDK](https://github.com/openai/openai-python).
+
+## Plan changes
+
+| Date | Change | Reason |
+|---|---|---|
+| 2026-12-12 | Initial plan recorded. | Lock the 24-hour core scope and provide a checklist for implementation and demo readiness. |
+
