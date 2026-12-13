@@ -33,48 +33,54 @@ The first command should list the commits for that decision. The second should s
 
 ## About your build
 
-|                                 |     |
-| ------------------------------- | --- |
-| Stack you built in              |     |
-| Interface (API, CLI, UI, other) |     |
-| Coding agent(s) and model(s)    |     |
-| LLM used in the agent feature   |     |
-| Extensions built, if any        |     |
+|                                 |                                        |
+| ------------------------------- | -------------------------------------- |
+| Stack you built in              | Python 3.12 with FastAPI (in progress) |
+| Interface (API, CLI, UI, other) | Web UI: Jinja, HTMX, CSS               |
+| Coding agent(s) and model(s)    | Codex (GPT-6)                          |
+| LLM used in the agent feature   | OpenAI API (planned)                   |
+| Extensions built, if any        | None yet; Kotlin Android deferred      |
 
 ## Decisions
 
-Copy the block below once per decision.
-
-### D1. Title of the decision
-
-- **When:** day 1, 2, 3, 4 or 5
-- **Area:** for example architecture, data, testing, tooling, interface, agent setup
-- **Context:** what problem or question you faced
-- **Options considered:** the alternatives you weighed, at least two
-- **Choice:** what you went with
-- **Why:** the reasons, including trade-offs you accepted
-- **Agent's role:** what you asked your coding agent to do here, and where you steered, corrected or overruled it
-- **Commits:** short hashes of the commits tagged `Decision: D1`, filled in as you go
-- **Looking back:** would you decide the same way? What would you change with more time?
-
----
-
-### Example
-
-_Delete this example before you submit._
-
-### D1. Use one shared formatter config instead of editor defaults
+### D1. Format the Markdown with VS Code Prettier
 
 - **When:** day 1
-- **Area:** tooling
-- **Context:** files written by the agent and by me were formatted differently, which made diffs noisy.
-- **Options considered:** rely on editor defaults; add a formatter with a config file in the repo.
-- **Choice:** a formatter with a config file, run before every commit.
-- **Why:** clean diffs make the agent's changes easier to review. Trade-off: one extra setup step.
-- **Agent's role:** I asked the agent to add the config and reformat the repo, then checked that only whitespace changed.
-- **Commits:** `a1b2c3d`, `e4f5a6b`
-- **Looking back:** same choice. I'd set it up before the first commit next time.
+- **Area:** documentation and tooling
+- **Context:** I wanted the supplied Markdown files to use consistent table and list formatting.
+- **Options considered:** keep the supplied formatting; run my VS Code Prettier formatter on the Markdown files.
+- **Choice:** format the Markdown files with VS Code Prettier.
+- **Why:** consistent formatting is easier to scan and maintain. The trade-off was a formatting-only diff across challenge files.
+- **Agent's role:** I chose and ran the formatter in VS Code. The agent read the files but did not make this formatting change.
+- **Commits:** `88dc679` (existing formatting commit; no decision trailer)
+- **Looking back:** I would use Prettier again. I should have recorded the decision in the original commit.
+
+### D2. Use a Python-first web stack with OpenAI for the agent feature
+
+- **When:** day 2
+- **Area:** architecture, interface, and agent setup
+- **Context:** Python was the assigned build stack, and I wanted a visual UI for the five required capabilities plus an LLM feature, without making TypeScript the main implementation language.
+- **Options considered:** use FastAPI with a separate React Native or Flutter client; use FastAPI with server-rendered Jinja templates, HTMX interactions, and CSS; use a Python UI framework. For the agent, use a local-only helper or call OpenAI.
+- **Choice:** use Python 3.12 and FastAPI for application logic, Jinja for HTML, HTMX for browser interactions, CSS for styling, and OpenAI's API for the agent feature.
+- **Why:** this keeps the application and UI centered on the assigned Python stack while still providing a visual experience; OpenAI enables a contextual LLM feature. The trade-offs are server-rendered UI constraints and requiring an API key/network for live agent responses, so the app also needs a failure fallback.
+- **Agent's role:** the agent compared UI approaches and explained the options. I kept FastAPI, chose Jinja/HTMX/CSS over a TypeScript frontend, and selected OpenAI as the LLM provider.
+- **Commits:** `107576d` (plan records the stack), `71c39b2` (local HTMX asset); both predate this entry and have no decision trailer. The OpenAI integration is not implemented yet.
+- **Looking back:** this is the right scope for the deadline. Keep the deterministic product logic in Python and add the OpenAI call with a tested fallback before considering a Kotlin extension.
+
+### D3. Plan the build and establish a project-managed Python environment
+
+- **When:** day 2
+- **Area:** planning and tooling
+- **Context:** I had a target to complete the project during the weekend and I wanted to turn the requirements into an ordered build and isolate the app's dependencies. The available Python was 3.9.6, below the current OpenAI SDK's supported version.
+- **Options considered:** start coding with the available interpreter and plan as I go; define a timeboxed build plan and use uv-managed Python 3.12 with a project `.venv`.
+- **Choice:** write `BUILD_PLAN.md`, pin Python 3.12 with uv, create `.venv`, and add the initial Python dependencies before starting application code.
+- **Why:** the plan keeps the five required capabilities in scope, uv manages the project runtime, and `.venv` isolates packages. The trade-off was spending time on setup before building product features.
+- **Agent's role:** the agent drafted the build plan and initially recommended Homebrew Python. I questioned the need for a shared interpreter and chose uv. I ran the environment commands one at a time and checked their output; the agent explained each step.
+- **Commits:** `107576d`, `0d99ffd` (existing plan/setup commits; no decision trailers)
+- **Looking back:** I would keep the uv setup and timeboxed plan. These entries are retrospective; future decisions will be logged with their implementation and tagged in the commit message.
 
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.
+
+The D1, D2, and D3 implementation commits predate these decision entries. Git history has been left intact; future decision commits will use the required `Decision: Dn` trailers.
