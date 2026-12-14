@@ -1,9 +1,31 @@
+from html.parser import HTMLParser
+
 from fastapi.testclient import TestClient
 
 from app.core.database import create_database_engine, create_session_factory
 from app.core.migrations import upgrade_database
 from app.features.skill_profile.models import LearnerProfile, ProfileSkill
 from app.main import create_app
+
+
+class SkillCardParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.cards: list[str] = []
+        self._current_card: list[str] | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "article" and ("class", "skill-card") in attrs:
+            self._current_card = []
+
+    def handle_data(self, data: str) -> None:
+        if self._current_card is not None:
+            self._current_card.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "article" and self._current_card is not None:
+            self.cards.append(" ".join(" ".join(self._current_card).split()))
+            self._current_card = None
 
 
 def test_dashboard_shows_the_seeded_learner_profile(tmp_path) -> None:
@@ -14,12 +36,13 @@ def test_dashboard_shows_the_seeded_learner_profile(tmp_path) -> None:
 
     assert response.status_code == 200
     assert "Build a task-tracker REST API with Python/FastAPI" in response.text
-    assert "JavaScript" in response.text
-    assert "Intermediate" in response.text
-    assert "2 years" in response.text
-    assert "TypeScript" in response.text
-    assert "React.js" in response.text
-    assert "Basic" in response.text
+    parser = SkillCardParser()
+    parser.feed(response.text)
+    assert set(parser.cards) == {
+        "JavaScript Intermediate 2 years of experience",
+        "TypeScript Basic 0 years of experience",
+        "React.js Basic 0 years of experience",
+    }
 
 
 def test_existing_profile_is_not_reseeded_on_application_startup(tmp_path) -> None:

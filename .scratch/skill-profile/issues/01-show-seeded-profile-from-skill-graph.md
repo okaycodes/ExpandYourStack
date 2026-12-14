@@ -17,4 +17,4 @@
 
 ## Comments
 
-- Automated checks pass. Commit creation is still pending; the approval request for the implementation commit was rejected.
+- Automated checks pass. Implementation was committed as `8d4ce1c`.
