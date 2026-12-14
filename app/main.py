@@ -2,7 +2,8 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncGenerator
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.core.database import (
@@ -14,6 +15,7 @@ from app.core.migrations import upgrade_database
 from app.features.health.router import router as health_router
 from app.features.skill_catalog import SkillGraph
 from app.features.skill_profile.router import router as skill_profile_router
+from app.features.skill_profile.errors import ProfileError
 from app.features.skill_profile.service import ensure_demo_profile
 
 APP_DIRECTORY = Path(__file__).parent
@@ -41,6 +43,11 @@ def create_app(
     application.state.database_engine = engine
     application.state.session_factory = create_session_factory(engine)
     application.state.skill_graph = graph
+
+    @application.exception_handler(ProfileError)
+    async def handle_profile_error(request: Request, error: ProfileError):
+        return JSONResponse(status_code=422, content={"detail": str(error)})
+
     application.mount(
         "/static",
         StaticFiles(directory=APP_DIRECTORY / "shared" / "static"),

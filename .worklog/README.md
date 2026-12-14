@@ -135,6 +135,17 @@ The first command should list the commits for that decision. The second should s
 - **Agent's role:** the owner requested the health route move and selected `features/skill_catalog` for the graph; the agent applied both under the same feature-ownership pattern.
 - **Commits:** `8d4ce1c` (health and skill-catalog feature ownership; no `Decision: D8` trailer).
 
+### D9. Give learner profile actions separate routes and typed skill entries
+
+- **When:** 2026-12-14
+- **Area:** profile API and service boundaries
+- **Context:** one profile update handler handled saving, adding, and removing skills. It also kept each skill's ID, proficiency, and experience in parallel lists and converted service validation errors into HTTP responses.
+- **Options considered:** keep the combined form handler and move its branches into helpers; give save, add, and remove separate routes, parse skill entries into a typed schema, and keep catalog checks in the profile service.
+- **Choice:** use separate `PUT /profile`, `POST /profile/skills`, and `DELETE /profile/skills/{skill_id}` routes. Use a `Proficiency` enum and `SkillEntry` schema, inject the graph through a dependency, and handle profile errors once in app construction. Preserve the four existing proficiency levels, including Expert.
+- **Why:** each route represents one learner action, skill attributes travel together as one validated entry, and the router no longer owns catalog or persistence rules. The trade-off is changing the save method from POST to PUT and requiring the HTMX interactions for the new action routes.
+- **Agent's role:** the owner proposed the target boundaries and confirmed preserving Expert and graph validation for removal. The agent implemented the routes, schemas, dependencies, service functions, and tests.
+- **Commits:** pending; include `Decision: D9` in the implementing commit.
+
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.

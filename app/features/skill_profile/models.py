@@ -2,6 +2,7 @@ from sqlalchemy import CheckConstraint, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
+from app.features.skill_profile.schemas import Proficiency
 
 
 class LearnerProfile(Base):
@@ -20,7 +21,9 @@ class ProfileSkill(Base):
     __tablename__ = "profile_skills"
     __table_args__ = (
         CheckConstraint(
-            "proficiency_level IN ('Basic', 'Intermediate', 'Advanced', 'Expert')",
+            "proficiency_level IN ("
+            + ", ".join(repr(level.value) for level in Proficiency)
+            + ")",
             name="ck_profile_skills_proficiency_level",
         ),
         CheckConstraint(

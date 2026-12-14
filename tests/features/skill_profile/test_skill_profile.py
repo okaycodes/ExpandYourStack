@@ -81,7 +81,7 @@ def test_dashboard_provides_a_prefilled_goal_edit_form(tmp_path) -> None:
         response = client.get("/")
 
     assert response.status_code == 200
-    assert 'action="/profile"' in response.text
+    assert 'hx-put="/profile"' in response.text
     assert 'name="goal"' in response.text
     assert "Build a task-tracker REST API with Python/FastAPI" in response.text
     assert "Save profile" in response.text
@@ -108,23 +108,16 @@ def test_dashboard_offers_skills_from_catalog_to_add(tmp_path) -> None:
         response = client.get("/")
 
     assert response.status_code == 200
-    assert 'name="add_skill_id"' in response.text
+    assert 'hx-post="/profile/skills"' in response.text
+    assert 'hx-delete="/profile/skills/9"' in response.text
+    assert 'name="skill_id"' in response.text
     assert '<option value="33">Node.js</option>' in response.text
 
 
 def test_learner_can_add_a_skill_from_the_catalog_selector(tmp_path) -> None:
     test_app = create_app(database_path=tmp_path / "learner.db")
-    form_data = {
-        "goal": "Build a task-tracker REST API with Python/FastAPI",
-        "skill_ids": ["7", "26", "9"],
-        "proficiency_levels": ["Intermediate", "Basic", "Basic"],
-        "years_experience": ["2", "0", "0"],
-        "add_skill_id": "33",
-        "add_skill": "1",
-    }
-
     with TestClient(test_app) as client:
-        response = client.post("/profile", data=form_data)
+        response = client.post("/profile/skills", data={"skill_id": "33"})
 
     assert response.status_code == 200
     parser = SkillCardParser()
@@ -167,7 +160,15 @@ def test_learner_can_update_goal_and_see_it_after_reload(tmp_path) -> None:
     updated_goal = "Build an event-booking API with FastAPI"
 
     with TestClient(test_app) as client:
-        response = client.post("/profile", data={"goal": updated_goal})
+        response = client.put(
+            "/profile",
+            data={
+                "goal": updated_goal,
+                "skill_ids": ["7", "26", "9"],
+                "proficiency_levels": ["Intermediate", "Basic", "Basic"],
+                "years_experience": ["2", "0", "0"],
+            },
+        )
         dashboard = client.get("/")
 
     assert response.status_code == 200
@@ -180,14 +181,13 @@ def test_profile_edits_survive_application_restart(tmp_path) -> None:
     updated_goal = "Build an event-booking API with FastAPI"
     profile_data = {
         "goal": updated_goal,
-        "skills_submitted": "1",
         "skill_ids": ["7", "26", "9"],
         "proficiency_levels": ["Advanced", "Basic", "Basic"],
         "years_experience": ["5", "0", "0"],
     }
 
     with TestClient(create_app(database_path=database_path)) as client:
-        response = client.post("/profile", data=profile_data)
+        response = client.put("/profile", data=profile_data)
         assert response.status_code == 200
 
     with TestClient(create_app(database_path=database_path)) as restarted_client:
@@ -213,7 +213,7 @@ def test_learner_can_change_skill_proficiency_and_experience(tmp_path) -> None:
     }
 
     with TestClient(test_app) as client:
-        response = client.post("/profile", data=profile_data)
+        response = client.put("/profile", data=profile_data)
 
     assert response.status_code == 200
     parser = SkillCardParser()
@@ -227,15 +227,17 @@ def test_learner_can_change_skill_proficiency_and_experience(tmp_path) -> None:
 
 def test_learner_can_add_a_skill_from_the_catalog(tmp_path) -> None:
     test_app = create_app(database_path=tmp_path / "learner.db")
-    profile_data = {
-        "goal": "Build a task-tracker REST API with Python/FastAPI",
-        "skill_ids": ["7", "26", "9", "33"],
-        "proficiency_levels": ["Intermediate", "Basic", "Basic", "Advanced"],
-        "years_experience": ["2", "0", "0", "3"],
-    }
-
     with TestClient(test_app) as client:
-        response = client.post("/profile", data=profile_data)
+        client.post("/profile/skills", data={"skill_id": "33"})
+        response = client.put(
+            "/profile",
+            data={
+                "goal": "Build a task-tracker REST API with Python/FastAPI",
+                "skill_ids": ["7", "26", "9", "33"],
+                "proficiency_levels": ["Intermediate", "Basic", "Basic", "Advanced"],
+                "years_experience": ["2", "0", "0", "3"],
+            },
+        )
 
     assert response.status_code == 200
     parser = SkillCardParser()
@@ -259,7 +261,7 @@ def test_unknown_skill_is_rejected_without_changing_saved_profile(tmp_path) -> N
 
     with TestClient(test_app, raise_server_exceptions=False) as client:
         original_dashboard = client.get("/")
-        response = client.post("/profile", data=profile_data)
+        response = client.put("/profile", data=profile_data)
         saved_dashboard = client.get("/")
 
     assert response.status_code == 422
@@ -270,18 +272,9 @@ def test_unknown_skill_cannot_be_removed_to_bypass_catalog_validation(
     tmp_path,
 ) -> None:
     test_app = create_app(database_path=tmp_path / "learner.db")
-    profile_data = {
-        "goal": "This invalid update must not be saved",
-        "skills_submitted": "1",
-        "skill_ids": ["7", "26", "9", "9999"],
-        "proficiency_levels": ["Expert", "Basic", "Basic", "Advanced"],
-        "years_experience": ["8", "0", "0", "1"],
-        "remove_skill_id": "9999",
-    }
-
     with TestClient(test_app, raise_server_exceptions=False) as client:
         original_dashboard = client.get("/")
-        response = client.post("/profile", data=profile_data)
+        response = client.delete("/profile/skills/9999")
         saved_dashboard = client.get("/")
 
     assert response.status_code == 422
@@ -290,17 +283,8 @@ def test_unknown_skill_cannot_be_removed_to_bypass_catalog_validation(
 
 def test_learner_can_remove_a_skill_from_the_profile(tmp_path) -> None:
     test_app = create_app(database_path=tmp_path / "learner.db")
-    profile_data = {
-        "goal": "Build a task-tracker REST API with Python/FastAPI",
-        "skill_ids": ["7", "26", "9"],
-        "proficiency_levels": ["Intermediate", "Basic", "Basic"],
-        "years_experience": ["2", "0", "0"],
-        "remove_skill_id": "9",
-        "add_skill_id": "92",
-    }
-
     with TestClient(test_app) as client:
-        response = client.post("/profile", data=profile_data)
+        response = client.delete("/profile/skills/9")
 
     assert response.status_code == 200
     parser = SkillCardParser()
@@ -315,7 +299,7 @@ def test_learner_can_remove_the_last_skill_from_the_profile(tmp_path) -> None:
     test_app = create_app(database_path=tmp_path / "learner.db")
 
     with TestClient(test_app) as client:
-        client.post(
+        client.put(
             "/profile",
             data={
                 "goal": "Build a task-tracker REST API with Python/FastAPI",
@@ -324,17 +308,7 @@ def test_learner_can_remove_the_last_skill_from_the_profile(tmp_path) -> None:
                 "years_experience": ["2"],
             },
         )
-        response = client.post(
-            "/profile",
-            data={
-                "goal": "Build a task-tracker REST API with Python/FastAPI",
-                "skills_submitted": "1",
-                "skill_ids": ["7"],
-                "proficiency_levels": ["Intermediate"],
-                "years_experience": ["2"],
-                "remove_skill_id": "7",
-            },
-        )
+        response = client.delete("/profile/skills/7")
 
     assert response.status_code == 200
     parser = SkillCardParser()
@@ -355,7 +329,7 @@ def test_invalid_proficiency_is_rejected_without_changing_saved_profile(
 
     with TestClient(test_app, raise_server_exceptions=False) as client:
         original_dashboard = client.get("/")
-        response = client.post("/profile", data=profile_data)
+        response = client.put("/profile", data=profile_data)
         saved_dashboard = client.get("/")
 
     assert response.status_code == 422
@@ -375,7 +349,7 @@ def test_negative_experience_is_rejected_without_changing_saved_profile(
 
     with TestClient(test_app, raise_server_exceptions=False) as client:
         original_dashboard = client.get("/")
-        response = client.post("/profile", data=profile_data)
+        response = client.put("/profile", data=profile_data)
         saved_dashboard = client.get("/")
 
     assert response.status_code == 422
@@ -391,12 +365,11 @@ def test_fractional_experience_is_rejected_without_changing_saved_profile(
         "skill_ids": ["7", "26", "9"],
         "proficiency_levels": ["Expert", "Basic", "Basic"],
         "years_experience": ["1.5", "0", "0"],
-        "skills_submitted": "1",
     }
 
     with TestClient(test_app, raise_server_exceptions=False) as client:
         original_dashboard = client.get("/")
-        response = client.post("/profile", data=profile_data)
+        response = client.put("/profile", data=profile_data)
         saved_dashboard = client.get("/")
 
     assert response.status_code == 422
@@ -412,12 +385,11 @@ def test_duplicate_skill_ids_are_rejected_without_changing_saved_profile(
         "skill_ids": ["7", "7", "26", "9"],
         "proficiency_levels": ["Expert", "Advanced", "Basic", "Basic"],
         "years_experience": ["8", "5", "0", "0"],
-        "skills_submitted": "1",
     }
 
     with TestClient(test_app, raise_server_exceptions=False) as client:
         original_dashboard = client.get("/")
-        response = client.post("/profile", data=profile_data)
+        response = client.put("/profile", data=profile_data)
         saved_dashboard = client.get("/")
 
     assert response.status_code == 422
@@ -433,12 +405,11 @@ def test_mismatched_skill_fields_are_rejected_without_changing_saved_profile(
         "skill_ids": ["7", "26"],
         "proficiency_levels": ["Expert"],
         "years_experience": ["8", "0"],
-        "skills_submitted": "1",
     }
 
     with TestClient(test_app, raise_server_exceptions=False) as client:
         original_dashboard = client.get("/")
-        response = client.post("/profile", data=profile_data)
+        response = client.put("/profile", data=profile_data)
         saved_dashboard = client.get("/")
 
     assert response.status_code == 422

@@ -3,11 +3,13 @@ from dataclasses import dataclass
 from sqlalchemy.orm import Session
 
 from app.features.skill_catalog import Skill, SkillGraph
+from app.features.skill_profile.errors import ProfileError, UnknownSkillError
 from app.features.skill_profile.models import LearnerProfile, ProfileSkill
 from app.features.skill_profile.repository import (
     get_learner_profile,
     save_learner_profile,
 )
+from app.features.skill_profile.schemas import Proficiency, SkillEntry
 
 DEMO_GOAL = "Build a task-tracker REST API with Python/FastAPI"
 
@@ -15,16 +17,15 @@ DEMO_GOAL = "Build a task-tracker REST API with Python/FastAPI"
 @dataclass(frozen=True)
 class DemoSkill:
     catalog_name: str
-    proficiency_level: str
+    proficiency: Proficiency
     years_experience: int
 
 
 DEMO_SKILLS = (
-    DemoSkill("JavaScript", "Intermediate", 2),
-    DemoSkill("TypeScript", "Basic", 0),
-    DemoSkill("React.js", "Basic", 0),
+    DemoSkill("JavaScript", Proficiency.INTERMEDIATE, 2),
+    DemoSkill("TypeScript", Proficiency.BASIC, 0),
+    DemoSkill("React.js", Proficiency.BASIC, 0),
 )
-PROFICIENCY_LEVELS = ("Basic", "Intermediate", "Advanced", "Expert")
 
 
 @dataclass(frozen=True)
@@ -48,7 +49,7 @@ def ensure_demo_profile(session: Session, graph: SkillGraph) -> None:
     profile.skills = [
         ProfileSkill(
             skill_id=graph.get_skill_by_name(demo_skill.catalog_name).id,
-            proficiency_level=demo_skill.proficiency_level,
+            proficiency_level=demo_skill.proficiency.value,
             years_experience=demo_skill.years_experience,
         )
         for demo_skill in DEMO_SKILLS
@@ -75,69 +76,76 @@ def get_learner_profile_view(
     )
 
 
-def update_learner_goal(session: Session, goal: str) -> None:
-    profile = get_learner_profile(session)
-    if profile is None:
-        raise RuntimeError("The demo learner profile has not been initialized")
-    profile.goal = goal
-    save_learner_profile(session, profile)
-
-
-def validate_profile_skill_ids(graph: SkillGraph, skill_ids: list[int]) -> None:
-    for skill_id in skill_ids:
-        try:
-            graph.get_skill(skill_id)
-        except KeyError as error:
-            raise ValueError(f"Skill {skill_id} is not in the catalog") from error
-
-
-def validate_profile_proficiency_levels(proficiency_levels: list[str]) -> None:
-    for proficiency_level in proficiency_levels:
-        if proficiency_level not in PROFICIENCY_LEVELS:
-            raise ValueError(f"Invalid proficiency level: {proficiency_level}")
-
-
-def validate_profile_experience(years_experience: list[int]) -> None:
-    if any(years < 0 for years in years_experience):
-        raise ValueError("Years of experience must be nonnegative")
-
-
-def validate_profile_skill_fields(
-    skill_ids: list[int],
-    proficiency_levels: list[str],
-    years_experience: list[int],
-) -> None:
-    if not len(skill_ids) == len(proficiency_levels) == len(years_experience):
-        raise ValueError("Each skill needs a proficiency level and years of experience")
-    if len(skill_ids) != len(set(skill_ids)):
-        raise ValueError("A skill can only appear once in the profile")
-
-
-def update_profile_skills(
+def save_profile(
     session: Session,
-    skill_ids: list[int],
-    proficiency_levels: list[str],
-    years_experience: list[int],
-) -> None:
+    graph: SkillGraph,
+    goal: str,
+    skills: list[SkillEntry],
+) -> LearnerProfileView:
+    for entry in skills:
+        _require_catalog_skill(graph, entry.skill_id)
+
     profile = get_learner_profile(session)
     if profile is None:
         raise RuntimeError("The demo learner profile has not been initialized")
 
     profile_skills = {skill.skill_id: skill for skill in profile.skills}
     updated_skills: list[ProfileSkill] = []
-    for skill_id, proficiency_level, years in zip(
-        skill_ids, proficiency_levels, years_experience
-    ):
-        profile_skill = profile_skills.get(skill_id)
+    for entry in skills:
+        profile_skill = profile_skills.get(entry.skill_id)
         if profile_skill is None:
             profile_skill = ProfileSkill(
-                skill_id=skill_id,
-                proficiency_level=proficiency_level,
-                years_experience=years,
+                skill_id=entry.skill_id,
+                proficiency_level=entry.proficiency.value,
+                years_experience=entry.years_experience,
             )
         else:
-            profile_skill.proficiency_level = proficiency_level
-            profile_skill.years_experience = years
+            profile_skill.proficiency_level = entry.proficiency.value
+            profile_skill.years_experience = entry.years_experience
         updated_skills.append(profile_skill)
     profile.skills = updated_skills
+    profile.goal = goal
     save_learner_profile(session, profile)
+    return get_learner_profile_view(session, graph)
+
+
+def add_skill(
+    session: Session, graph: SkillGraph, skill_id: int
+) -> LearnerProfileView:
+    _require_catalog_skill(graph, skill_id)
+    profile = get_learner_profile(session)
+    if profile is None:
+        raise RuntimeError("The demo learner profile has not been initialized")
+    if any(skill.skill_id == skill_id for skill in profile.skills):
+        raise ProfileError(f"Skill {skill_id} is already in the profile")
+
+    profile.skills.append(
+        ProfileSkill(
+            skill_id=skill_id,
+            proficiency_level=Proficiency.BASIC.value,
+            years_experience=0,
+        )
+    )
+    save_learner_profile(session, profile)
+    return get_learner_profile_view(session, graph)
+
+
+def remove_skill(
+    session: Session, graph: SkillGraph, skill_id: int
+) -> LearnerProfileView:
+    _require_catalog_skill(graph, skill_id)
+    profile = get_learner_profile(session)
+    if profile is None:
+        raise RuntimeError("The demo learner profile has not been initialized")
+    profile.skills = [
+        skill for skill in profile.skills if skill.skill_id != skill_id
+    ]
+    save_learner_profile(session, profile)
+    return get_learner_profile_view(session, graph)
+
+
+def _require_catalog_skill(graph: SkillGraph, skill_id: int) -> Skill:
+    try:
+        return graph.get_skill(skill_id)
+    except KeyError as error:
+        raise UnknownSkillError(f"Skill {skill_id} is not in the catalog") from error
