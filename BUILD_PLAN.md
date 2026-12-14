@@ -16,6 +16,9 @@ Use this as the working plan. Check off items as they are completed. If the scop
 - **Demo goal:** “Build a task-tracker REST API with Python/FastAPI,” starting from an editable JavaScript/TypeScript/React.js learner profile.
 - **Skill prerequisites:** parent-child relationships in `skills.json` define prerequisites. Include the full ancestor chain when deriving the skills needed for a goal. A learner must have each prerequisite explicitly recorded in their profile; having a child skill does not implicitly satisfy its parent.
 - **Core path order:** Python → API → REST API → FastAPI → SQL → SQLite → Docker. This is the initial ordered demo sequence, alongside prerequisites derived from the graph.
+- **Goal requirements:** one current goal has an editable set of direct goal skills. On an actual goal-text change, the agent suggests replacement skills from `skills.json`; the learner can manually edit the saved set until the next text change. Goal requirements include the full graph ancestor chains, and held status comes from exact skill membership in the learner profile.
+- **Requirement suggestion fallback:** seed the initial demo goal with the seven agreed skills without an LLM call. On later goal-text changes, reject malformed suggestions or any unknown skill ID as a whole. Fall back to the seven demo skills for the exact demo goal, otherwise match catalog skill names and derive ancestors; if there are no matches, keep the current requirement set and show a notice.
+- **Goal scope:** support one learner goal in the current build. Defer multiple goals.
 - **Deferred extension:** A Kotlin Android client is out of the 24-hour core. If pursued later, place it in `android/`, keep the existing repo, and first confirm it fits the assigned-stack rules. A mobile client will need a JSON API in addition to the v1 server-rendered interface.
 
 ## Build steps
@@ -42,19 +45,24 @@ Use this as the working plan. Check off items as they are completed. If the scop
 
 ### 3. Implement graph-backed gap analysis — 3 hours
 
-- [ ] Seed the goal requirements with Python, API, REST API, FastAPI, SQL, SQLite, and Docker from the supplied graph.
-- [ ] Calculate gaps from required skill IDs and their full graph ancestor chains against skills explicitly present in the learner's current and completed skills; a child skill does not implicitly satisfy its parent.
-- [ ] Add a skill search backed by `skills.json` and controls to add or remove goal requirements.
+- [ ] Seed the initial goal's direct skills with Python, API, REST API, FastAPI, SQL, SQLite, and Docker from the supplied graph; do not call the LLM during initial setup.
+- [ ] On an actual goal-text change, use the agent feature to suggest direct goal skills from the supplied catalog and replace the saved direct-skill set when the response is valid.
+- [ ] Reject malformed agent output and unknown catalog IDs as a whole, then use the deterministic fallback; preserve the current requirements with a visible notice if no fallback skills match.
+- [ ] Persist direct goal skills and manual additions/removals for the current goal; same-text saves and dashboard reloads must not invoke the agent.
+- [ ] Calculate gaps from selected goal skills and their full graph ancestor chains against exact skill IDs in the learner profile; a child skill does not implicitly satisfy its parent.
+- [ ] Show the full requirement subgraph, distinguish selected goal skills from derived prerequisites, and indicate held skills from exact learner-profile membership.
+- [ ] Add a skill search backed by the full `skills.json` catalog and controls to add or remove direct goal skills; keep an ancestor required while any selected skill depends on it.
+- [ ] Let the learner mark any missing requirement complete, in any order, by adding that exact skill to the learner profile at Basic / 0 years of experience.
 - [ ] Recalculate and display gaps immediately after profile or goal-requirement changes.
 
-**Done when:** the learner can see missing skills, add or remove a graph skill, and see the gap list update.
+**Done when:** the learner can see the goal-requirement graph and held/missing state, edit selected goal skills, complete any missing skill, and see gaps update after changes.
 
 ### 4. Build the learning path and progress flow — 3 hours
 
 - [ ] Render the ordered path for the goal and clearly distinguish pending, active, and completed steps.
-- [ ] Let the learner mark a step complete; add the skill to the profile at Basic level and 0 years of experience so it can be edited later.
+- [ ] Derive completed state from exact skill membership in the learner profile; the completion action is delivered in Step 3.
 - [ ] Show the next incomplete step after a completion.
-- [ ] When requirements change, keep completion for retained skills, remove excluded steps, add new steps as pending, and recalculate the next step.
+- [ ] When requirements change, keep profile-backed held state for retained skills, remove excluded steps, add new steps as pending, and recalculate the next step. A skill removed from requirements but retained in the profile remains held if added back later.
 
 **Done when:** step completion and path changes persist and produce the expected next step.
 
@@ -78,7 +86,8 @@ Use this as the working plan. Check off items as they are completed. If the scop
 ### 7. Verify, document, and prepare the demo — 3 hours plus 4-hour buffer
 
 - [ ] Verify profile edits persist after reload and app restart.
-- [ ] Verify graph search, gap recalculation, add/remove behavior, path ordering, step completion, and path-change behavior.
+- [ ] Verify goal-change requirement suggestions, invalid/provider-failure fallbacks, manual add/remove, graph search, held/missing recalculation, and out-of-order completion.
+- [ ] Verify path ordering, next-step behavior, and path-change behavior.
 - [ ] Verify OpenAI success plus missing-key, timeout, error, and empty-response fallbacks.
 - [ ] Finish the README with the stack and exact local setup/run instructions.
 - [ ] Record decisions in [`.worklog/README.md`](.worklog/README.md) as they are implemented; tag relevant commits with `Decision: Dn` trailers and preserve Git history.
@@ -94,7 +103,7 @@ The v1 product is a server-rendered browser app. Jinja returns complete pages; H
 
 - `GET /` — dashboard.
 - `GET /skills/search?q=...` — graph-backed skill suggestions.
-- `POST /profile` — save goal and profile skills.
+- `PUT /profile` — save goal and profile skills; a changed goal text triggers requirement suggestions.
 - `POST /goal/skills` — add or remove a graph skill from goal requirements.
 - `POST /progress/{skill_id}` — complete a learning step and return the updated progress fragment.
 - `POST /agent/practice` — request a practice challenge and return the result or fallback fragment.
@@ -125,4 +134,5 @@ The initial path order is fixed for the demo goal. Parent-child links in the ski
 | 2026-12-14 | Use parent-child relationships in `skills.json` as prerequisite relationships when deriving goal skills and learning paths. | Graph relationships provide a deterministic prerequisite source instead of inferring prerequisites from an LLM or treating the graph as labels only. |
 | 2026-12-14 | Keep Step 2 focused on the graph catalog and learner profile; seed editable defaults once and preserve explicit skill records. | Align persistence ownership with feature boundaries and make the demo usable without resetting learner edits. |
 | 2026-12-14 | Record Step 1 as complete after the owner confirmed the manual browser walkthrough, and align progress-step defaults with the agreed Basic proficiency level. | Keep plan status and profile terminology accurate. |
+| 2026-12-14 | Generate direct goal skills with the agent when the current goal text changes, preserve editable requirements, and move the completion action into Step 3; defer multiple goals. | Let the learner adapt requirements to free-text goals while keeping gap calculation and held status deterministic. |
 

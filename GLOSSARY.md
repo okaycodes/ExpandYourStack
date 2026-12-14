@@ -15,3 +15,12 @@ A parent **Skill** that must be addressed before its child **Skill** in the lear
 
 **Learner profile**:
 A learner's goal and recorded **Skills**, including proficiency level and years of experience.
+
+**Goal skill**:
+A **Skill** selected as a direct target for the learner's current goal. Its prerequisite ancestors remain part of the goal's requirements while the target is selected.
+
+**Goal requirements**:
+The **Goal skills** selected for the current goal together with the full ancestor chain of each skill in the **Skill graph**.
+
+**Held skill**:
+A **Skill** explicitly recorded in the **Learner profile**. A held skill satisfies only its own catalog entry, regardless of proficiency; it does not imply that its parent skills are held.

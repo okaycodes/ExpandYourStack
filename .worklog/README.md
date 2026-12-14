@@ -146,6 +146,28 @@ The first command should list the commits for that decision. The second should s
 - **Agent's role:** the owner proposed the target boundaries and confirmed preserving Expert and graph validation for removal. The agent implemented the routes, schemas, dependencies, service functions, and tests.
 - **Commits:** pending; include `Decision: D9` in the implementing commit.
 
+### D10. Use the agent to suggest editable goal skills
+
+- **When:** 2026-12-14
+- **Area:** gap analysis and agent behavior
+- **Context:** the learner's free-text goal can change, while the supplied skill graph contains taxonomy and prerequisites but no goal-to-skill mappings.
+- **Options considered:** maintain only curated goal mappings; infer skills from free text with an LLM and allow edits; let an LLM author both requirements and gap state.
+- **Choice:** seed the initial demo goal's seven direct skills without an LLM call. When the current goal text actually changes, ask the agent to suggest direct goal skills from `skills.json`. Validate every returned ID, reject the entire result if malformed or unknown, and apply a valid result or deterministic fallback. Keep manual edits until the next goal-text change; if fallback matching finds nothing, preserve the current set and show a notice. Calculate prerequisite closure and held/missing state in application code.
+- **Why:** the agent can adapt requirements to free-text goals while learners can correct unnecessary suggestions. Keeping graph closure and gap calculation deterministic avoids making product state depend on model output. The trade-off is an external call on goal changes and the need for fallback behavior.
+- **Agent's role:** the owner chose LLM-generated goal skills with manual edits, strict catalog validation, and a deterministic fallback.
+- **Commits:** pending; include `Decision: D10` in the implementing commit.
+
+### D11. Deliver the completion action with gap analysis
+
+- **When:** 2026-12-14
+- **Area:** feature scope and learner progress
+- **Context:** the initial plan placed marking a learning step complete in Step 4, after graph-backed gaps in Step 3.
+- **Options considered:** keep completion in Step 4; move the completion action into Step 3 alongside the requirement graph and held-skill state.
+- **Choice:** deliver the completion action in Step 3. A held skill is an exact skill entry in the learner profile; completing a missing requirement adds that skill at Basic / 0 years, and removing it from the profile makes it incomplete. Completion may happen out of prerequisite order. Multiple goals remain deferred.
+- **Why:** this lets the learner interact with the requirement graph directly and keeps held state aligned with the profile's explicit skill records. The ordered learning path and next-step behavior remain in Step 4.
+- **Agent's role:** the owner chose completion in Step 3, out-of-order completion, and profile membership as the held-state source.
+- **Commits:** pending; include `Decision: D11` in the implementing commit.
+
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.
