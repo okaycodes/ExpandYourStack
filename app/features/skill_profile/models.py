@@ -1,0 +1,39 @@
+from sqlalchemy import CheckConstraint, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.database import Base
+
+
+class LearnerProfile(Base):
+    __tablename__ = "learner_profiles"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    goal: Mapped[str] = mapped_column(Text, nullable=False)
+    skills: Mapped[list["ProfileSkill"]] = relationship(
+        back_populates="profile",
+        cascade="all, delete-orphan",
+        order_by="ProfileSkill.skill_id",
+    )
+
+
+class ProfileSkill(Base):
+    __tablename__ = "profile_skills"
+    __table_args__ = (
+        CheckConstraint(
+            "proficiency_level IN ('Basic', 'Intermediate', 'Advanced', 'Expert')",
+            name="ck_profile_skills_proficiency_level",
+        ),
+        CheckConstraint(
+            "years_experience >= 0",
+            name="ck_profile_skills_nonnegative_years",
+        ),
+    )
+
+    profile_id: Mapped[int] = mapped_column(
+        ForeignKey("learner_profiles.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    skill_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    proficiency_level: Mapped[str] = mapped_column(String(20), nullable=False)
+    years_experience: Mapped[int] = mapped_column(Integer, nullable=False)
+    profile: Mapped[LearnerProfile] = relationship(back_populates="skills")

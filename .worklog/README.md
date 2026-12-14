@@ -100,7 +100,7 @@ The first command should list the commits for that decision. The second should s
 - **Choice:** use SQLAlchemy 2.x and Alembic with SQLite, storing the local database at `instance/app.db` and ignoring the database file in Git.
 - **Why:** SQLAlchemy provides the agreed database access layer, while Alembic provides explicit, repeatable schema migrations. The trade-off is learning and maintaining those tools rather than issuing SQL directly through `sqlite3`.
 - **Agent's role:** the agent explained the distinction and updated the architecture and build plan to match my choice.
-- **Commits:** `35b2fd3` (architecture, build plan, `.gitignore`, and this entry). This commit does not have a `Decision: D5` trailer.
+- **Commits:** `35b2fd3` (architecture, build plan, `.gitignore`, and this entry; no `Decision: D5` trailer). Ticket 01's implementation remains uncommitted; include a `Decision: D5` trailer if committed.
 
 ### D6. Make application health depend on SQLite readiness
 
@@ -122,7 +122,18 @@ The first command should list the commits for that decision. The second should s
 - **Choice:** use parent-child relationships in `skills.json` as prerequisites, including each required skill's full ancestor chain. A child skill recorded in the learner profile does not implicitly satisfy its parent.
 - **Why:** this makes the supplied graph a deterministic source for prerequisite structure and avoids relying on LLM inference. The trade-off is that graph relationships affect which skills appear as gaps and in what order, and each prerequisite must be explicitly represented in the profile.
 - **Agent's role:** the agent surfaced the conflicting documentation and proposed the deterministic graph rule; the owner chose to use graph relationships as prerequisites for now.
-- **Commits:** pending implementation (add the `Decision: D7` trailer to commits implementing this choice).
+- **Commits:** Ticket 01's implementation remains uncommitted; include a `Decision: D7` trailer if committed.
+
+### D8. Keep feature-owned behavior in feature modules
+
+- **When:** 2026-12-14
+- **Area:** feature boundaries and application composition
+- **Context:** the `/health` route was declared in `app/main.py`, and the skill graph was placed in a proposed `app/domain/` layer. Both health behavior and skill taxonomy/prerequisite rules have clear feature owners under the feature-first architecture.
+- **Options considered:** keep health routing in `main.py` and graph logic in a generic domain/shared module; move health routing to `health` and graph logic to a named `skill_catalog` feature, while retaining app composition in `main.py`.
+- **Choice:** put the readiness route in `health`, and graph loading, validation, and prerequisite rules behind the public interface of `skill_catalog`. Keep database readiness in `core`, learner-specific records in `skill_profile`, and app construction/router registration in `main.py`.
+- **Why:** these choices keep each capability's behavior with its owning feature, avoid establishing an ambiguous shared-domain layer, and preserve existing technical and presentation roles for `core` and `shared`.
+- **Agent's role:** the owner requested the health route move and selected `features/skill_catalog` for the graph; the agent applied both under the same feature-ownership pattern.
+- **Commits:** implementation is in the working tree; include a `Decision: D8` trailer if committed.
 
 ## Anything else
 

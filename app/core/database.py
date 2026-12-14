@@ -1,11 +1,17 @@
+from collections.abc import Generator
 from pathlib import Path
 
 from fastapi import Request
 from sqlalchemy import Engine, URL, create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATABASE_PATH = PROJECT_ROOT / "instance" / "app.db"
+
+
+class Base(DeclarativeBase):
+    pass
 
 
 def create_database_engine(database_path: Path = DEFAULT_DATABASE_PATH) -> Engine:
@@ -16,6 +22,16 @@ def create_database_engine(database_path: Path = DEFAULT_DATABASE_PATH) -> Engin
         database_url,
         connect_args={"check_same_thread": False},
     )
+
+
+def create_session_factory(engine: Engine) -> sessionmaker[Session]:
+    return sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+
+
+def get_database_session(request: Request) -> Generator[Session, None, None]:
+    session_factory: sessionmaker[Session] = request.app.state.session_factory
+    with session_factory() as session:
+        yield session
 
 
 def get_database_readiness(request: Request) -> bool:

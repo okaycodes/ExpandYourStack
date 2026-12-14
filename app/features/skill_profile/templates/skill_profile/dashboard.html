@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<main class="page-content">
+  <section class="profile-panel" aria-labelledby="profile-heading">
+    <div class="profile-intro">
+      <p class="eyebrow">Your learning workspace</p>
+      <h1 id="profile-heading">Your profile</h1>
+      <p class="profile-goal">{{ profile.goal }}</p>
+    </div>
+    <section class="profile-skills" aria-labelledby="skills-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Starting point</p>
+          <h2 id="skills-heading">Your skills</h2>
+        </div>
+        <span class="skill-count">{{ profile.skills | length }} skills</span>
+      </div>
+      <div class="skill-grid">
+        {% for item in profile.skills %}
+        <article class="skill-card">
+          <div class="skill-card-heading">
+            <h3>{{ item.skill.name }}</h3>
+            <span class="level-badge">{{ item.proficiency_level }}</span>
+          </div>
+          <p>{{ item.years_experience }} {% if item.years_experience == 1 %}year{% else %}years{% endif %} of experience</p>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+  </section>
+</main>
+{% endblock %}

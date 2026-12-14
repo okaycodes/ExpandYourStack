@@ -1,7 +1,7 @@
 # Expand Your Stack — Build Plan
 
 **Target:** Complete the core hackathon solution within 24 hours.  
-**Status:** Step 1 complete; Step 2 specification in progress.
+**Status:** Step 1 complete; Step 2 implementation in progress (profile editing remains).
 **Last updated:** 2026-12-14
 
 Use this as the working plan. Check off items as they are completed. If the scope or a decision changes, update the relevant step and add a dated note under [Plan changes](#plan-changes).
@@ -33,9 +33,9 @@ Use this as the working plan. Check off items as they are completed. If the scop
 
 ### 2. Load the graph and persist the learner profile — 3 hours
 
-- [ ] Load skill IDs, names, and parent links from `skills.json`, preserving prerequisite relationships and full ancestor chains.
-- [ ] Create SQLAlchemy models and Alembic migrations for the single learner's free-text goal and profile skills, including proficiency level (Basic, Intermediate, Advanced, Expert) and nonnegative whole years of experience.
-- [ ] Seed an editable demo profile only when no learner profile exists: the task-tracker API goal, JavaScript at Intermediate / 2 years, TypeScript at Basic / 0 years, and React.js at Basic / 0 years. Do not overwrite edits on app restart.
+- [x] Load skill IDs, names, and parent links from `skills.json`, preserving prerequisite relationships and full ancestor chains.
+- [x] Create SQLAlchemy models and Alembic migrations for the single learner's free-text goal and profile skills, including proficiency level (Basic, Intermediate, Advanced, Expert) and nonnegative whole years of experience.
+- [x] Seed an editable demo profile only when no learner profile exists: the task-tracker API goal, JavaScript at Intermediate / 2 years, TypeScript at Basic / 0 years, and React.js at Basic / 0 years. Do not overwrite edits on app restart.
 - [ ] Add profile editing for skills, levels, experience, and goal.
 
 **Done when:** the profile displays graph-backed skills, can be edited, and survives a browser reload and app restart.

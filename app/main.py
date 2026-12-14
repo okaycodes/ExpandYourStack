@@ -1,51 +1,53 @@
+from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import AsyncGenerator
 
-from fastapi import Depends, FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 
 from app.core.database import (
     DEFAULT_DATABASE_PATH,
     create_database_engine,
-    get_database_readiness,
+    create_session_factory,
 )
+from app.core.migrations import upgrade_database
+from app.features.health.router import router as health_router
+from app.features.skill_catalog import SkillGraph
+from app.features.skill_profile.router import router as skill_profile_router
+from app.features.skill_profile.service import ensure_demo_profile
 
 APP_DIRECTORY = Path(__file__).parent
+DEFAULT_SKILL_CATALOG_PATH = Path(__file__).resolve().parents[1] / "skills.json"
 
 
-def create_app(database_path: Path = DEFAULT_DATABASE_PATH) -> FastAPI:
-    application = FastAPI()
-    application.state.database_engine = create_database_engine(database_path)
-    templates = Jinja2Templates(directory=APP_DIRECTORY / "shared" / "templates")
+def create_app(
+    database_path: Path = DEFAULT_DATABASE_PATH,
+    skill_catalog_path: Path = DEFAULT_SKILL_CATALOG_PATH,
+) -> FastAPI:
+    engine = create_database_engine(database_path)
+    graph = SkillGraph.from_file(skill_catalog_path)
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI) -> AsyncGenerator[None, None]:
+        try:
+            upgrade_database(engine)
+            with application.state.session_factory() as session:
+                ensure_demo_profile(session, graph)
+            yield
+        finally:
+            engine.dispose()
+
+    application = FastAPI(lifespan=lifespan)
+    application.state.database_engine = engine
+    application.state.session_factory = create_session_factory(engine)
+    application.state.skill_graph = graph
     application.mount(
         "/static",
         StaticFiles(directory=APP_DIRECTORY / "shared" / "static"),
         name="static",
     )
-
-    @application.get("/", name="dashboard")
-    def dashboard(request: Request):
-        return templates.TemplateResponse(
-            request=request,
-            name="dashboard.html",
-            context={},
-        )
-
-    @application.get("/health", name="health")
-    def health(
-        database_ready: bool = Depends(get_database_readiness),
-    ) -> JSONResponse:
-        if not database_ready:
-            return JSONResponse(
-                status_code=503,
-                content={"status": "unavailable", "database": "unavailable"},
-            )
-        return JSONResponse(
-            status_code=200,
-            content={"status": "ok", "database": "ready"},
-        )
-
+    application.include_router(health_router)
+    application.include_router(skill_profile_router)
     return application
 
 

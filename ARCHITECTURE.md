@@ -36,10 +36,10 @@ app/
 │   ├── dependencies.py
 │   └── exceptions.py
 │
-├── domain/
-│   └── skill_graph.py
-│
 ├── features/
+│   ├── health/
+│   ├── skill_catalog/
+│   │   └── graph.py
 │   ├── skill_profile/
 │   ├── gap_analysis/
 │   ├── learning_paths/
@@ -67,6 +67,12 @@ instance/
 tests/
 ├── conftest.py
 └── features/
+    ├── health/
+    │   └── test_health.py
+    ├── skill_catalog/
+    │   └── test_graph.py
+    └── skill_profile/
+        └── test_skill_profile.py
 
 docs/
 ├── domain/
@@ -92,6 +98,8 @@ Each feature owns its business logic and implementation details.
 
 | Feature          | Responsibility                                                              |
 | ---------------- | --------------------------------------------------------------------------- |
+| `health`         | Expose application and database readiness over HTTP.                        |
+| `skill_catalog`  | Load and validate the skill taxonomy and expose graph prerequisite rules.  |
 | `skill_profile`  | User skills, proficiency levels, experience and learning goals.             |
 | `gap_analysis`   | Identify missing skills by comparing profiles against target requirements.  |
 | `learning_paths` | Generate ordered learning steps based on identified gaps and prerequisites. |
@@ -137,13 +145,9 @@ Only introduce modules that the feature actually needs.
 - Shared FastAPI dependencies.
 - Application-level exceptions.
 
-### Domain
+### Skill catalog
 
-`app/domain/` contains shared domain concepts and rules.
-
-The supplied `skills.json` remains the initial source of the skill taxonomy. A dedicated skill graph component loads and validates it, providing skill lookup and prerequisite information.
-
-Keep taxonomy data separate from user-specific skill records.
+`app/features/skill_catalog/` owns the supplied `skills.json` taxonomy, its loading and validation, and the graph prerequisite rules. Other features consume its public interface instead of depending on implementation modules. Keep taxonomy data separate from user-specific skill records owned by `skill_profile`.
 
 ### Shared presentation
 
@@ -172,6 +176,10 @@ Use Alembic for schema migrations. All feature models must be discoverable throu
 Use synchronous database sessions initially. Keep the database path independent of the process's working directory.
 
 ## 8. Application and presentation flow
+
+`app/main.py` creates the FastAPI application, configures its lifespan and shared static files, and includes feature routers.
+
+The `health` feature owns the `/health` HTTP route and response. It uses the shared database readiness dependency from `app/core/`.
 
 FastAPI routers handle HTTP requests, validation and responses.
 
