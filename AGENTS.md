@@ -58,12 +58,12 @@ Do not assume that previous conversation context is available in a new session.
 
 ## Feature workflow
 
-For every feature, use the installed Matt Pocock skills in this order:
+For every feature, we use the installed Matt Pocock skills in this order:
 
-1. **`grill-with-docs`** — explore relevant documentation and code, then interview the user until the design is agreed. Capture durable domain decisions in project documentation as the skill directs.
-2. **`to-spec`** — turn the agreed design into a specification. Identify the highest useful public test seam and confirm proposed seams with the user before writing tests. Ensure the specification is consistent with `ARCHITECTURE.md`. Publish through the configured tracker; if tracker setup is missing, resolve that setup before proceeding.
-3. **Architecture checkpoint** — identify affected features, shared components, dependencies, and architectural implications. Confirm that the proposed design fits the existing architecture. If a structural change is needed, discuss and agree on it with the project owner before proceeding. Update the architecture documentation when necessary.
-4. **`to-tickets`** — propose demoable vertical slices with genuine blocking edges. Include relevant architectural constraints in the tickets. Get the user's agreement on granularity and dependencies before publishing tickets through the configured tracker.
+1. **`grill-with-docs`** — we explore relevant documentation and code, then interview the user until the design is agreed. Capture durable domain decisions in project documentation as the skill directs.
+2. **`to-spec`** — we turn the agreed design into a specification. Identify the highest useful public test seam and confirm proposed seams with the user before writing tests. Ensure the specification is consistent with `ARCHITECTURE.md`. Publish through the configured tracker; if tracker setup is missing, resolve that setup before proceeding.
+3. **Architecture checkpoint** — we identify affected features, shared components, dependencies, and architectural implications. Confirm that the proposed design fits the existing architecture. If a structural change is needed, discuss and agree on it with the project owner before proceeding. Update the architecture documentation when necessary.
+4. **`to-tickets`** — you propose demoable vertical slices with genuine blocking edges. Include relevant architectural constraints in the tickets. Get the user's agreement on granularity and dependencies before publishing tickets through the configured tracker.
 5. **`implement` with `tdd`** — implement an approved ticket one behavior at a time. Follow red → green: write one failing behavior test, add the smallest implementation that passes, then repeat. Keep tests at agreed public seams and avoid implementation-coupled assertions.
 6. **`code-review`** — review the completed change against the agreed specification, project standards, and `ARCHITECTURE.md`. Address findings before calling the feature done.
 

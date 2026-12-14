@@ -1,8 +1,8 @@
 # Expand Your Stack — Build Plan
 
 **Target:** Complete the core hackathon solution within 24 hours.  
-**Status:** Step 1 implementation in progress; local server verification pending.
-**Last updated:** 2026-12-13
+**Status:** Step 1 complete; Step 2 specification in progress.
+**Last updated:** 2026-12-14
 
 Use this as the working plan. Check off items as they are completed. If the scope or a decision changes, update the relevant step and add a dated note under [Plan changes](#plan-changes).
 
@@ -14,7 +14,8 @@ Use this as the working plan. Check off items as they are completed. If the scop
 - **Skill source:** the supplied [`skills.json`](skills.json), loaded as the catalog for skills and graph-backed search.
 - **Agent provider:** OpenAI through the official Python SDK and Responses API. Read `OPENAI_API_KEY` and optional `OPENAI_MODEL` from the environment; default the model to `gpt-6-luna`.
 - **Demo goal:** “Build a task-tracker REST API with Python/FastAPI,” starting from an editable JavaScript/TypeScript/React.js learner profile.
-- **Core path order:** Python → API → REST API → FastAPI → SQL → SQLite → Docker. These are skill graph entries; the initial learning order is an explicit goal sequence, not an assumption that every taxonomy parent is a prerequisite.
+- **Skill prerequisites:** parent-child relationships in `skills.json` define prerequisites. Include the full ancestor chain when deriving the skills needed for a goal. A learner must have each prerequisite explicitly recorded in their profile; having a child skill does not implicitly satisfy its parent.
+- **Core path order:** Python → API → REST API → FastAPI → SQL → SQLite → Docker. This is the initial ordered demo sequence, alongside prerequisites derived from the graph.
 - **Deferred extension:** A Kotlin Android client is out of the 24-hour core. If pursued later, place it in `android/`, keep the existing repo, and first confirm it fits the assigned-stack rules. A mobile client will need a JSON API in addition to the v1 server-rendered interface.
 
 ## Build steps
@@ -32,9 +33,9 @@ Use this as the working plan. Check off items as they are completed. If the scop
 
 ### 2. Load the graph and persist the learner profile — 3 hours
 
-- [ ] Load skill IDs, names, and parent links from `skills.json`.
-- [ ] Create SQLAlchemy models and Alembic migrations for the single learner's goal, profile skills, proficiency levels, years of experience, goal requirements, and completed steps.
-- [ ] Seed an editable demo profile with JavaScript, TypeScript, and React.js skills and the task-tracker API goal.
+- [ ] Load skill IDs, names, and parent links from `skills.json`, preserving prerequisite relationships and full ancestor chains.
+- [ ] Create SQLAlchemy models and Alembic migrations for the single learner's free-text goal and profile skills, including proficiency level (Basic, Intermediate, Advanced, Expert) and nonnegative whole years of experience.
+- [ ] Seed an editable demo profile only when no learner profile exists: the task-tracker API goal, JavaScript at Intermediate / 2 years, TypeScript at Basic / 0 years, and React.js at Basic / 0 years. Do not overwrite edits on app restart.
 - [ ] Add profile editing for skills, levels, experience, and goal.
 
 **Done when:** the profile displays graph-backed skills, can be edited, and survives a browser reload and app restart.
@@ -42,7 +43,7 @@ Use this as the working plan. Check off items as they are completed. If the scop
 ### 3. Implement graph-backed gap analysis — 3 hours
 
 - [ ] Seed the goal requirements with Python, API, REST API, FastAPI, SQL, SQLite, and Docker from the supplied graph.
-- [ ] Calculate gaps from required skill IDs against the learner's current and completed skills.
+- [ ] Calculate gaps from required skill IDs and their full graph ancestor chains against skills explicitly present in the learner's current and completed skills; a child skill does not implicitly satisfy its parent.
 - [ ] Add a skill search backed by `skills.json` and controls to add or remove goal requirements.
 - [ ] Recalculate and display gaps immediately after profile or goal-requirement changes.
 
@@ -51,7 +52,7 @@ Use this as the working plan. Check off items as they are completed. If the scop
 ### 4. Build the learning path and progress flow — 3 hours
 
 - [ ] Render the ordered path for the goal and clearly distinguish pending, active, and completed steps.
-- [ ] Let the learner mark a step complete; add the skill to the profile at Beginner level and 0 years of experience so it can be edited later.
+- [ ] Let the learner mark a step complete; add the skill to the profile at Basic level and 0 years of experience so it can be edited later.
 - [ ] Show the next incomplete step after a completion.
 - [ ] When requirements change, keep completion for retained skills, remove excluded steps, add new steps as pending, and recalculate the next step.
 
@@ -98,7 +99,7 @@ The v1 product is a server-rendered browser app. Jinja returns complete pages; H
 - `POST /progress/{skill_id}` — complete a learning step and return the updated progress fragment.
 - `POST /agent/practice` — request a practice challenge and return the result or fallback fragment.
 
-The initial path order is fixed for the demo goal. Skills added later enter the path as pending. Retained skills keep their completion state; removed requirements disappear from the path. Marking a step complete adds it to the learner profile at Beginner / 0 years until edited.
+The initial path order is fixed for the demo goal. Parent-child links in the skill graph define prerequisites, and the full ancestor chain is included. Skills added later enter the path as pending. Retained skills keep their completion state; removed requirements disappear from the path. Marking a step complete adds it to the learner profile at Basic / 0 years until edited.
 
 ## Acceptance walkthrough
 
@@ -121,4 +122,7 @@ The initial path order is fixed for the demo goal. Skills added later enter the 
 |---|---|---|
 | 2026-12-12 | Initial plan recorded. | Lock the 24-hour core scope and provide a checklist for implementation and demo readiness. |
 | 2026-12-13 | Move minimal SQLAlchemy engine setup and database-aware health check into step 1; keep models and Alembic migrations in step 2. | The owner chose for `/health` to report database readiness, so the engine must exist in the initial app shell. |
+| 2026-12-14 | Use parent-child relationships in `skills.json` as prerequisite relationships when deriving goal skills and learning paths. | Graph relationships provide a deterministic prerequisite source instead of inferring prerequisites from an LLM or treating the graph as labels only. |
+| 2026-12-14 | Keep Step 2 focused on the graph catalog and learner profile; seed editable defaults once and preserve explicit skill records. | Align persistence ownership with feature boundaries and make the demo usable without resetting learner edits. |
+| 2026-12-14 | Record Step 1 as complete after the owner confirmed the manual browser walkthrough, and align progress-step defaults with the agreed Basic proficiency level. | Keep plan status and profile terminology accurate. |
 

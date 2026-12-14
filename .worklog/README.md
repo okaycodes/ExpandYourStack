@@ -104,14 +104,25 @@ The first command should list the commits for that decision. The second should s
 
 ### D6. Make application health depend on SQLite readiness
 
-- **When:** 2026-12-13
+- **When:** day 2
 - **Area:** application behavior and operations
 - **Context:** the initial app shell needs a health endpoint, and a successful response should indicate that the app can use its configured database.
 - **Options considered:** report only that the web process is running; include a SQLite connectivity check in readiness.
 - **Choice:** have `GET /health` return HTTP 200 when SQLite is reachable and HTTP 503 when it is unavailable. Set up the minimal SQLAlchemy engine in the app-shell step; keep models and migrations in the persistence step.
 - **Why:** a readiness response that checks the database communicates whether the initial application dependencies are available. The trade-off is bringing minimal database setup into the first build step.
 - **Agent's role:** the agent identified the sequencing dependency and asked me to choose; I chose database-aware readiness and HTTP 503 on failure.
-- **Commits:** pending (implement the route and engine with the `Decision: D6` trailer).
+- **Commits:** `7cefe3d` (implements the app shell, SQLite engine, and readiness endpoint; the commit does not include a `Decision: D6` trailer).
+
+### D7. Use skill graph relationships as prerequisites
+
+- **When:** day 3
+- **Area:** domain model and learning-path behavior
+- **Context:** the project needs a deterministic way to derive prerequisite skills for a goal. The supplied graph connects skills through parent-child relationships, while the build plan previously said not to assume every parent was a prerequisite.
+- **Options considered:** treat graph links as taxonomy only and maintain prerequisite rules separately; use graph parent-child relationships as the prerequisite source.
+- **Choice:** use parent-child relationships in `skills.json` as prerequisites, including each required skill's full ancestor chain. A child skill recorded in the learner profile does not implicitly satisfy its parent.
+- **Why:** this makes the supplied graph a deterministic source for prerequisite structure and avoids relying on LLM inference. The trade-off is that graph relationships affect which skills appear as gaps and in what order, and each prerequisite must be explicitly represented in the profile.
+- **Agent's role:** the agent surfaced the conflicting documentation and proposed the deterministic graph rule; the owner chose to use graph relationships as prerequisites for now.
+- **Commits:** pending implementation (add the `Decision: D7` trailer to commits implementing this choice).
 
 ## Anything else
 
