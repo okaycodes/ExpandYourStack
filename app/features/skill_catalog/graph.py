@@ -71,6 +71,9 @@ class SkillGraph:
             raise ValueError(f"Skill name {name!r} is ambiguous")
         return matches[0]
 
+    def all_skills(self) -> tuple[Skill, ...]:
+        return tuple(self._skills.values())
+
     def ancestors(self, skill_id: int) -> tuple[Skill, ...]:
         ancestors: list[Skill] = []
         parent_id = self.get_skill(skill_id).parent_id

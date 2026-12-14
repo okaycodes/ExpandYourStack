@@ -96,6 +96,73 @@ body {
   line-height: 1.6;
 }
 
+.profile-editor {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 1.5rem;
+}
+
+.profile-editor label {
+  color: #31544d;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.profile-editor textarea,
+.profile-editor select,
+.profile-editor input[type="number"] {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #cbdcd7;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: #18332f;
+  font: inherit;
+}
+
+.profile-editor textarea {
+  resize: vertical;
+}
+
+.skill-card {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.profile-editor button {
+  width: fit-content;
+  min-height: 2.5rem;
+  padding: 0.55rem 0.9rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: #176b57;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.profile-editor .skill-card-heading button {
+  min-height: 2rem;
+  padding: 0.35rem 0.65rem;
+  background: #e4f3ee;
+  color: #176b57;
+  font-size: 0.8rem;
+}
+
+.add-skill-control {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) auto;
+  gap: 0.65rem 0.85rem;
+  align-items: center;
+  max-width: 38rem;
+}
+
+.add-skill-control label {
+  grid-column: 1 / -1;
+}
+
 .profile-skills {
   padding-top: 1.75rem;
 }

@@ -6,28 +6,53 @@
     <div class="profile-intro">
       <p class="eyebrow">Your learning workspace</p>
       <h1 id="profile-heading">Your profile</h1>
-      <p class="profile-goal">{{ profile.goal }}</p>
     </div>
-    <section class="profile-skills" aria-labelledby="skills-heading">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Starting point</p>
-          <h2 id="skills-heading">Your skills</h2>
-        </div>
-        <span class="skill-count">{{ profile.skills | length }} skills</span>
-      </div>
-      <div class="skill-grid">
-        {% for item in profile.skills %}
-        <article class="skill-card">
-          <div class="skill-card-heading">
-            <h3>{{ item.skill.name }}</h3>
-            <span class="level-badge">{{ item.proficiency_level }}</span>
+    <form method="post" action="/profile" class="profile-editor">
+      <input type="hidden" name="skills_submitted" value="1">
+      <label for="goal">Learning goal</label>
+      <textarea id="goal" name="goal" rows="3">{{ profile.goal }}</textarea>
+      <section class="profile-skills" aria-labelledby="skills-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Starting point</p>
+            <h2 id="skills-heading">Your skills</h2>
           </div>
-          <p>{{ item.years_experience }} {% if item.years_experience == 1 %}year{% else %}years{% endif %} of experience</p>
-        </article>
-        {% endfor %}
+          <span class="skill-count">{{ profile.skills | length }} skills</span>
+        </div>
+        <div class="skill-grid">
+          {% for item in profile.skills %}
+          <article class="skill-card">
+            <div class="skill-card-heading">
+              <h3>{{ item.skill.name }}</h3>
+              <button type="submit" name="remove_skill_id" value="{{ item.skill.id }}">Remove</button>
+            </div>
+            <input type="hidden" name="skill_ids" value="{{ item.skill.id }}">
+            <label for="proficiency-{{ item.skill.id }}">Proficiency</label>
+            <select id="proficiency-{{ item.skill.id }}" name="proficiency_levels">
+              {% for level in proficiency_levels %}
+              <option value="{{ level }}" {% if level == item.proficiency_level %}selected{% endif %}>{{ level }}</option>
+              {% endfor %}
+            </select>
+            <label for="experience-{{ item.skill.id }}">Years of experience</label>
+            <input id="experience-{{ item.skill.id }}" type="number" name="years_experience" min="0" step="1" value="{{ item.years_experience }}">
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+      <div class="add-skill-control">
+        <label for="add-skill">Add a skill</label>
+        <select id="add-skill" name="add_skill_id">
+          {% set profile_skill_ids = profile.skills | map(attribute="skill.id") | list %}
+          {% for skill in catalog_skills %}
+            {% if skill.id not in profile_skill_ids %}
+            <option value="{{ skill.id }}">{{ skill.name }}</option>
+            {% endif %}
+          {% endfor %}
+        </select>
+        <button type="submit" name="add_skill" value="1">Add skill</button>
       </div>
-    </section>
+      <button type="submit">Save profile</button>
+    </form>
   </section>
 </main>
 {% endblock %}
