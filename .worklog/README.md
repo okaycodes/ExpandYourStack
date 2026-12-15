@@ -179,6 +179,17 @@ The first command should list the commits for that decision. The second should s
 - **Agent's role:** the owner requested this criterion while reviewing ticket 01; the agent implemented it through the established FastAPI and SQLite test seam.
 - **Commits:** `96cc710` (profile-owned identity exposed through the profile service and used by gap analysis; includes `Decision: D12`).
 
+### D13. Derive the learning path and next step from current requirements
+
+- **When:** 2026-12-15
+- **Area:** learning paths and progress
+- **Context:** Step 4 needs a stable order and visible step states while goal requirements and profile skills can change.
+- **Options considered:** persist a separate progress state for path steps; derive the current path and completion from the existing requirements and learner profile.
+- **Choice:** include each effective goal requirement once, order prerequisites before dependent skills, preserve the agreed demo order where applicable, and alphabetically break other ties. A profile-held skill is Completed, the first unheld step is Active, and later unheld steps are Pending. The next step is guidance, not a completion restriction. Keep the completion action in the requirement graph and update all affected dashboard panels with feature-owned HTMX fragments.
+- **Why:** the skill profile remains the source of held state, while deterministic path generation recalculates naturally when requirements or profile skills change. This avoids a second progress record that could drift from the profile.
+- **Agent's role:** the owner confirmed path ordering, statuses, interaction placement, and partial-update behavior; the agent checked them against `ARCHITECTURE.md` and the current implementation.
+- **Commits:** pending Step 4 implementation; include `Decision: D13` in its implementing commit.
+
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.

@@ -59,12 +59,15 @@ Use this as the working plan. Check off items as they are completed. If the scop
 
 ### 4. Build the learning path and progress flow — 3 hours
 
-- [ ] Render the ordered path for the goal and clearly distinguish pending, active, and completed steps.
+- [ ] Render each effective goal requirement once in a prerequisite-first path. Preserve the seven-skill demo order where it applies; use alphabetical order to break ties for other eligible skills.
 - [x] Derive completed state from exact skill membership in the learner profile; the completion action is delivered in Step 3.
-- [ ] Show the next incomplete step after a completion.
-- [ ] When requirements change, keep profile-backed held state for retained skills, remove excluded steps, add new steps as pending, and recalculate the next step. A skill removed from requirements but retained in the profile remains held if added back later.
+- [ ] Mark held skills completed, the first unheld step active, and later unheld steps pending. This is guidance only; learners can complete skills out of order using the graph action.
+- [ ] Show the next incomplete step after a completion and an all-complete state when none remain.
+- [ ] When requirements change, keep profile-backed held state for retained skills, remove excluded steps, add new unheld steps as pending, and recalculate the next step. A skill removed from requirements but retained in the profile remains completed if added back later.
+- [ ] Show an empty-path message with a link to skill search when no goal requirements are selected.
+- [ ] Update affected profile, requirement, and path panels with feature-owned HTMX fragments; do not refresh the full page.
 
-**Done when:** step completion and path changes persist and produce the expected next step.
+**Done when:** the learner can see the ordered path, status of every requirement, and next recommended step; graph completion and requirement/profile edits update all affected panels, and path changes persist through the existing goal and profile data.
 
 ### 5. Complete the visual dashboard — 3 hours
 
@@ -108,7 +111,7 @@ The v1 product is a server-rendered browser app. Jinja returns complete pages; H
 - `POST /progress/{skill_id}` — complete a learning step and return the updated progress fragment.
 - `POST /agent/practice` — request a practice challenge and return the result or fallback fragment.
 
-The initial path order is fixed for the demo goal. Parent-child links in the skill graph define prerequisites, and the full ancestor chain is included. Skills added later enter the path as pending. Retained skills keep their completion state; removed requirements disappear from the path. Marking a step complete adds it to the learner profile at Basic / 0 years until edited.
+The initial path order is fixed for the demo goal. Parent-child links in the skill graph define prerequisites, and the full ancestor chain is included. New unheld requirements enter the path as pending; any requirement already held in the profile is completed. Retained skills keep their completion state, and excluded requirements disappear from the path while remaining in the profile. Marking a step complete adds it to the learner profile at Basic / 0 years until edited.
 
 ## Acceptance walkthrough
 
@@ -135,3 +138,4 @@ The initial path order is fixed for the demo goal. Parent-child links in the ski
 | 2026-12-14 | Keep Step 2 focused on the graph catalog and learner profile; seed editable defaults once and preserve explicit skill records. | Align persistence ownership with feature boundaries and make the demo usable without resetting learner edits. |
 | 2026-12-14 | Record Step 1 as complete after the owner confirmed the manual browser walkthrough, and align progress-step defaults with the agreed Basic proficiency level. | Keep plan status and profile terminology accurate. |
 | 2026-12-14 | Generate direct goal skills with the agent when the current goal text changes, preserve editable requirements, and move the completion action into Step 3; defer multiple goals. | Let the learner adapt requirements to free-text goals while keeping gap calculation and held status deterministic. |
+| 2026-12-15 | Derive Step 4 path order and statuses from current goal requirements and exact profile membership; update affected dashboard panels with HTMX fragments. | Keep prerequisite order deterministic, avoid duplicate progress state, and follow the existing feature boundaries. |

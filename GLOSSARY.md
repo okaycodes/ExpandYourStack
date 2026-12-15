@@ -24,3 +24,18 @@ The **Goal skills** selected for the current goal together with the full ancesto
 
 **Held skill**:
 A **Skill** explicitly recorded in the **Learner profile**. A held skill satisfies only its own catalog entry, regardless of proficiency; it does not imply that its parent skills are held.
+
+**Learning path**:
+An ordered sequence containing each skill in the current **Goal requirements** once, with each **Prerequisite** before the skill that depends on it.
+
+**Learning path step**:
+A single **Skill** in the **Learning path**, with a status that describes whether it is completed, active, or pending.
+
+**Completed step**:
+A **Learning path step** whose **Skill** is held in the **Learner profile**.
+
+**Active step**:
+The first **Learning path step** in order whose **Skill** is not held in the **Learner profile**. It identifies the next recommended step but does not prevent completing another step first.
+
+**Pending step**:
+A **Learning path step** after the **Active step** whose **Skill** is not held in the **Learner profile**.
