@@ -133,7 +133,7 @@ The first command should list the commits for that decision. The second should s
 - **Choice:** put the readiness route in `health`, and graph loading, validation, and prerequisite rules behind the public interface of `skill_catalog`. Keep database readiness in `core`, learner-specific records in `skill_profile`, and app construction/router registration in `main.py`.
 - **Why:** these choices keep each capability's behavior with its owning feature, avoid establishing an ambiguous shared-domain layer, and preserve existing technical and presentation roles for `core` and `shared`.
 - **Agent's role:** the owner requested the health route move and selected `features/skill_catalog` for the graph; the agent applied both under the same feature-ownership pattern.
-- **Commits:** `8d4ce1c` (health and skill-catalog feature ownership; no `Decision: D8` trailer).
+- **Commits:** `8d4ce1c` (health and skill-catalog feature ownership; no `Decision: D8` trailer), `26043ce` (agent-owned suggestion provider and service; includes `Decision: D8`).
 
 ### D9. Give learner profile actions separate routes and typed skill entries
 
@@ -144,7 +144,7 @@ The first command should list the commits for that decision. The second should s
 - **Choice:** use separate `PUT /profile`, `POST /profile/skills`, and `DELETE /profile/skills/{skill_id}` routes. Use a `Proficiency` enum and `SkillEntry` schema, inject the graph through a dependency, and handle profile errors once in app construction. Preserve the four existing proficiency levels, including Expert.
 - **Why:** each route represents one learner action, skill attributes travel together as one validated entry, and the router no longer owns catalog or persistence rules. The trade-off is changing the save method from POST to PUT and requiring the HTMX interactions for the new action routes.
 - **Agent's role:** the owner proposed the target boundaries and confirmed preserving Expert and graph validation for removal. The agent implemented the routes, schemas, dependencies, service functions, and tests.
-- **Commits:** pending; include `Decision: D9` in the implementing commit.
+- **Commits:** `65097ac` (separate profile routes, typed skill entries, and this decision entry; no `Decision: D9` trailer).
 
 ### D10. Use the agent to suggest editable goal skills
 
@@ -155,7 +155,7 @@ The first command should list the commits for that decision. The second should s
 - **Choice:** seed the initial demo goal's seven direct skills without an LLM call. When the current goal text actually changes, ask the agent to suggest direct goal skills from `skills.json`. Validate every returned ID, reject the entire result if malformed or unknown, and apply a valid result or deterministic fallback. Keep manual edits until the next goal-text change; if fallback matching finds nothing, preserve the current set and show a notice. Calculate prerequisite closure and held/missing state in application code.
 - **Why:** the agent can adapt requirements to free-text goals while learners can correct unnecessary suggestions. Keeping graph closure and gap calculation deterministic avoids making product state depend on model output. The trade-off is an external call on goal changes and the need for fallback behavior.
 - **Agent's role:** the owner chose LLM-generated goal skills with manual edits, strict catalog validation, and a deterministic fallback.
-- **Commits:** pending; include `Decision: D10` in the implementing commit.
+- **Commits:** `8f4e2be` (seeded and persisted initial goal skills; no `Decision: D10` trailer), `95cc1c7` (manual goal-skill search and editing; no `Decision: D10` trailer), `26043ce` (LLM suggestions, validation, and deterministic fallbacks; includes `Decision: D10`).
 
 ### D11. Deliver the completion action with gap analysis
 
@@ -166,7 +166,7 @@ The first command should list the commits for that decision. The second should s
 - **Choice:** deliver the completion action in Step 3. A held skill is an exact skill entry in the learner profile; completing a missing requirement adds that skill at Basic / 0 years, and removing it from the profile makes it incomplete. Completion may happen out of prerequisite order. Multiple goals remain deferred.
 - **Why:** this lets the learner interact with the requirement graph directly and keeps held state aligned with the profile's explicit skill records. The ordered learning path and next-step behavior remain in Step 4.
 - **Agent's role:** the owner chose completion in Step 3, out-of-order completion, and profile membership as the held-state source.
-- **Commits:** pending; include `Decision: D11` in the implementing commit.
+- **Commits:** not implemented yet; planned in gap-analysis ticket 04, which remains `ready-for-agent`. Include `Decision: D11` in its implementing commit.
 
 ### D12. Keep learner-profile identity in skill profile
 
@@ -177,7 +177,7 @@ The first command should list the commits for that decision. The second should s
 - **Choice:** skill profile returns the persisted learner profile ID from its public service and includes it in the profile view. Application startup and gap-analysis rendering pass that ID into gap analysis; gap analysis no longer owns a profile ID.
 - **Why:** the feature that owns learner profiles also owns their identity, and other features can use that identity through its public interface. The single-learner scope remains unchanged.
 - **Agent's role:** the owner requested this criterion while reviewing ticket 01; the agent implemented it through the established FastAPI and SQLite test seam.
-- **Commits:** pending; include `Decision: D12` in the implementing commit.
+- **Commits:** `96cc710` (profile-owned identity exposed through the profile service and used by gap analysis; includes `Decision: D12`).
 
 ## Anything else
 
