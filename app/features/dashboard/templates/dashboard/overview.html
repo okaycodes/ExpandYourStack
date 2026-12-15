@@ -9,12 +9,15 @@
     <h2>Current learning goal</h2>
     <p>{{ profile.goal }}</p>
   </div>
-  <a href="{{ url_for('my_profile').path }}">
+  <button type="button"
+          class="edit-goal"
+          aria-haspopup="dialog"
+          onclick="document.getElementById('goal-dialog').showModal()">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4M4 16l4 4" />
     </svg>
-    Edit profile
-  </a>
+    Edit goal
+  </button>
   <div class="goal-progress">
     <label for="overall-progress">Overall progress</label>
     <progress id="overall-progress" max="100" value="{{ metrics.percent }}"></progress>
@@ -66,3 +69,4 @@
     </dd>
   </div>
 </dl>
+{% include "skill_profile/goal_dialog.html" %}

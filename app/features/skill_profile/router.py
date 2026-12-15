@@ -22,6 +22,7 @@ from app.features.skill_profile.service import (
     add_skill as add_profile_skill,
     get_learner_profile_view,
     remove_skill as remove_profile_skill,
+    save_goal,
     save_profile,
 )
 
@@ -66,6 +67,9 @@ def profile_error_response(request: Request, error: Exception) -> Response:
     if is_htmx_request(request) or "text/html" not in request.headers.get("accept", ""):
         return JSONResponse({"detail": str(error)}, status_code=error.status_code)
 
+    if request.scope.get("endpoint") is update_goal:
+        return RedirectResponse(url="/?notice=invalid-goal", status_code=303)
+
     graph = get_skill_graph(request)
     with database_session(request) as session:
         profile = get_learner_profile_view(session, graph)
@@ -96,29 +100,45 @@ def update_profile(
         get_goal_skill_suggestion_provider
     ),
 ) -> Response:
-    previous_profile = get_learner_profile_view(session, graph)
+    previous_goal = get_learner_profile_view(session, graph).goal
     profile = save_profile(session, graph, goal, skills)
     requirement_notice = refresh_goal_skills_on_goal_change(
-        session,
-        graph,
-        profile.id,
-        previous_profile.goal,
-        profile.goal,
-        suggestion_provider,
+        session, graph, profile.id, previous_goal, profile.goal, suggestion_provider
     )
     notice = "no-match" if requirement_notice else "saved"
     if is_htmx_request(request):
         response = render_profile(request, profile, graph, notice)
-        detail = (
-            {"requirementNotice": requirement_notice}
-            if requirement_notice
-            else None
-        )
+        detail = {"requirementNotice": requirement_notice} if requirement_notice else None
         return trigger_after_swap(response, "profileChanged", detail)
     if request.method == "POST":
         return RedirectResponse(url=f"/profile?notice={notice}", status_code=303)
     url = "/?notice=no-match" if requirement_notice else "/"
     return RedirectResponse(url=url, status_code=303)
+
+
+@router.post("/profile/goal", name="update_goal")
+def update_goal(
+    request: Request,
+    goal: str = Form(""),
+    session: Session = Depends(get_database_session),
+    graph: SkillGraph = Depends(get_skill_graph),
+    suggestion_provider: GoalSkillSuggestionProvider = Depends(
+        get_goal_skill_suggestion_provider
+    ),
+) -> Response:
+    previous_goal = get_learner_profile_view(session, graph).goal
+    profile = save_goal(session, graph, goal)
+    requirement_notice = refresh_goal_skills_on_goal_change(
+        session, graph, profile.id, previous_goal, profile.goal, suggestion_provider
+    )
+    if is_htmx_request(request):
+        message = "Goal saved."
+        if requirement_notice:
+            message += f" {requirement_notice}"
+        response = Response(message, media_type="text/plain")
+        return trigger_after_swap(response, "profileChanged")
+    notice = "goal-no-match" if requirement_notice else "goal-saved"
+    return RedirectResponse(url=f"/?notice={notice}", status_code=303)
 
 
 @router.post("/profile/skills", name="add_skill")

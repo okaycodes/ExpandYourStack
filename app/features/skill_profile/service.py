@@ -62,15 +62,20 @@ def ensure_demo_profile(session: Session, graph: SkillGraph) -> int:
     return profile.id
 
 
-def get_learner_profile_view(
-    session: Session, graph: SkillGraph
-) -> LearnerProfileView:
+def _require_profile(session: Session) -> LearnerProfile:
     profile = get_learner_profile(session)
     if profile is None:
         raise RuntimeError("The demo learner profile has not been initialized")
+    return profile
+
+
+def get_learner_profile_view(
+    session: Session, graph: SkillGraph
+) -> LearnerProfileView:
+    profile = _require_profile(session)
     return LearnerProfileView(
         id=profile.id,
-        goal=profile.goal,
+        goal=_normalize_goal(profile.goal),
         skills=tuple(
             ProfileSkillView(
                 skill=graph.get_skill(profile_skill.skill_id),
@@ -82,18 +87,50 @@ def get_learner_profile_view(
     )
 
 
+def _normalize_goal(goal: str) -> str:
+    return goal.strip().replace("\r\n", "\n").replace("\r", "\n")
+
+
+def _validated_goal(goal: str) -> str:
+    goal = _normalize_goal(goal)
+    if not goal:
+        raise ProfileError("Enter a learning goal.")
+    return goal
+
+
+def save_goal(session: Session, graph: SkillGraph, goal: str) -> LearnerProfileView:
+    return _save_profile(session, graph, goal, skills=None)
+
+
 def save_profile(
     session: Session,
     graph: SkillGraph,
     goal: str,
     skills: list[SkillEntry],
 ) -> LearnerProfileView:
+    return _save_profile(session, graph, goal, skills)
+
+
+def _save_profile(
+    session: Session,
+    graph: SkillGraph,
+    goal: str,
+    skills: list[SkillEntry] | None,
+) -> LearnerProfileView:
+    goal = _validated_goal(goal)
+    profile = _require_profile(session)
+    if skills is not None:
+        _replace_skills(profile, graph, skills)
+    profile.goal = goal
+    save_learner_profile(session, profile)
+    return get_learner_profile_view(session, graph)
+
+
+def _replace_skills(
+    profile: LearnerProfile, graph: SkillGraph, skills: list[SkillEntry]
+) -> None:
     for entry in skills:
         _require_catalog_skill(graph, entry.skill_id)
-
-    profile = get_learner_profile(session)
-    if profile is None:
-        raise RuntimeError("The demo learner profile has not been initialized")
 
     profile_skills = {skill.skill_id: skill for skill in profile.skills}
     updated_skills: list[ProfileSkill] = []
@@ -110,18 +147,13 @@ def save_profile(
             profile_skill.years_experience = entry.years_experience
         updated_skills.append(profile_skill)
     profile.skills = updated_skills
-    profile.goal = goal
-    save_learner_profile(session, profile)
-    return get_learner_profile_view(session, graph)
 
 
 def add_skill(
     session: Session, graph: SkillGraph, skill_id: int
 ) -> LearnerProfileView:
     _require_catalog_skill(graph, skill_id)
-    profile = get_learner_profile(session)
-    if profile is None:
-        raise RuntimeError("The demo learner profile has not been initialized")
+    profile = _require_profile(session)
     if any(skill.skill_id == skill_id for skill in profile.skills):
         raise ProfileError(f"Skill {skill_id} is already in the profile")
 
@@ -140,9 +172,7 @@ def remove_skill(
     session: Session, graph: SkillGraph, skill_id: int
 ) -> LearnerProfileView:
     _require_catalog_skill(graph, skill_id)
-    profile = get_learner_profile(session)
-    if profile is None:
-        raise RuntimeError("The demo learner profile has not been initialized")
+    profile = _require_profile(session)
     profile.skills = [
         skill for skill in profile.skills if skill.skill_id != skill_id
     ]

@@ -50,3 +50,19 @@
     justify-self: stretch;
   }
 }
+
+#goal-dialog {
+  width: min(32rem, 94vw);
+  color: inherit;
+  background: white;
+}
+#goal-dialog::backdrop {
+  background: #10244766;
+}
+#goal-dialog .item-row {
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+}
+#goal-dialog form:not(.htmx-request) .pending {
+  display: none;
+}

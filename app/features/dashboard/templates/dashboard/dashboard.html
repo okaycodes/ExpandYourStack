@@ -9,7 +9,7 @@
        hx-on::before-request="if (event.detail.requestConfig.verb !== 'get') this.querySelector('#dashboard-error').hidden = true"
        hx-on::after-request="if (event.detail.requestConfig.elt.type === 'search') {
          this.querySelector('#search-error').hidden = event.detail.successful === true
-       } else if (!event.detail.successful) {
+       } else if (!event.detail.successful && !event.target.closest('dialog')) {
          this.querySelector('#dashboard-error').hidden = false
        }">
     <p class="dashboard-status" role="status">Updating dashboard…</p>
@@ -19,6 +19,13 @@
     <p id="search-error" class="dashboard-status" role="alert" hidden>
       Could not search the catalog. Edit your search to retry.
     </p>
+    <div id="goal-feedback" role="status" class="message">
+      {%- if invalid_goal -%}
+        <span role="alert">Enter a learning goal. Select Edit goal to try again.</span>
+      {%- elif goal_saved -%}
+        Goal saved. {{ goal_notice or '' }}
+      {%- endif -%}
+    </div>
     <section id="goal-overview"
              aria-label="Goal overview"
              hx-get="{{ url_for('dashboard_overview').path }}"

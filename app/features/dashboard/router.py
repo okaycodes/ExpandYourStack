@@ -31,6 +31,9 @@ def dashboard(
             "goal_skill_ids": view.goal_requirements.goal_skill_ids,
             "search_query": "",
             "search_results": (),
+            "goal_saved": notice in {"goal-saved", "goal-no-match"},
+            "goal_notice": NO_MATCH_NOTICE if notice == "goal-no-match" else None,
+            "invalid_goal": notice == "invalid-goal",
             "requirement_notice": NO_MATCH_NOTICE if notice == "no-match" else None,
         },
     )

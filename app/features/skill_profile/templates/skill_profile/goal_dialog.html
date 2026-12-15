@@ -1,0 +1,42 @@
+<dialog id="goal-dialog"
+        class="panel"
+        aria-labelledby="goal-title"
+        oncancel="if (this.querySelector('.htmx-request')) event.preventDefault()"
+        onclose="this.querySelector('form').reset(); this.querySelector('[role=alert]').hidden = true">
+  <form method="post"
+        action="{{ url_for('update_goal').path }}"
+        class="form-stack"
+        hx-post="{{ url_for('update_goal').path }}"
+        hx-target="#goal-feedback"
+        hx-swap="innerHTML"
+        hx-disabled-elt="#goal-dialog button, #goal-dialog textarea"
+        hx-on::before-request="this.querySelector('[role=alert]').hidden = true
+          event.detail.target.replaceChildren()"
+        hx-on::after-request="if (event.detail.successful) {
+          this.closest('dialog').close()
+        } else {
+          const error = this.querySelector('[role=alert]')
+          error.textContent = event.detail.xhr.status === 422
+            ? 'Enter a learning goal and try again.'
+            : 'Could not confirm the save. Check your connection and try again.'
+          error.hidden = false
+        }">
+    <h2 id="goal-title">Edit goal</h2>
+    <label for="dashboard-goal">Learning goal</label>
+    <textarea id="dashboard-goal"
+              name="goal"
+              rows="3"
+              required
+              autofocus
+              aria-describedby="goal-warning">{{ profile.goal }}</textarea>
+    <p id="goal-warning" class="muted">Changing your goal generates a new set of requirements.</p>
+    <p role="alert" class="message-error" hidden></p>
+    <p role="status" class="pending message">Saving goal…</p>
+    <div class="item-row">
+      <button type="button"
+              class="button-secondary"
+              onclick="this.closest('dialog').close()">Cancel</button>
+      <button type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
