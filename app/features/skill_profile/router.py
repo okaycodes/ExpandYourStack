@@ -4,11 +4,8 @@ from sqlalchemy.orm import Session
 from app.core.database import get_database_session
 from app.core.templates import templates
 from app.features.gap_analysis.service import get_goal_requirement_graph
-from app.features.skill_catalog import SkillGraph
-from app.features.skill_profile.dependencies import (
-    get_skill_entries,
-    get_skill_graph,
-)
+from app.features.skill_catalog import SkillGraph, get_skill_graph
+from app.features.skill_profile.dependencies import get_skill_entries
 from app.features.skill_profile.schemas import Proficiency, SkillEntry
 from app.features.skill_profile.service import (
     LearnerProfileView,
@@ -28,6 +25,9 @@ def render_dashboard(
     session: Session,
 ):
     held_skill_ids = {item.skill.id for item in profile.skills}
+    goal_requirements = get_goal_requirement_graph(
+        session, graph, profile.id, held_skill_ids
+    )
     return templates.TemplateResponse(
         request=request,
         name="skill_profile/dashboard.html",
@@ -35,9 +35,14 @@ def render_dashboard(
             "profile": profile,
             "proficiency_levels": list(Proficiency),
             "catalog_skills": graph.all_skills(),
-            "goal_requirements": get_goal_requirement_graph(
-                session, graph, profile.id, held_skill_ids
-            ),
+            "goal_requirements": goal_requirements,
+            "search_query": "",
+            "search_results": (),
+            "goal_skill_ids": {
+                requirement.skill.id
+                for requirement in goal_requirements.skills
+                if requirement.is_goal_skill
+            },
         },
     )
 

@@ -1,14 +1,9 @@
 from typing import Annotated
 
-from fastapi import Form, HTTPException, Request
+from fastapi import Form, HTTPException
 from pydantic import ValidationError
 
-from app.features.skill_catalog import SkillGraph
 from app.features.skill_profile.schemas import Proficiency, SkillEntry
-
-
-def get_skill_graph(request: Request) -> SkillGraph:
-    return request.app.state.skill_graph
 
 
 def get_skill_entries(

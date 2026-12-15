@@ -175,6 +175,93 @@ def test_gap_analysis_uses_the_profile_identity_exposed_by_skill_profile(
     }
 
 
+def test_learner_can_search_the_full_skill_catalog_for_goal_skills(tmp_path) -> None:
+    test_app = create_app(database_path=tmp_path / "learner.db")
+
+    with TestClient(test_app) as client:
+        response = client.get("/skills/search", params={"q": "node"})
+
+    assert response.status_code == 200
+    assert "Node.js" in response.text
+    assert 'hx-post="/goal/skills"' in response.text
+
+
+def test_learner_can_add_a_goal_skill_without_adding_it_to_the_profile(
+    tmp_path,
+) -> None:
+    test_app = create_app(database_path=tmp_path / "learner.db")
+
+    with TestClient(test_app) as client:
+        response = client.post("/goal/skills", data={"skill_id": "33", "q": "node"})
+
+    assert response.status_code == 200
+    parser = GoalRequirementParser()
+    parser.feed(response.text)
+    assert parser.requirements["Node.js"]["kind"] == "Goal skill"
+    assert parser.requirements["Node.js"]["status"] == "Missing"
+    assert parser.requirements["JavaScript"]["kind"] == "Prerequisite"
+    assert parser.requirements["JavaScript"]["status"] == "Held"
+
+
+def test_adding_a_skill_outside_the_catalog_returns_not_found(tmp_path) -> None:
+    test_app = create_app(database_path=tmp_path / "learner.db")
+
+    with TestClient(test_app) as client:
+        response = client.post("/goal/skills", data={"skill_id": "999999"})
+
+    assert response.status_code == 404
+
+
+def test_removing_a_goal_skill_keeps_ancestors_required_by_other_goal_skills(
+    tmp_path,
+) -> None:
+    test_app = create_app(database_path=tmp_path / "learner.db")
+
+    with TestClient(test_app) as client:
+        response = client.request("DELETE", "/goal/skills/75", data={"q": "Python"})
+
+    assert response.status_code == 200
+    parser = GoalRequirementParser()
+    parser.feed(response.text)
+    assert parser.requirements["Python"]["kind"] == "Prerequisite"
+    assert parser.requirements["FastAPI"]["kind"] == "Goal skill"
+
+
+def test_goal_skill_edits_persist_after_application_restart(tmp_path) -> None:
+    database_path = tmp_path / "learner.db"
+    with TestClient(create_app(database_path=database_path)) as client:
+        added = client.post("/goal/skills", data={"skill_id": "33", "q": "node"})
+        removed = client.request("DELETE", "/goal/skills/75", data={"q": "node"})
+
+    with TestClient(create_app(database_path=database_path)) as restarted_client:
+        response = restarted_client.get("/")
+
+    assert added.status_code == 200
+    assert removed.status_code == 200
+    assert response.status_code == 200
+    parser = GoalRequirementParser()
+    parser.feed(response.text)
+    assert parser.requirements["Node.js"]["kind"] == "Goal skill"
+    assert parser.requirements["Python"]["kind"] == "Prerequisite"
+
+
+def test_removing_goal_skill_keeps_held_skill_in_learner_profile(tmp_path) -> None:
+    test_app = create_app(database_path=tmp_path / "learner.db")
+
+    with TestClient(test_app) as client:
+        added = client.post("/goal/skills", data={"skill_id": "7"})
+        removed = client.request("DELETE", "/goal/skills/7", data={"q": ""})
+        dashboard = client.get("/")
+
+    assert added.status_code == 200
+    assert removed.status_code == 200
+    assert dashboard.status_code == 200
+    assert 'hx-delete="/profile/skills/7"' in dashboard.text
+    parser = GoalRequirementParser()
+    parser.feed(dashboard.text)
+    assert "JavaScript" not in parser.requirements
+
+
 def test_dashboard_marks_catalog_only_ancestors_as_prerequisites(tmp_path) -> None:
     catalog_path = tmp_path / "skills.json"
     catalog_path.write_text(

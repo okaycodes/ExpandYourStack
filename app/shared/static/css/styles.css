@@ -172,6 +172,66 @@ body {
   border-top: 1px solid #e4eeeb;
 }
 
+.goal-skill-editor {
+  display: grid;
+  gap: 0.65rem;
+  max-width: 38rem;
+  margin-top: 1.25rem;
+}
+
+.goal-skill-editor input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #cbdcd7;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: #18332f;
+  font: inherit;
+}
+
+.skill-search-results {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-search-results li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #e4eeeb;
+  border-radius: 0.55rem;
+}
+
+.selected-goal-skill {
+  color: #39816e;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.goal-skill-editor button,
+.goal-requirement button {
+  min-height: 2.25rem;
+  padding: 0.45rem 0.7rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #e4f3ee;
+  color: #176b57;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.goal-requirement form {
+  margin-top: 0.85rem;
+}
+
 .goal-requirement-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));

@@ -5,6 +5,38 @@
       <h2 id="requirements-heading">Goal requirements</h2>
     </div>
   </div>
+  <div class="goal-skill-editor">
+    <label for="goal-skill-search">Search the skill catalog</label>
+    <input id="goal-skill-search" type="search" name="q" value="{{ search_query }}"
+           placeholder="Start typing a skill name"
+           hx-get="{{ url_for('search_goal_skills').path }}"
+           hx-trigger="input changed delay:250ms, search"
+           hx-target="#goal-requirements" hx-select="#goal-requirements"
+           hx-swap="outerHTML" autocomplete="off">
+    {% if search_query %}
+    <ul class="skill-search-results" aria-label="Skill catalog search results">
+      {% for skill in search_results %}
+      <li>
+        <span>{{ skill.name }}</span>
+        {% if skill.id in goal_skill_ids %}
+        <span class="selected-goal-skill">Selected</span>
+        {% else %}
+        <form method="post" action="{{ url_for('add_goal_skill').path }}"
+              hx-post="{{ url_for('add_goal_skill').path }}"
+              hx-target="#goal-requirements" hx-select="#goal-requirements"
+              hx-swap="outerHTML">
+          <input type="hidden" name="skill_id" value="{{ skill.id }}">
+          <input type="hidden" name="q" value="{{ search_query }}">
+          <button type="submit">Add goal skill</button>
+        </form>
+        {% endif %}
+      </li>
+      {% else %}
+      <li>No matching skills.</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
   <ul class="goal-requirement-grid">
     {% for requirement in goal_requirements.skills %}
     <li>
@@ -14,6 +46,15 @@
         <span class="requirement-status">{{ requirement.status.value }}</span>
         {% if requirement.prerequisite %}
         <p class="requirement-prerequisite">Prerequisite: {{ requirement.prerequisite.name }}</p>
+        {% endif %}
+        {% if requirement.is_goal_skill %}
+        <form method="post" action="{{ url_for('remove_goal_skill', skill_id=requirement.skill.id).path }}"
+              hx-delete="{{ url_for('remove_goal_skill', skill_id=requirement.skill.id).path }}"
+              hx-target="#goal-requirements" hx-select="#goal-requirements"
+              hx-swap="outerHTML">
+          <input type="hidden" name="q" value="{{ search_query }}">
+          <button type="submit">Remove goal skill</button>
+        </form>
         {% endif %}
       </article>
     </li>

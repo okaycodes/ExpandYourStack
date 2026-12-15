@@ -1,5 +1,10 @@
-class ProfileError(Exception):
+from app.core.exceptions import ApplicationError
+
+
+class ProfileError(ApplicationError):
     """Base exception for profile use-case errors."""
+
+    status_code = 422
 
 
 class UnknownSkillError(ProfileError):

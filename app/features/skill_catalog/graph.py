@@ -74,6 +74,21 @@ class SkillGraph:
     def all_skills(self) -> tuple[Skill, ...]:
         return tuple(self._skills.values())
 
+    def search(self, query: str) -> tuple[Skill, ...]:
+        normalized_query = query.strip().casefold()
+        if not normalized_query:
+            return ()
+        return tuple(
+            sorted(
+                (
+                    skill
+                    for skill in self._skills.values()
+                    if normalized_query in skill.name.casefold()
+                ),
+                key=lambda skill: skill.name.casefold(),
+            )
+        )
+
     def ancestors(self, skill_id: int) -> tuple[Skill, ...]:
         ancestors: list[Skill] = []
         parent_id = self.get_skill(skill_id).parent_id
