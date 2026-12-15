@@ -1,0 +1,36 @@
+.goal-skill-editor {
+  margin-top: 1.2rem;
+}
+
+.goal-requirement-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.goal-requirement {
+  height: 100%;
+}
+.goal-requirement > * + * {
+  margin-top: 0.55rem;
+}
+.goal-requirement:has([action^="/progress/"]) .requirement-status {
+  background: #edeaff;
+  color: #4f4194;
+}
+.goal-requirement button {
+  width: 100%;
+}
+.goal-requirement [hx-delete] button {
+  background: white;
+  border-color: var(--border);
+}
+
+.skill-search-results {
+  display: grid;
+  gap: 0.6rem;
+}
+.skill-search-results li {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+}
+.skill-search-results form {
+  flex: none;
+}

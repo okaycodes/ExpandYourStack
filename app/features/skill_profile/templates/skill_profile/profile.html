@@ -1,50 +1,86 @@
-<section id="profile" class="profile-panel" aria-labelledby="profile-heading"
-         hx-get="{{ url_for('my_profile').path }}" hx-trigger="progressChanged from:body"
-         hx-target="#profile" hx-swap="outerHTML" hx-disabled-elt="#profile button"
-         hx-on::before-request="this.querySelector('.notice')?.remove()"
-         hx-on::after-request="if (!event.detail.successful) {
+<section
+  id="profile"
+  class="profile-panel panel"
+  aria-labelledby="profile-heading"
+  hx-get="{{ url_for('my_profile').path }}"
+  hx-trigger="progressChanged from:body"
+  hx-target="#profile"
+  hx-swap="outerHTML"
+  hx-disabled-elt="#profile button"
+  hx-on::before-request="this.querySelector('.notice')?.remove()"
+  hx-on::after-request="if (!event.detail.successful) {
            const notice = this.querySelector('#feedback')
            notice.setAttribute('role', 'alert')
            notice.textContent = event.detail.xhr.status === 422
              ? 'Could not save. Check the goal, skills and whole years of experience, then retry.'
              : 'Could not confirm the change. Check your connection and try again.'
-         }">
+         }"
+>
   <!-- prettier-ignore -->
-  <p id="feedback"{% if error %} role="alert"{% endif %}>{{ error or '' }}</p>
-  <p class="pending" aria-live="polite">Saving changes…</p>
+  <p id="feedback" class="message-error"{% if error %} role="alert"{% endif %}>{{ error or '' }}</p>
+  <p class="pending message" aria-live="polite">Saving changes…</p>
   {% if notice %}
-  <p class="notice" role="status">{{ notice }}</p>
+  <p class="notice message" role="status">{{ notice }}</p>
   {% endif %}
-  <form method="post" action="{{ url_for('update_profile_form').path }}"
-        class="profile-editor" hx-put="{{ url_for('update_profile').path }}">
+  <form
+    method="post"
+    action="{{ url_for('update_profile_form').path }}"
+    class="profile-editor form-stack"
+    hx-put="{{ url_for('update_profile').path }}"
+  >
     <label for="goal">Learning goal</label>
     <textarea id="goal" name="goal" rows="2" required>{{ goal }}</textarea>
-    <small>Changing your goal generates a new set of requirements.</small>
+    <small class="muted"
+      >Changing your goal generates a new set of requirements.</small
+    >
     <section class="profile-skills" aria-labelledby="skills-heading">
       <div class="section-heading">
         <h2 id="skills-heading">Your skills</h2>
-        <span class="skill-count">{{ profile.skills | length }} {{ "skill" if profile.skills | length == 1 else "skills" }}</span>
+        <span class="skill-count badge badge-positive"
+          >{{ profile.skills | length }} {{ "skill" if profile.skills | length
+          == 1 else "skills" }}</span
+        >
       </div>
-      <div class="skill-grid">
-        {% for item in profile.skills %}
-        {% set fields = draft_skills.get(item.skill.id | string, item) %}
-        {% set selected_level = fields.proficiency_level if fields.proficiency_level in proficiency_levels else item.proficiency_level %}
-        <article class="skill-card">
-          <div class="skill-card-heading">
+      <div class="skill-grid card-grid">
+        {% for item in profile.skills %} {% set fields =
+        draft_skills.get(item.skill.id | string, item) %} {% set selected_level
+        = fields.proficiency_level if fields.proficiency_level in
+        proficiency_levels else item.proficiency_level %}
+        <article class="skill-card card form-stack">
+          <div class="skill-card-heading item-row">
             <h3>{{ item.skill.name }}</h3>
-            <button type="submit" form="remove-{{ item.skill.id }}" aria-label="Remove {{ item.skill.name }}">Remove</button>
+            <button
+              class="button-secondary"
+              type="submit"
+              form="remove-{{ item.skill.id }}"
+              aria-label="Remove {{ item.skill.name }}"
+            >
+              Remove
+            </button>
           </div>
-          <input type="hidden" name="skill_ids" value="{{ item.skill.id }}">
+          <input type="hidden" name="skill_ids" value="{{ item.skill.id }}" />
           <label for="proficiency-{{ item.skill.id }}">Proficiency</label>
-          <select id="proficiency-{{ item.skill.id }}" name="proficiency_levels">
+          <select
+            id="proficiency-{{ item.skill.id }}"
+            name="proficiency_levels"
+          >
             {% for level in proficiency_levels %}
             <!-- prettier-ignore -->
             <option value="{{ level.value }}" {% if level.value == selected_level %}selected{% endif %}>{{ level.value }}</option>
             {% endfor %}
           </select>
-          <label for="experience-{{ item.skill.id }}">Years of experience</label>
-          <input id="experience-{{ item.skill.id }}" type="number" name="years_experience"
-                 min="0" step="1" required value="{{ fields.years_experience }}">
+          <label for="experience-{{ item.skill.id }}"
+            >Years of experience</label
+          >
+          <input
+            id="experience-{{ item.skill.id }}"
+            type="number"
+            name="years_experience"
+            min="0"
+            step="1"
+            required
+            value="{{ fields.years_experience }}"
+          />
         </article>
         {% else %}
         <p>No skills yet. Add your first skill from the catalog below.</p>
@@ -54,17 +90,24 @@
     <button type="submit">Save profile</button>
   </form>
   {% for item in profile.skills %}
-  <form id="remove-{{ item.skill.id }}" method="post"
-        action="{{ url_for('remove_skill_form', skill_id=item.skill.id).path }}"
-        hx-delete="{{ url_for('remove_skill', skill_id=item.skill.id).path }}"></form>
+  <form
+    id="remove-{{ item.skill.id }}"
+    method="post"
+    action="{{ url_for('remove_skill_form', skill_id=item.skill.id).path }}"
+    hx-delete="{{ url_for('remove_skill', skill_id=item.skill.id).path }}"
+  ></form>
   {% endfor %}
-  <form method="post" action="{{ url_for('add_skill').path }}"
-        class="add-skill-control" hx-post="{{ url_for('add_skill').path }}">
+  <form
+    method="post"
+    action="{{ url_for('add_skill').path }}"
+    class="add-skill-control"
+    hx-post="{{ url_for('add_skill').path }}"
+  >
     <label for="add-skill">Add a skill</label>
     <select id="add-skill" name="skill_id" required>
       <option value="">Choose a catalog skill</option>
-      {% set held = profile.skills | map(attribute="skill.id") | list %}
-      {% for skill in catalog_skills if skill.id not in held %}
+      {% set held = profile.skills | map(attribute="skill.id") | list %} {% for
+      skill in catalog_skills if skill.id not in held %}
       <option value="{{ skill.id }}">{{ skill.name }}</option>
       {% endfor %}
     </select>

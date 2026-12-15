@@ -1,0 +1,52 @@
+.profile-panel .pending {
+  display: none;
+}
+.profile-panel:has(.htmx-request) .pending,
+.profile-panel:has(.htmx-request) .notice,
+.profile-panel #feedback[role],
+.profile-panel .notice {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 1;
+}
+.profile-panel:has(.htmx-request) .pending {
+  display: block;
+}
+.profile-panel:has(.htmx-request) #feedback {
+  display: none;
+}
+
+.profile-editor > label,
+.add-skill-control label {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.profile-editor > button {
+  justify-self: start;
+  margin-top: 0.75rem;
+}
+.profile-skills,
+.add-skill-control {
+  margin-top: 1.3rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--border);
+}
+
+.add-skill-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+.add-skill-control label {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 480px) {
+  .add-skill-control {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .profile-editor > button {
+    justify-self: stretch;
+  }
+}

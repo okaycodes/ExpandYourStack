@@ -1,4 +1,4 @@
-<section id="learning-path" class="learning-path-panel" aria-labelledby="learning-path-heading"
+<section id="learning-path" class="learning-path-panel panel" aria-labelledby="learning-path-heading"
          hx-get="{{ url_for('learning_path_fragment').path }}"
          hx-trigger="profileChanged from:body, goalRequirementsChanged from:body"
          hx-swap="outerHTML">
@@ -9,17 +9,17 @@
     </div>
   </div>
   {% if learning_path.is_empty %}
-  <p class="learning-path-empty">No goal requirements are selected yet.</p>
+  <p class="learning-path-empty muted">No goal requirements are selected yet.</p>
   <a href="#goal-skill-search">Search skills to add a requirement</a>
   {% else %}
   {% if learning_path.is_complete %}
-  <p class="learning-path-complete" role="status">All requirements complete.</p>
+  <p class="learning-path-complete muted" role="status">All requirements complete.</p>
   {% endif %}
   <ol class="learning-path-list">
     {% for step in learning_path.steps %}
-    <li class="learning-path-step" data-status="{{ step.status.value }}">
+    <li class="learning-path-step item-row" data-status="{{ step.status.value }}">
       <h3>{{ step.skill.name }}</h3>
-      <span class="step-status">{{ step.status.value }}</span>
+      <span class="step-status badge{% if step.status.value in ('Active', 'Completed') %} badge-positive{% endif %}">{{ step.status.value }}</span>
     </li>
     {% endfor %}
   </ol>

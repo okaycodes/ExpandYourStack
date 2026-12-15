@@ -65,6 +65,12 @@ def create_app(
     register_exception_handlers(application)
     application.add_exception_handler(ProfileError, profile_error_response)
 
+    for feature in ("dashboard", "skill_profile", "gap_analysis", "progress"):
+        application.mount(
+            f"/static/{feature}",
+            StaticFiles(directory=APP_DIRECTORY / "features" / feature / "static"),
+            name=f"{feature}_static",
+        )
     application.mount(
         "/static",
         StaticFiles(directory=APP_DIRECTORY / "shared" / "static"),

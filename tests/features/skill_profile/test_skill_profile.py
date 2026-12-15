@@ -25,7 +25,7 @@ class SkillCardParser(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = dict(attrs)
-        if tag == "article" and ("class", "skill-card") in attrs:
+        if tag == "article" and "skill-card" in (attributes.get("class") or "").split():
             self._current_card = {"name": [], "level": [], "years": ""}
         elif tag == "h3" and self._current_card is not None:
             self._captured_field = "name"

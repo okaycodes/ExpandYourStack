@@ -1,0 +1,50 @@
+.learning-path-list {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.learning-path-list,
+.learning-path-empty,
+.learning-path-complete {
+  margin-top: 1.2rem;
+}
+.learning-path-list {
+  counter-reset: step;
+}
+.learning-path-step {
+  padding: 0.65rem;
+  border-radius: 0.65rem;
+  background: #f3f6fa;
+}
+.learning-path-step::before {
+  counter-increment: step;
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  flex: none;
+  border-radius: 50%;
+  background: white;
+  border: 1px solid var(--border);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.learning-path-step[data-status="Completed"]::before {
+  content: "✓";
+  background: #278347;
+  color: white;
+}
+.learning-path-step[data-status="Active"] {
+  background: var(--mint);
+}
+.learning-path-step[data-status="Active"]::before {
+  background: var(--primary);
+  color: white;
+}
+
+@media (max-width: 480px) {
+  .learning-path-step {
+    gap: 0.4rem;
+  }
+}

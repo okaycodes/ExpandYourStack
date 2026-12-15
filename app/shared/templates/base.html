@@ -11,7 +11,13 @@
     <meta name="theme-color" content="#176b57">
     <meta name="htmx-config" content='{"refreshOnHistoryMiss":true,"reportValidityOfForms":true}'>
     <title>{{ title }} · BeyondStack</title>
-    <link rel="stylesheet" href="{{ url_for('static', path='/css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/base.css').path }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/components.css').path }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/layout.css').path }}">
+    <link rel="stylesheet" href="{{ url_for('dashboard_static', path='/css/dashboard.css').path }}">
+    <link rel="stylesheet" href="{{ url_for('skill_profile_static', path='/css/profile.css').path }}">
+    <link rel="stylesheet" href="{{ url_for('gap_analysis_static', path='/css/gap-analysis.css').path }}">
+    <link rel="stylesheet" href="{{ url_for('progress_static', path='/css/progress.css').path }}">
     <script src="{{ url_for('static', path='/vendor/htmx.min.js') }}" defer></script>
     {% if request.method == "GET" %}
     <script>
