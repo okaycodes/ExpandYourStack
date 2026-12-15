@@ -8,7 +8,7 @@ from app.features.agent import (
     get_goal_skill_suggestion_provider,
 )
 from app.features.gap_analysis.service import (
-    get_goal_requirement_graph,
+    get_goal_requirement_graph_for_profile,
     refresh_goal_skills_on_goal_change,
 )
 from app.features.skill_catalog import SkillGraph, get_skill_graph
@@ -32,9 +32,8 @@ def render_dashboard(
     session: Session,
     requirement_notice: str | None = None,
 ):
-    held_skill_ids = {item.skill.id for item in profile.skills}
-    goal_requirements = get_goal_requirement_graph(
-        session, graph, profile.id, held_skill_ids
+    goal_requirements = get_goal_requirement_graph_for_profile(
+        session, graph, profile
     )
     return templates.TemplateResponse(
         request=request,
@@ -46,11 +45,7 @@ def render_dashboard(
             "goal_requirements": goal_requirements,
             "search_query": "",
             "search_results": (),
-            "goal_skill_ids": {
-                requirement.skill.id
-                for requirement in goal_requirements.skills
-                if requirement.is_goal_skill
-            },
+            "goal_skill_ids": goal_requirements.goal_skill_ids,
             "requirement_notice": requirement_notice,
         },
     )

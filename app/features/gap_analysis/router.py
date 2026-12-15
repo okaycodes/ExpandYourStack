@@ -5,7 +5,7 @@ from app.core.database import get_database_session
 from app.core.templates import templates
 from app.features.gap_analysis.service import (
     add_goal_skill as add_requirement_skill,
-    get_goal_requirement_graph,
+    get_goal_requirement_graph_for_profile,
     remove_goal_skill as remove_requirement_skill,
 )
 from app.features.skill_catalog import SkillGraph, get_skill_graph
@@ -21,9 +21,8 @@ def render_goal_requirements(
     query: str = "",
 ):
     profile = get_learner_profile_view(session, graph)
-    held_skill_ids = {item.skill.id for item in profile.skills}
-    goal_requirements = get_goal_requirement_graph(
-        session, graph, profile.id, held_skill_ids
+    goal_requirements = get_goal_requirement_graph_for_profile(
+        session, graph, profile
     )
     return templates.TemplateResponse(
         request=request,
@@ -32,11 +31,7 @@ def render_goal_requirements(
             "goal_requirements": goal_requirements,
             "search_query": query,
             "search_results": graph.search(query),
-            "goal_skill_ids": {
-                requirement.skill.id
-                for requirement in goal_requirements.skills
-                if requirement.is_goal_skill
-            },
+            "goal_skill_ids": goal_requirements.goal_skill_ids,
             "requirement_notice": None,
         },
     )

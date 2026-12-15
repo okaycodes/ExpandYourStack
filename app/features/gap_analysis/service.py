@@ -16,7 +16,7 @@ from app.features.gap_analysis.repository import (
     save_goal_requirement_set,
 )
 from app.features.skill_catalog import Skill, SkillGraph
-from app.features.skill_profile.service import is_demo_goal
+from app.features.skill_profile.service import LearnerProfileView, is_demo_goal
 
 DEMO_GOAL_SKILLS = (
     "Python",
@@ -45,6 +45,12 @@ class GoalRequirementItem:
 @dataclass(frozen=True)
 class GoalRequirementGraph:
     skills: tuple[GoalRequirementItem, ...]
+
+    @property
+    def goal_skill_ids(self) -> frozenset[int]:
+        return frozenset(
+            item.skill.id for item in self.skills if item.is_goal_skill
+        )
 
 
 def ensure_demo_goal_requirements(
@@ -150,6 +156,17 @@ def get_goal_requirement_graph(
         )
     )
     return GoalRequirementGraph(skills=items)
+
+
+def get_goal_requirement_graph_for_profile(
+    session: Session,
+    graph: SkillGraph,
+    profile: LearnerProfileView,
+) -> GoalRequirementGraph:
+    held_skill_ids = {item.skill.id for item in profile.skills}
+    return get_goal_requirement_graph(
+        session, graph, profile.id, held_skill_ids
+    )
 
 
 def add_goal_skill(
