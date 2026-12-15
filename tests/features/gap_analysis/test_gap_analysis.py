@@ -73,6 +73,51 @@ class FakeGoalSkillSuggestionProvider:
         return self.result
 
 
+class ProfileSkillCardParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.cards: list[tuple[str, str, str]] = []
+        self._current_card: dict[str, list[str] | str] | None = None
+        self._capturing: str | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = dict(attrs)
+        classes = set((attributes.get("class") or "").split())
+        if tag == "article" and "skill-card" in classes:
+            self._current_card = {"name": [], "proficiency": [], "years": ""}
+        elif self._current_card is not None and tag == "h3":
+            self._capturing = "name"
+        elif (
+            self._current_card is not None
+            and tag == "option"
+            and "selected" in attributes
+        ):
+            self._capturing = "proficiency"
+        elif (
+            self._current_card is not None
+            and tag == "input"
+            and attributes.get("name") == "years_experience"
+        ):
+            self._current_card["years"] = attributes.get("value") or ""
+
+    def handle_data(self, data: str) -> None:
+        if self._current_card is not None and self._capturing is not None:
+            value = self._current_card[self._capturing]
+            assert isinstance(value, list)
+            value.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in {"h3", "option"}:
+            self._capturing = None
+        elif tag == "article" and self._current_card is not None:
+            name = " ".join(self._current_card["name"])
+            proficiency = " ".join(self._current_card["proficiency"])
+            years = self._current_card["years"]
+            assert isinstance(years, str)
+            self.cards.append((name, proficiency, years))
+            self._current_card = None
+
+
 def test_dashboard_shows_seeded_goal_requirement_graph_and_missing_skills(
     tmp_path,
 ) -> None:
@@ -275,6 +320,79 @@ def test_removing_goal_skill_keeps_held_skill_in_learner_profile(tmp_path) -> No
     parser = GoalRequirementParser()
     parser.feed(dashboard.text)
     assert "JavaScript" not in parser.requirements
+
+
+def test_learner_can_complete_a_missing_skill_out_of_order_and_remove_it_again(
+    tmp_path,
+) -> None:
+    test_app = create_app(database_path=tmp_path / "learner.db")
+
+    with TestClient(test_app) as client:
+        before = client.get("/")
+        completed = client.post(
+            "/progress/430", headers={"HX-Request": "true"}
+        )
+        after_completion = client.get("/")
+        removed = client.delete("/profile/skills/430")
+        after_removal = client.get("/")
+
+    assert before.status_code == 200
+    assert 'hx-post="/progress/430"' in before.text
+    assert completed.status_code == 200
+    assert completed.headers["HX-Refresh"] == "true"
+    assert after_completion.status_code == 200
+    requirement_parser = GoalRequirementParser()
+    requirement_parser.feed(after_completion.text)
+    assert requirement_parser.requirements["FastAPI"]["status"] == "Held"
+    assert requirement_parser.requirements["Python"]["status"] == "Missing"
+    profile_parser = ProfileSkillCardParser()
+    profile_parser.feed(after_completion.text)
+    assert ("FastAPI", "Basic", "0") in profile_parser.cards
+    assert removed.status_code == 200
+    assert after_removal.status_code == 200
+    requirement_parser = GoalRequirementParser()
+    requirement_parser.feed(after_removal.text)
+    assert requirement_parser.requirements["FastAPI"]["status"] == "Missing"
+
+
+def test_completed_requirement_persists_after_application_restart(tmp_path) -> None:
+    database_path = tmp_path / "learner.db"
+    with TestClient(create_app(database_path=database_path)) as client:
+        completed = client.post(
+            "/progress/430", headers={"HX-Request": "true"}
+        )
+
+    with TestClient(create_app(database_path=database_path)) as restarted_client:
+        response = restarted_client.get("/")
+
+    assert completed.status_code == 200
+    assert response.status_code == 200
+    parser = GoalRequirementParser()
+    parser.feed(response.text)
+    assert parser.requirements["FastAPI"]["status"] == "Held"
+    assert parser.requirements["Python"]["status"] == "Missing"
+
+
+def test_only_effective_requirements_can_be_completed(tmp_path) -> None:
+    test_app = create_app(database_path=tmp_path / "learner.db")
+
+    with TestClient(test_app) as client:
+        response = client.post("/progress/33")
+
+    assert response.status_code == 422
+    assert response.json() == {
+        "detail": "Skill 33 is not a requirement for the current goal"
+    }
+
+
+def test_completion_form_works_without_htmx(tmp_path) -> None:
+    test_app = create_app(database_path=tmp_path / "learner.db")
+
+    with TestClient(test_app) as client:
+        response = client.post("/progress/430", follow_redirects=False)
+
+    assert response.status_code == 303
+    assert response.headers["location"] == "/"
 
 
 def test_changed_goal_replaces_requirements_with_agent_suggestion(tmp_path) -> None:

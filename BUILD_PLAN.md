@@ -49,18 +49,18 @@ Use this as the working plan. Check off items as they are completed. If the scop
 - [x] On an actual goal-text change, use the agent feature to suggest direct goal skills from the supplied catalog and replace the saved direct-skill set when the response is valid.
 - [x] Reject malformed agent output and unknown catalog IDs as a whole, then use the deterministic fallback; preserve the current requirements with a visible notice if no fallback skills match.
 - [x] Persist direct goal skills and manual additions/removals for the current goal; same-text saves and dashboard reloads must not invoke the agent.
-- [ ] Calculate gaps from selected goal skills and their full graph ancestor chains against exact skill IDs in the learner profile; a child skill does not implicitly satisfy its parent.
-- [ ] Show the full requirement subgraph, distinguish selected goal skills from derived prerequisites, and indicate held skills from exact learner-profile membership.
+- [x] Calculate gaps from selected goal skills and their full graph ancestor chains against exact skill IDs in the learner profile; a child skill does not implicitly satisfy its parent.
+- [x] Show the full requirement subgraph, distinguish selected goal skills from derived prerequisites, and indicate held skills from exact learner-profile membership.
 - [x] Add a skill search backed by the full `skills.json` catalog and controls to add or remove direct goal skills; keep an ancestor required while any selected skill depends on it.
-- [ ] Let the learner mark any missing requirement complete, in any order, by adding that exact skill to the learner profile at Basic / 0 years of experience.
-- [ ] Recalculate and display gaps immediately after profile or goal-requirement changes.
+- [x] Let the learner mark any missing requirement complete, in any order, by adding that exact skill to the learner profile at Basic / 0 years of experience.
+- [x] Recalculate and display gaps immediately after profile or goal-requirement changes.
 
 **Done when:** the learner can see the goal-requirement graph and held/missing state, edit selected goal skills, complete any missing skill, and see gaps update after changes.
 
 ### 4. Build the learning path and progress flow — 3 hours
 
 - [ ] Render the ordered path for the goal and clearly distinguish pending, active, and completed steps.
-- [ ] Derive completed state from exact skill membership in the learner profile; the completion action is delivered in Step 3.
+- [x] Derive completed state from exact skill membership in the learner profile; the completion action is delivered in Step 3.
 - [ ] Show the next incomplete step after a completion.
 - [ ] When requirements change, keep profile-backed held state for retained skills, remove excluded steps, add new steps as pending, and recalculate the next step. A skill removed from requirements but retained in the profile remains held if added back later.
 

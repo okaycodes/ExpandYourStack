@@ -19,6 +19,7 @@ from app.features.agent import (
 from app.features.gap_analysis.router import router as gap_analysis_router
 from app.features.gap_analysis.service import ensure_demo_goal_requirements
 from app.features.health.router import router as health_router
+from app.features.progress.router import router as progress_router
 from app.features.skill_catalog import SkillGraph
 from app.features.skill_profile.router import router as skill_profile_router
 from app.features.skill_profile.service import ensure_demo_profile
@@ -64,6 +65,7 @@ def create_app(
         name="static",
     )
     application.include_router(health_router)
+    application.include_router(progress_router)
     application.include_router(gap_analysis_router)
     application.include_router(skill_profile_router)
     return application

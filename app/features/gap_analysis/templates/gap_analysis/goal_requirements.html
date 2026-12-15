@@ -50,6 +50,12 @@
         {% if requirement.prerequisite %}
         <p class="requirement-prerequisite">Prerequisite: {{ requirement.prerequisite.name }}</p>
         {% endif %}
+        {% if requirement.status.value == "Missing" %}
+        <form method="post" action="{{ url_for('complete_requirement', skill_id=requirement.skill.id).path }}"
+              hx-post="{{ url_for('complete_requirement', skill_id=requirement.skill.id).path }}">
+          <button type="submit">Mark complete</button>
+        </form>
+        {% endif %}
         {% if requirement.is_goal_skill %}
         <form method="post" action="{{ url_for('remove_goal_skill', skill_id=requirement.skill.id).path }}"
               hx-delete="{{ url_for('remove_goal_skill', skill_id=requirement.skill.id).path }}"

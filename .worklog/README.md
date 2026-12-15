@@ -166,7 +166,7 @@ The first command should list the commits for that decision. The second should s
 - **Choice:** deliver the completion action in Step 3. A held skill is an exact skill entry in the learner profile; completing a missing requirement adds that skill at Basic / 0 years, and removing it from the profile makes it incomplete. Completion may happen out of prerequisite order. Multiple goals remain deferred.
 - **Why:** this lets the learner interact with the requirement graph directly and keeps held state aligned with the profile's explicit skill records. The ordered learning path and next-step behavior remain in Step 4.
 - **Agent's role:** the owner chose completion in Step 3, out-of-order completion, and profile membership as the held-state source.
-- **Commits:** not implemented yet; planned in gap-analysis ticket 04, which remains `ready-for-agent`. Include `Decision: D11` in its implementing commit.
+- **Commits:** implementation is tracked in gap-analysis ticket 04; include `Decision: D11` in its implementation commit.
 
 ### D12. Keep learner-profile identity in skill profile
 

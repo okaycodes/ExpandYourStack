@@ -4,12 +4,12 @@
 
 **Blocked by:** 01 — Show the seeded goal requirement graph and gaps.
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
-- [ ] Offer completion for a missing effective requirement, regardless of prerequisite order.
-- [ ] Completing a skill adds only that exact catalog skill to the learner profile at Basic proficiency and zero years of experience.
-- [ ] Recalculate held/missing state after completion. Completing a child does not implicitly add or hold its ancestors.
-- [ ] Removing the completed skill from the learner profile makes it missing again wherever it remains required.
-- [ ] Removing a goal skill does not remove that skill from the learner profile; if later re-added, it is held unless removed from the profile.
-- [ ] Keep completion interaction in the progress feature and update the profile through its public service interface.
-- [ ] Verify out-of-order completion, profile defaults, persistence, and status changes through FastAPI `TestClient` with isolated SQLite.
+- [x] Offer completion for a missing effective requirement, regardless of prerequisite order.
+- [x] Completing a skill adds only that exact catalog skill to the learner profile at Basic proficiency and zero years of experience.
+- [x] Recalculate held/missing state after completion. Completing a child does not implicitly add or hold its ancestors.
+- [x] Removing the completed skill from the learner profile makes it missing again wherever it remains required.
+- [x] Removing a goal skill does not remove that skill from the learner profile; if later re-added, it is held unless removed from the profile.
+- [x] Keep completion interaction in the progress feature and update the profile through its public service interface.
+- [x] Verify out-of-order completion, profile defaults, persistence, and status changes through FastAPI `TestClient` with isolated SQLite.
