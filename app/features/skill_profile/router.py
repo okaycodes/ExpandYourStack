@@ -11,10 +11,8 @@ from app.features.agent import (
 )
 from app.features.gap_analysis.service import (
     NO_MATCH_NOTICE,
-    get_goal_requirement_graph_for_profile,
     refresh_goal_skills_on_goal_change,
 )
-from app.features.progress import build_learning_path_view
 from app.features.skill_catalog import SkillGraph, get_skill_graph
 from app.features.skill_profile.dependencies import get_skill_entries
 from app.features.skill_profile.errors import ProfileError
@@ -28,32 +26,6 @@ from app.features.skill_profile.service import (
 )
 
 router = APIRouter()
-
-
-def render_dashboard(
-    request: Request,
-    profile: LearnerProfileView,
-    graph: SkillGraph,
-    session: Session,
-    requirement_notice: str | None = None,
-):
-    goal_requirements = get_goal_requirement_graph_for_profile(
-        session, graph, profile
-    )
-    learning_path = build_learning_path_view(profile, goal_requirements)
-    return templates.TemplateResponse(
-        request=request,
-        name="skill_profile/dashboard.html",
-        context={
-            "profile": profile,
-            "goal_requirements": goal_requirements,
-            "search_query": "",
-            "search_results": (),
-            "goal_skill_ids": goal_requirements.goal_skill_ids,
-            "requirement_notice": requirement_notice,
-            "learning_path": learning_path,
-        },
-    )
 
 
 def render_profile(
@@ -98,18 +70,6 @@ def profile_error_response(request: Request, error: Exception) -> Response:
     with database_session(request) as session:
         profile = get_learner_profile_view(session, graph)
     return render_profile(request, profile, graph, panel=False, error=str(error))
-
-
-@router.get("/", name="dashboard")
-def dashboard(
-    request: Request,
-    notice: str | None = None,
-    session: Session = Depends(get_database_session),
-    graph: SkillGraph = Depends(get_skill_graph),
-):
-    profile = get_learner_profile_view(session, graph)
-    requirement_notice = NO_MATCH_NOTICE if notice == "no-match" else None
-    return render_dashboard(request, profile, graph, session, requirement_notice)
 
 
 @router.get("/profile", name="my_profile")
@@ -157,7 +117,8 @@ def update_profile(
         return trigger_after_swap(response, "profileChanged", detail)
     if request.method == "POST":
         return RedirectResponse(url=f"/profile?notice={notice}", status_code=303)
-    return render_dashboard(request, profile, graph, session, requirement_notice)
+    url = "/?notice=no-match" if requirement_notice else "/"
+    return RedirectResponse(url=url, status_code=303)
 
 
 @router.post("/profile/skills", name="add_skill")
@@ -190,4 +151,4 @@ def remove_skill(
         return trigger_after_swap(response, "profileChanged")
     if request.method == "POST":
         return RedirectResponse(url="/profile?notice=removed", status_code=303)
-    return render_dashboard(request, profile, graph, session)
+    return RedirectResponse(url="/", status_code=303)

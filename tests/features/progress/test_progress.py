@@ -111,11 +111,13 @@ def test_profile_skill_addition_and_removal_recalculate_path_statuses(tmp_path) 
         with_python.feed(client.get("/").text)
         removed = client.request("DELETE", "/profile/skills/75")
         without_python = LearningPathParser()
-        without_python.feed(client.get("/").text)
+        without_python.feed(removed.text)
 
     assert added.status_code == 200
     assert dict(with_python.steps)["Python"] == "Completed"
     assert dict(with_python.steps)["API"] == "Active"
+    assert [redirect.status_code for redirect in removed.history] == [303]
+    assert removed.url.path == "/"
     assert removed.status_code == 200
     assert dict(without_python.steps)["Python"] == "Active"
     assert dict(without_python.steps)["API"] == "Pending"

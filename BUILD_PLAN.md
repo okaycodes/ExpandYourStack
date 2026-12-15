@@ -71,6 +71,8 @@ Use this as the working plan. Check off items as they are completed. If the scop
 
 ### 5. Build the BeyondStack dashboard and detail views — original estimate 3 hours
 
+- [x] Give dashboard ownership of the home route, overview template and cross-feature composition before adding live metrics.
+
 - [ ] Match the supplied desktop reference closely and adapt it for smaller screens. Use BeyondStack and “Expand your capabilities”. Omit the header avatar and notification bell.
 - [ ] Provide Dashboard, My Profile, Learning Path, Skill Gap Analysis and AI Learning Coach in one shared layout. Give each view a URL, normal links and HTMX navigation.
 - [ ] Show the current goal, live progress metrics, coach preview, learning path and interactive requirement graph on the dashboard. Draw prerequisite edges from the catalog and retain Step 4 completion rules.
@@ -150,3 +152,4 @@ Path order is prerequisite-first, then by the agreed learning-path phase priorit
 | 2026-12-15 | Derive Step 4 path order and statuses from current goal requirements and exact profile membership; update affected dashboard panels with HTMX fragments. | Keep prerequisite order deterministic, avoid duplicate progress state, and follow the existing feature boundaries. |
 | 2026-12-15 | Complete Step 4 with prerequisite-first phase ordering, Automation Testing in fresh demo requirements, profile-backed path states, and owner-rendered HTMX panel updates. | Reflect the approved learning sequence and keep the profile, requirement graph, and path synchronized. |
 | 2026-12-15 | Expand Step 5 into the BeyondStack overview and four detail views (D14). | Keep the overview legible while giving the interactive graph and editing tools dedicated space. |
+| 2026-12-15 | Extract the overview into the dashboard feature before live metrics (D15). | Keep profile editing independent of dashboard composition. |

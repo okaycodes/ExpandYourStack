@@ -1,8 +1,8 @@
 # 02: Show the goal and live metrics
 
-**What to build:** See the current goal, overall progress bar and three live metrics together on the dashboard, including before the new navigation lands.
+**What to build:** See the current goal, overall progress bar and three live metrics together on the dashboard.
 
-**Blocked by:** None (can start immediately)
+**Blocked by:** 01b — Extract Dashboard into a dedicated feature
 
 **Status:** ready-for-agent
 

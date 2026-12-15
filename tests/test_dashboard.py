@@ -4,6 +4,27 @@ from app.main import create_app
 from tests.helpers import FakeGoalSkillSuggestionProvider
 
 
+def test_profile_update_redirects_to_dashboard_with_fallback_notice(tmp_path) -> None:
+    app = create_app(
+        database_path=tmp_path / "learner.db",
+        goal_skill_suggestion_provider=FakeGoalSkillSuggestionProvider(
+            RuntimeError("provider unavailable")
+        ),
+    )
+    goal = "Become a more thoughtful collaborator"
+    with TestClient(app, follow_redirects=False) as client:
+        saved = client.put("/profile", data={"goal": goal})
+        assert saved.status_code == 303
+        overview = client.get(saved.headers["location"])
+
+    assert overview.url.path == "/"
+    assert overview.status_code == 200
+    assert goal in overview.text
+    assert "No catalog skills matched this goal" in overview.text
+    assert 'id="learning-path"' in overview.text
+    assert 'id="goal-requirements"' in overview.text
+
+
 def test_dashboard_panels_are_available_from_their_own_routes(tmp_path) -> None:
     with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
         profile = client.get("/profile")

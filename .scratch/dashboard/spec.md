@@ -47,6 +47,8 @@ Give the learner a BeyondStack overview with the current goal, live progress, a 
 
 ### Navigation and presentation
 
+- Under D15, the dashboard feature owns home navigation, overview rendering and composition through public feature services. Profile editing remains in skill profile. Successful non-HTMX profile PUT and skill DELETE actions redirect to the overview. Ordinary POST forms keep their My Profile redirects.
+
 - Follow decision D14. Keep the dashboard at the existing home destination. Give each of the five views a distinct, directly loadable URL. Render a complete Jinja page for normal navigation and the appropriate content for HTMX navigation. Keep the address, navigation state and visible view in sync. Existing panel refreshes must continue to return the requested panel without nesting the page shell.
 - Use the shared layout for branding, navigation and common visual elements. Keep feature-specific templates and controls with their owners. Reuse the existing FastAPI, Jinja, HTMX and CSS stack and local assets. No new dependency, persistence model or architectural layer is approved.
 - Follow the design guide and approved desktop reference. Use the light theme, primary colour `#176b57`, left sidebar, spacious cards and consistent typography, icons and component states. Omit the header avatar, notification bell and skill descriptions throughout.

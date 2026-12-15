@@ -6,6 +6,7 @@ APP_DIRECTORY = Path(__file__).resolve().parents[1]
 templates = Jinja2Templates(
     directory=[
         APP_DIRECTORY / "shared" / "templates",
+        APP_DIRECTORY / "features" / "dashboard" / "templates",
         APP_DIRECTORY / "features" / "gap_analysis" / "templates",
         APP_DIRECTORY / "features" / "progress" / "templates",
         APP_DIRECTORY / "features" / "skill_profile" / "templates",

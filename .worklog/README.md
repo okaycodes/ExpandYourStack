@@ -22,14 +22,7 @@ Every decision must be traceable in your commits. Follow these three rules:
 
 Don't squash, rebase or force-push your history, because that removes the link between this log and your code.
 
-Check your links before you submit:
-
-```
-git log --grep="Decision: D4" --oneline
-git log --oneline -- .worklog/README.md
-```
-
-The first command should list the commits for that decision. The second should show this file growing over the five days, not appearing in one commit at the end.
+Before submission, check trailers with `git log --grep="Decision: D4" --oneline` and decision history with `git log --oneline -- .worklog/README.md`.
 
 ## About your build
 
@@ -195,5 +188,11 @@ The first command should list the commits for that decision. The second should s
 - **When:** 2026-12-15. **Area:** dashboard navigation and scope.
 - **Choice:** the owner chose a shared shell with five addressable views over a single editing page. Keep the overview readable and give profile, path, graph and coach room for detail.
 - **Trade-off:** detailed edits take an extra navigation step. Extend D13 by offering completion from both the path and graph through the same profile update. Graph selection is temporary and leaves the active step unchanged. Practice generation stays in Step 6.
-- **Agent's role:** compared the reference with the app and proposed the split. **Commits:** pending implementation.
+- **Agent's role:** compared the reference with the app and proposed the split. **Commits:** `471874a` (Dashboard and My Profile navigation).
 D1–D3 were logged after implementation. Existing history is preserved.
+
+### D15. Give the dashboard ownership of the overview
+- **When:** 2026-12-15. **Area:** feature boundaries.
+- **Choice:** move the home route, overview template and composition into dashboard. Use public profile, gap analysis and progress services. Keep the shell shared.
+- **Why:** keeping the overview in skill profile couples profile editing to every dashboard panel. A dedicated feature adds a small module and keeps each domain rule with its owner.
+- **Agent's role:** proposed the extraction after the owner identified the missing ticket. The owner approved it before live metrics. **Commits:** pending implementation.

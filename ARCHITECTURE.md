@@ -38,6 +38,7 @@ app/
 │
 ├── features/
 │   ├── health/
+│   ├── dashboard/
 │   ├── skill_catalog/
 │   │   └── graph.py
 │   ├── skill_profile/
@@ -99,6 +100,7 @@ Each feature owns its business logic and implementation details.
 | Feature          | Responsibility                                                              |
 | ---------------- | --------------------------------------------------------------------------- |
 | `health`         | Expose application and database readiness over HTTP.                        |
+| `dashboard`      | Own the home route, overview template and composition of feature views.      |
 | `skill_catalog`  | Load and validate the skill taxonomy and expose graph prerequisite rules.  |
 | `skill_profile`  | User skills, proficiency levels, experience and learning goals.             |
 | `gap_analysis`   | Identify missing skills by comparing profiles against target requirements.  |
@@ -188,6 +190,8 @@ Business logic belongs in feature services, not routers.
 Jinja renders full pages and reusable partials. HTMX handles browser interactions and partial page updates.
 
 Step 5 design (D14) gives Dashboard, My Profile, Learning Path, Skill Gap Analysis and AI Learning Coach separate URLs in a shared Jinja layout. Each destination supports direct browser navigation and HTMX navigation. Feature-specific content stays with its owning feature.
+
+Dashboard (D15) composes the overview from public skill profile, gap analysis and progress services. It reuses feature-owned panels and has no persistence of its own. Profile actions that return to the overview redirect to the home route.
 
 Business services should remain independent of HTTP and presentation concerns.
 

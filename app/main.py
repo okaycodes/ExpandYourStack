@@ -16,6 +16,7 @@ from app.features.agent import (
     GoalSkillSuggestionProvider,
     OpenAIGoalSkillSuggestionProvider,
 )
+from app.features.dashboard.router import router as dashboard_router
 from app.features.gap_analysis.router import router as gap_analysis_router
 from app.features.gap_analysis.service import ensure_demo_goal_requirements
 from app.features.health.router import router as health_router
@@ -70,6 +71,7 @@ def create_app(
         name="static",
     )
     application.include_router(health_router)
+    application.include_router(dashboard_router)
     application.include_router(progress_router)
     application.include_router(gap_analysis_router)
     application.include_router(skill_profile_router)
