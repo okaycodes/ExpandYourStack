@@ -37,6 +37,7 @@ def render_goal_requirements(
                 for requirement in goal_requirements.skills
                 if requirement.is_goal_skill
             },
+            "requirement_notice": None,
         },
     )
 

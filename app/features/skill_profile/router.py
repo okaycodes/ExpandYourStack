@@ -3,7 +3,14 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_database_session
 from app.core.templates import templates
-from app.features.gap_analysis.service import get_goal_requirement_graph
+from app.features.agent import (
+    GoalSkillSuggestionProvider,
+    get_goal_skill_suggestion_provider,
+)
+from app.features.gap_analysis.service import (
+    get_goal_requirement_graph,
+    refresh_goal_skills_on_goal_change,
+)
 from app.features.skill_catalog import SkillGraph, get_skill_graph
 from app.features.skill_profile.dependencies import get_skill_entries
 from app.features.skill_profile.schemas import Proficiency, SkillEntry
@@ -23,6 +30,7 @@ def render_dashboard(
     profile: LearnerProfileView,
     graph: SkillGraph,
     session: Session,
+    requirement_notice: str | None = None,
 ):
     held_skill_ids = {item.skill.id for item in profile.skills}
     goal_requirements = get_goal_requirement_graph(
@@ -43,6 +51,7 @@ def render_dashboard(
                 for requirement in goal_requirements.skills
                 if requirement.is_goal_skill
             },
+            "requirement_notice": requirement_notice,
         },
     )
 
@@ -64,9 +73,21 @@ def update_profile(
     skills: list[SkillEntry] = Depends(get_skill_entries),
     session: Session = Depends(get_database_session),
     graph: SkillGraph = Depends(get_skill_graph),
+    suggestion_provider: GoalSkillSuggestionProvider = Depends(
+        get_goal_skill_suggestion_provider
+    ),
 ):
+    previous_profile = get_learner_profile_view(session, graph)
     profile = save_profile(session, graph, goal, skills)
-    return render_dashboard(request, profile, graph, session)
+    requirement_notice = refresh_goal_skills_on_goal_change(
+        session,
+        graph,
+        profile.id,
+        previous_profile.goal,
+        profile.goal,
+        suggestion_provider,
+    )
+    return render_dashboard(request, profile, graph, session, requirement_notice)
 
 
 @router.post("/profile/skills", name="add_skill")

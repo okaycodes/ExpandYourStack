@@ -37,6 +37,9 @@
     </ul>
     {% endif %}
   </div>
+  {% if requirement_notice %}
+  <p class="requirement-notice" role="status">{{ requirement_notice }}</p>
+  {% endif %}
   <ul class="goal-requirement-grid">
     {% for requirement in goal_requirements.skills %}
     <li>

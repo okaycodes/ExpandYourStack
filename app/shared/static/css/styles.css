@@ -214,6 +214,16 @@ body {
   font-weight: 700;
 }
 
+.requirement-notice {
+  max-width: 38rem;
+  margin: 1rem 0 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.55rem;
+  background: #fff5df;
+  color: #76521a;
+  font-size: 0.9rem;
+}
+
 .goal-skill-editor button,
 .goal-requirement button {
   min-height: 2.25rem;

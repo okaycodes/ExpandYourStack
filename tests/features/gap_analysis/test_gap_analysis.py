@@ -7,6 +7,7 @@ import pytest
 
 from app.core.database import create_database_engine, create_session_factory
 from app.core.migrations import upgrade_database
+from app.features.skill_catalog import Skill
 from app.features.skill_profile.models import LearnerProfile
 from app.main import create_app
 
@@ -56,6 +57,20 @@ class GoalRequirementParser(HTMLParser):
             name = str(self._current_requirement["name"]).strip()
             self.requirements[name] = self._current_requirement
             self._current_requirement = None
+
+
+class FakeGoalSkillSuggestionProvider:
+    def __init__(self, result: object) -> None:
+        self.result = result
+        self.calls: list[tuple[str, tuple[tuple[int, str], ...]]] = []
+
+    def suggest_goal_skill_ids(
+        self, goal: str, catalog: tuple[Skill, ...]
+    ) -> object:
+        self.calls.append((goal, tuple((skill.id, skill.name) for skill in catalog)))
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
 
 
 def test_dashboard_shows_seeded_goal_requirement_graph_and_missing_skills(
@@ -260,6 +275,274 @@ def test_removing_goal_skill_keeps_held_skill_in_learner_profile(tmp_path) -> No
     parser = GoalRequirementParser()
     parser.feed(dashboard.text)
     assert "JavaScript" not in parser.requirements
+
+
+def test_changed_goal_replaces_requirements_with_agent_suggestion(tmp_path) -> None:
+    provider = FakeGoalSkillSuggestionProvider([33])
+    test_app = create_app(
+        database_path=tmp_path / "learner.db",
+        goal_skill_suggestion_provider=provider,
+    )
+
+    with TestClient(test_app) as client:
+        initial = client.get("/")
+        assert provider.calls == []
+        response = client.put(
+            "/profile",
+            data={
+                "goal": "Build a Node.js service",
+                "skill_ids": ["7", "26", "9"],
+                "proficiency_levels": ["Intermediate", "Basic", "Basic"],
+                "years_experience": ["2", "0", "0"],
+            },
+        )
+
+    assert initial.status_code == 200
+    assert response.status_code == 200
+    assert len(provider.calls) == 1
+    called_goal, catalog = provider.calls[0]
+    assert called_goal == "Build a Node.js service"
+    assert (33, "Node.js") in catalog
+    assert (17, "AWS") in catalog
+    parser = GoalRequirementParser()
+    parser.feed(response.text)
+    assert set(parser.requirements) == {"JavaScript", "Node.js"}
+    assert parser.requirements["Node.js"]["kind"] == "Goal skill"
+    assert parser.requirements["JavaScript"]["kind"] == "Prerequisite"
+
+
+def test_same_goal_save_and_dashboard_reload_keep_manual_edits_without_agent_call(
+    tmp_path,
+) -> None:
+    provider = FakeGoalSkillSuggestionProvider([33])
+    test_app = create_app(
+        database_path=tmp_path / "learner.db",
+        goal_skill_suggestion_provider=provider,
+    )
+
+    with TestClient(test_app) as client:
+        client.get("/")
+        client.post("/goal/skills", data={"skill_id": "33", "q": "node"})
+        client.request("DELETE", "/goal/skills/75", data={"q": "node"})
+        saved = client.put(
+            "/profile",
+            data={
+                "goal": "Build a task-tracker REST API with Python/FastAPI",
+                "skill_ids": ["7", "26", "9"],
+                "proficiency_levels": ["Intermediate", "Basic", "Basic"],
+                "years_experience": ["2", "0", "0"],
+            },
+        )
+        reloaded = client.get("/")
+
+    assert saved.status_code == 200
+    assert reloaded.status_code == 200
+    assert provider.calls == []
+    parser = GoalRequirementParser()
+    parser.feed(reloaded.text)
+    assert parser.requirements["Node.js"]["kind"] == "Goal skill"
+    assert parser.requirements["Python"]["kind"] == "Prerequisite"
+
+
+def test_manual_requirement_edits_are_replaced_after_a_later_goal_change(
+    tmp_path,
+) -> None:
+    provider = FakeGoalSkillSuggestionProvider([430])
+    test_app = create_app(
+        database_path=tmp_path / "learner.db",
+        goal_skill_suggestion_provider=provider,
+    )
+
+    with TestClient(test_app) as client:
+        client.post("/goal/skills", data={"skill_id": "33", "q": "node"})
+        response = client.put(
+            "/profile",
+            data={
+                "goal": "Build an API with FastAPI",
+                "skill_ids": ["7", "26", "9"],
+                "proficiency_levels": ["Intermediate", "Basic", "Basic"],
+                "years_experience": ["2", "0", "0"],
+            },
+        )
+
+    assert response.status_code == 200
+    assert len(provider.calls) == 1
+    parser = GoalRequirementParser()
+    parser.feed(response.text)
+    assert set(parser.requirements) == {"Python", "FastAPI"}
+    assert parser.requirements["FastAPI"]["kind"] == "Goal skill"
+
+
+@pytest.mark.parametrize(
+    "suggestion",
+    [[], {"skill_ids": [33]}, "not a list", [430, 999999]],
+    ids=["empty", "wrong-shape", "malformed", "unknown-id"],
+)
+def test_invalid_agent_suggestion_is_rejected_as_a_whole_and_uses_catalog_fallback(
+    tmp_path, suggestion: object
+) -> None:
+    provider = FakeGoalSkillSuggestionProvider(suggestion)
+    test_app = create_app(
+        database_path=tmp_path / "learner.db",
+        goal_skill_suggestion_provider=provider,
+    )
+
+    with TestClient(test_app) as client:
+        response = client.put(
+            "/profile",
+            data={
+                "goal": "Build a Node.js REST API",
+                "skill_ids": ["7", "26", "9"],
+                "proficiency_levels": ["Intermediate", "Basic", "Basic"],
+                "years_experience": ["2", "0", "0"],
+            },
+        )
+
+    assert response.status_code == 200
+    parser = GoalRequirementParser()
+    parser.feed(response.text)
+    assert set(parser.requirements) == {
+        "JavaScript",
+        "Node.js",
+        "API",
+        "REST API",
+    }
+    assert "FastAPI" not in parser.requirements
+
+
+def test_provider_failure_matches_catalog_names_for_another_goal(tmp_path) -> None:
+    provider = FakeGoalSkillSuggestionProvider(RuntimeError("provider unavailable"))
+    test_app = create_app(
+        database_path=tmp_path / "learner.db",
+        goal_skill_suggestion_provider=provider,
+    )
+
+    with TestClient(test_app) as client:
+        response = client.put(
+            "/profile",
+            data={
+                "goal": "Learn JavaScript techniques",
+                "skill_ids": ["7", "26", "9"],
+                "proficiency_levels": ["Intermediate", "Basic", "Basic"],
+                "years_experience": ["2", "0", "0"],
+            },
+        )
+
+    assert response.status_code == 200
+    parser = GoalRequirementParser()
+    parser.feed(response.text)
+    assert set(parser.requirements) == {"JavaScript"}
+    assert parser.requirements["JavaScript"]["kind"] == "Goal skill"
+    assert parser.requirements["JavaScript"]["status"] == "Held"
+
+
+def test_provider_failure_for_exact_demo_goal_restores_the_seven_demo_skills(
+    tmp_path,
+) -> None:
+    provider = FakeGoalSkillSuggestionProvider([33])
+    test_app = create_app(
+        database_path=tmp_path / "learner.db",
+        goal_skill_suggestion_provider=provider,
+    )
+
+    with TestClient(test_app) as client:
+        client.put(
+            "/profile",
+            data={
+                "goal": "Build a Node.js microservice",
+                "skill_ids": ["7", "26", "9"],
+                "proficiency_levels": ["Intermediate", "Basic", "Basic"],
+                "years_experience": ["2", "0", "0"],
+            },
+        )
+        provider.result = RuntimeError("provider unavailable")
+        response = client.put(
+            "/profile",
+            data={
+                "goal": "Build a task-tracker REST API with Python/FastAPI",
+                "skill_ids": ["7", "26", "9"],
+                "proficiency_levels": ["Intermediate", "Basic", "Basic"],
+                "years_experience": ["2", "0", "0"],
+            },
+        )
+
+    assert response.status_code == 200
+    assert len(provider.calls) == 2
+    parser = GoalRequirementParser()
+    parser.feed(response.text)
+    assert set(parser.requirements) == {
+        "Python",
+        "API",
+        "REST API",
+        "FastAPI",
+        "SQL",
+        "SQLite",
+        "Docker",
+    }
+
+
+def test_unmatched_goal_keeps_existing_requirements_and_shows_notice(tmp_path) -> None:
+    provider = FakeGoalSkillSuggestionProvider(RuntimeError("provider unavailable"))
+    test_app = create_app(
+        database_path=tmp_path / "learner.db",
+        goal_skill_suggestion_provider=provider,
+    )
+
+    with TestClient(test_app) as client:
+        client.post("/goal/skills", data={"skill_id": "33", "q": "node"})
+        response = client.put(
+            "/profile",
+            data={
+                "goal": "Become a more thoughtful and patient collaborator",
+                "skill_ids": ["7", "26", "9"],
+                "proficiency_levels": ["Intermediate", "Basic", "Basic"],
+                "years_experience": ["2", "0", "0"],
+            },
+        )
+
+    assert response.status_code == 200
+    assert "No catalog skills matched this goal" in response.text
+    parser = GoalRequirementParser()
+    parser.feed(response.text)
+    assert parser.requirements["Node.js"]["kind"] == "Goal skill"
+    assert parser.requirements["Python"]["kind"] == "Goal skill"
+
+
+def test_suggested_requirements_survive_restart_without_another_agent_call(
+    tmp_path,
+) -> None:
+    database_path = tmp_path / "learner.db"
+    provider = FakeGoalSkillSuggestionProvider([33])
+    with TestClient(
+        create_app(
+            database_path=database_path,
+            goal_skill_suggestion_provider=provider,
+        )
+    ) as client:
+        changed = client.put(
+            "/profile",
+            data={
+                "goal": "Build a Node.js service",
+                "skill_ids": ["7", "26", "9"],
+                "proficiency_levels": ["Intermediate", "Basic", "Basic"],
+                "years_experience": ["2", "0", "0"],
+            },
+        )
+
+    with TestClient(
+        create_app(
+            database_path=database_path,
+            goal_skill_suggestion_provider=provider,
+        )
+    ) as restarted_client:
+        reloaded = restarted_client.get("/")
+
+    assert changed.status_code == 200
+    assert reloaded.status_code == 200
+    assert len(provider.calls) == 1
+    parser = GoalRequirementParser()
+    parser.feed(reloaded.text)
+    assert parser.requirements["Node.js"]["kind"] == "Goal skill"
 
 
 def test_dashboard_marks_catalog_only_ancestors_as_prerequisites(tmp_path) -> None:

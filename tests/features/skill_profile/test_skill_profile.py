@@ -4,8 +4,16 @@ from fastapi.testclient import TestClient
 
 from app.core.database import create_database_engine, create_session_factory
 from app.core.migrations import upgrade_database
+from app.features.skill_catalog import Skill
 from app.features.skill_profile.models import LearnerProfile, ProfileSkill
 from app.main import create_app
+
+
+class FakeGoalSkillSuggestionProvider:
+    def suggest_goal_skill_ids(
+        self, goal: str, catalog: tuple[Skill, ...]
+    ) -> list[int]:
+        return [75]
 
 
 class SkillCardParser(HTMLParser):
@@ -156,7 +164,10 @@ def test_existing_profile_is_not_reseeded_on_application_startup(tmp_path) -> No
 
 
 def test_learner_can_update_goal_and_see_it_after_reload(tmp_path) -> None:
-    test_app = create_app(database_path=tmp_path / "learner.db")
+    test_app = create_app(
+        database_path=tmp_path / "learner.db",
+        goal_skill_suggestion_provider=FakeGoalSkillSuggestionProvider(),
+    )
     updated_goal = "Build an event-booking API with FastAPI"
 
     with TestClient(test_app) as client:
@@ -186,11 +197,22 @@ def test_profile_edits_survive_application_restart(tmp_path) -> None:
         "years_experience": ["5", "0", "0"],
     }
 
-    with TestClient(create_app(database_path=database_path)) as client:
+    suggestion_provider = FakeGoalSkillSuggestionProvider()
+    with TestClient(
+        create_app(
+            database_path=database_path,
+            goal_skill_suggestion_provider=suggestion_provider,
+        )
+    ) as client:
         response = client.put("/profile", data=profile_data)
         assert response.status_code == 200
 
-    with TestClient(create_app(database_path=database_path)) as restarted_client:
+    with TestClient(
+        create_app(
+            database_path=database_path,
+            goal_skill_suggestion_provider=suggestion_provider,
+        )
+    ) as restarted_client:
         dashboard = restarted_client.get("/")
 
     assert updated_goal in dashboard.text

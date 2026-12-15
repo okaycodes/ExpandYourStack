@@ -12,6 +12,10 @@ from app.core.database import (
 )
 from app.core.exceptions import register_exception_handlers
 from app.core.migrations import upgrade_database
+from app.features.agent import (
+    GoalSkillSuggestionProvider,
+    OpenAIGoalSkillSuggestionProvider,
+)
 from app.features.gap_analysis.router import router as gap_analysis_router
 from app.features.gap_analysis.service import ensure_demo_goal_requirements
 from app.features.health.router import router as health_router
@@ -26,6 +30,7 @@ DEFAULT_SKILL_CATALOG_PATH = Path(__file__).resolve().parents[1] / "skills.json"
 def create_app(
     database_path: Path = DEFAULT_DATABASE_PATH,
     skill_catalog_path: Path = DEFAULT_SKILL_CATALOG_PATH,
+    goal_skill_suggestion_provider: GoalSkillSuggestionProvider | None = None,
 ) -> FastAPI:
     engine = create_database_engine(database_path)
     graph = SkillGraph.from_file(skill_catalog_path)
@@ -45,6 +50,11 @@ def create_app(
     application.state.database_engine = engine
     application.state.session_factory = create_session_factory(engine)
     application.state.skill_graph = graph
+    application.state.goal_skill_suggestion_provider = (
+        OpenAIGoalSkillSuggestionProvider()
+        if goal_skill_suggestion_provider is None
+        else goal_skill_suggestion_provider
+    )
 
     register_exception_handlers(application)
 

@@ -45,10 +45,10 @@ Use this as the working plan. Check off items as they are completed. If the scop
 
 ### 3. Implement graph-backed gap analysis — 3 hours
 
-- [ ] Seed the initial goal's direct skills with Python, API, REST API, FastAPI, SQL, SQLite, and Docker from the supplied graph; do not call the LLM during initial setup.
-- [ ] On an actual goal-text change, use the agent feature to suggest direct goal skills from the supplied catalog and replace the saved direct-skill set when the response is valid.
-- [ ] Reject malformed agent output and unknown catalog IDs as a whole, then use the deterministic fallback; preserve the current requirements with a visible notice if no fallback skills match.
-- [ ] Persist direct goal skills and manual additions/removals for the current goal; same-text saves and dashboard reloads must not invoke the agent.
+- [x] Seed the initial goal's direct skills with Python, API, REST API, FastAPI, SQL, SQLite, and Docker from the supplied graph; do not call the LLM during initial setup.
+- [x] On an actual goal-text change, use the agent feature to suggest direct goal skills from the supplied catalog and replace the saved direct-skill set when the response is valid.
+- [x] Reject malformed agent output and unknown catalog IDs as a whole, then use the deterministic fallback; preserve the current requirements with a visible notice if no fallback skills match.
+- [x] Persist direct goal skills and manual additions/removals for the current goal; same-text saves and dashboard reloads must not invoke the agent.
 - [ ] Calculate gaps from selected goal skills and their full graph ancestor chains against exact skill IDs in the learner profile; a child skill does not implicitly satisfy its parent.
 - [ ] Show the full requirement subgraph, distinguish selected goal skills from derived prerequisites, and indicate held skills from exact learner-profile membership.
 - [x] Add a skill search backed by the full `skills.json` catalog and controls to add or remove direct goal skills; keep an ancestor required while any selected skill depends on it.

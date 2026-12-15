@@ -28,6 +28,10 @@ DEMO_SKILLS = (
 )
 
 
+def is_demo_goal(goal: str) -> bool:
+    return goal == DEMO_GOAL
+
+
 @dataclass(frozen=True)
 class ProfileSkillView:
     skill: Skill

@@ -1,8 +1,14 @@
+import re
 from dataclasses import dataclass
 from enum import StrEnum
 
 from sqlalchemy.orm import Session
 
+from app.features.agent import (
+    GoalSkillSuggestionError,
+    GoalSkillSuggestionProvider,
+    suggest_goal_skill_ids,
+)
 from app.features.gap_analysis.errors import UnknownGoalSkillError
 from app.features.gap_analysis.models import GoalRequirementSet, GoalSkill
 from app.features.gap_analysis.repository import (
@@ -10,6 +16,7 @@ from app.features.gap_analysis.repository import (
     save_goal_requirement_set,
 )
 from app.features.skill_catalog import Skill, SkillGraph
+from app.features.skill_profile.service import is_demo_goal
 
 DEMO_GOAL_SKILLS = (
     "Python",
@@ -57,6 +64,56 @@ def ensure_demo_goal_requirements(
         ],
     )
     save_goal_requirement_set(session, requirement_set)
+
+
+def refresh_goal_skills_on_goal_change(
+    session: Session,
+    graph: SkillGraph,
+    learner_profile_id: int,
+    previous_goal: str,
+    goal: str,
+    provider: GoalSkillSuggestionProvider,
+) -> str | None:
+    if previous_goal == goal:
+        return None
+
+    catalog = graph.all_skills()
+    catalog_skill_ids = {skill.id for skill in catalog}
+    try:
+        skill_ids = suggest_goal_skill_ids(goal, catalog, provider)
+        if any(skill_id not in catalog_skill_ids for skill_id in skill_ids):
+            raise GoalSkillSuggestionError(
+                "The provider suggested skills outside the catalog"
+            )
+    except GoalSkillSuggestionError:
+        skill_ids = _fallback_goal_skill_ids(goal, graph)
+        if not skill_ids:
+            return (
+                "No catalog skills matched this goal. Your current requirements "
+                "were kept; you can edit them manually."
+            )
+
+    requirement_set = _get_requirement_set(session, learner_profile_id)
+    requirement_set.goal_skills = [
+        GoalSkill(learner_profile_id=learner_profile_id, skill_id=skill_id)
+        for skill_id in skill_ids
+    ]
+    save_goal_requirement_set(session, requirement_set)
+    return None
+
+
+def _fallback_goal_skill_ids(goal: str, graph: SkillGraph) -> list[int]:
+    if is_demo_goal(goal):
+        return [graph.get_skill_by_name(name).id for name in DEMO_GOAL_SKILLS]
+
+    normalized_goal = goal.casefold()
+    return [
+        skill.id
+        for skill in graph.all_skills()
+        if re.search(
+            rf"(?<!\w){re.escape(skill.name.casefold())}(?!\w)", normalized_goal
+        )
+    ]
 
 
 def get_goal_requirement_graph(
