@@ -13,14 +13,20 @@
 
 ## Project documentation
 
-The following documents are authoritative project references:
+Use each authoritative reference for the decisions it governs.
 
-- `README.md`: Hackathon requirements, project overview, and setup instructions.
-- `BUILD_PLAN.md`: Development phases, implementation priorities, and acceptance criteria.
-- `ARCHITECTURE.md`: System architecture, feature responsibilities, module boundaries, and technical constraints.
-- `.worklog/README.md`: Engineering decisions, decision IDs, and Git traceability.
-- Domain glossary and ADRs: Established domain terminology and recorded architectural decisions.
-- Feature specifications: Agreed requirements and acceptance criteria for individual features.
+| Reference                                 | Authority                                                                  |
+| ----------------------------------------- | -------------------------------------------------------------------------- |
+| [README.md](README.md)                    | Hackathon requirements, project overview, and local setup                  |
+| [BUILD_PLAN.md](BUILD_PLAN.md)            | Product scope, delivery phases, priorities, and acceptance walkthrough     |
+| [ARCHITECTURE.md](ARCHITECTURE.md)        | System structure, feature boundaries, and technical constraints            |
+| [GLOSSARY.md](GLOSSARY.md)                | Domain terminology and definitions                                         |
+| [Design guide](app/docs/design/README.md) | Visual design, interaction conventions, and approved exceptions to mockups |
+| [Feature specifications](.scratch/)       | Agreed feature behaviour and detailed acceptance criteria                  |
+| Architectural decision records (ADRs)     | Architectural choices and their rationale                                  |
+| [Work log](.worklog/README.md)            | Engineering decisions, decision IDs, and Git traceability                  |
+
+Before proposing or implementing UI changes, read the [design guide](app/docs/design/README.md) and the relevant visual references. Apply its approved exceptions and flag any unresolved conflicts with domain rules or accepted requirements before implementation.
 
 Before planning or implementing a feature:
 

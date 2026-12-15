@@ -187,6 +187,8 @@ Business logic belongs in feature services, not routers.
 
 Jinja renders full pages and reusable partials. HTMX handles browser interactions and partial page updates.
 
+Step 5 design (D14) gives Dashboard, My Profile, Learning Path, Skill Gap Analysis and AI Learning Coach separate URLs in a shared Jinja layout. Each destination supports direct browser navigation and HTMX navigation. Feature-specific content stays with its owning feature.
+
 Business services should remain independent of HTTP and presentation concerns.
 
 ## 9. Agent architecture

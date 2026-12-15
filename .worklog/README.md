@@ -191,8 +191,9 @@ The first command should list the commits for that decision. The second should s
 - **Change to D10:** the Step 4 spec added Automation Testing as the eighth direct skill for fresh seeds and exact-demo fallback so the path covers testing. QA comes from the graph. Preserve existing saved requirements. This clarification was added to the log during closeout.
 - **Commits:** `ae99355` (spec and D13), `3d7c0a1` (demo seed and fallback), `690cc33` (ordering and progress), `323ce13` (dashboard updates). The implementation commits lack `Decision: D13` trailers. History is unchanged.
 
-## Anything else
-
-Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.
-
-The D1, D2, and D3 implementation commits predate these decision entries. Git history has been left intact; future decision commits will use the required `Decision: Dn` trailers.
+### D14. Split BeyondStack into five linked views
+- **When:** 2026-12-15. **Area:** dashboard navigation and scope.
+- **Choice:** the owner chose a shared shell with five addressable views over a single editing page. Keep the overview readable and give profile, path, graph and coach room for detail.
+- **Trade-off:** detailed edits take an extra navigation step. Extend D13 by offering completion from both the path and graph through the same profile update. Graph selection is temporary and leaves the active step unchanged. Practice generation stays in Step 6.
+- **Agent's role:** compared the reference with the app and proposed the split. **Commits:** pending implementation.
+D1–D3 were logged after implementation. Existing history is preserved.

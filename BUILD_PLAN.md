@@ -69,13 +69,22 @@ Use this as the working plan. Check off items as they are completed. If the scop
 
 **Done when:** the learner can see the ordered path, status of every requirement, and next recommended step; graph completion and requirement/profile edits update all affected panels, and path changes persist through the existing goal and profile data.
 
-### 5. Complete the visual dashboard — 3 hours
+### 5. Build the BeyondStack dashboard and detail views — original estimate 3 hours
 
-- [ ] Keep profile, goal/gaps, learning path/progress, and the agent action visible in one responsive dashboard.
+- [ ] Match the supplied desktop reference closely and adapt it for smaller screens. Use BeyondStack and “Expand your capabilities”. Omit the header avatar and notification bell.
+- [ ] Provide Dashboard, My Profile, Learning Path, Skill Gap Analysis and AI Learning Coach in one shared layout. Give each view a URL, normal links and HTMX navigation.
+- [ ] Show the current goal, live progress metrics, coach preview, learning path and interactive requirement graph on the dashboard. Draw prerequisite edges from the catalog and retain Step 4 completion rules.
+- [ ] Count all profile skills as current skills and all unheld requirements as skills to learn. Show held requirements divided by all requirements, including prerequisites, rounded to the nearest whole percent. Show 0% for an empty set.
+- [ ] Open Edit goal in a modal with Save and Cancel. Explain that changing the goal regenerates requirements. Preserve the suggestion and fallback rules and refresh affected panels on save.
+- [ ] Preview up to five ordered steps, keeping the active step visible with up to two preceding completed steps where possible. Link to the full path. Omit skill descriptions throughout.
+- [ ] Default graph selection to the active step. Selecting a node opens its name, held status, direct or derived role and prerequisite relationships. Keep the recommendation unchanged. Link the expand control to Skill Gap Analysis for requirement edits.
+- [ ] Allow completion of any missing requirement from the graph or learning path using the existing Basic / 0 years action, including out-of-order completion.
+- [ ] On small screens collapse the sidebar and stack the goal, metrics, coach, path and graph in that order. Keep graph labels legible.
+- [ ] Show the coach interface for the active step. Step 6 delivers challenge generation, difficulty, duration and offline fallback.
 - [ ] Use HTMX forms and partial responses for profile edits, graph search, requirement changes, and progress actions.
 - [ ] Add clear empty, loading, success, and error states; keep the UI legible at demo screen-recording size.
 
-**Done when:** the five capabilities can be followed on screen without using API documentation or a separate client.
+**Done when:** the learner can navigate all five views, edit their profile and requirements, see progress update, and identify the active step in the coach interface. Verify challenge generation in Step 6.
 
 ### 6. Add the OpenAI learning coach and failure fallback — 3 hours
 
@@ -140,3 +149,4 @@ Path order is prerequisite-first, then by the agreed learning-path phase priorit
 | 2026-12-14 | Generate direct goal skills with the agent when the current goal text changes, preserve editable requirements, and move the completion action into Step 3; defer multiple goals. | Let the learner adapt requirements to free-text goals while keeping gap calculation and held status deterministic. |
 | 2026-12-15 | Derive Step 4 path order and statuses from current goal requirements and exact profile membership; update affected dashboard panels with HTMX fragments. | Keep prerequisite order deterministic, avoid duplicate progress state, and follow the existing feature boundaries. |
 | 2026-12-15 | Complete Step 4 with prerequisite-first phase ordering, Automation Testing in fresh demo requirements, profile-backed path states, and owner-rendered HTMX panel updates. | Reflect the approved learning sequence and keep the profile, requirement graph, and path synchronized. |
+| 2026-12-15 | Expand Step 5 into the BeyondStack overview and four detail views (D14). | Keep the overview legible while giving the interactive graph and editing tools dedicated space. |

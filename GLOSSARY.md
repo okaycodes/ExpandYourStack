@@ -39,3 +39,9 @@ The first **Learning path step** in order whose **Skill** is not held in the **L
 
 **Pending step**:
 A **Learning path step** after the **Active step** whose **Skill** is not held in the **Learner profile**.
+
+**Goal progress**:
+The percentage of **Goal requirements** that are **Held skills**, including prerequisites. A goal with no requirements has 0% progress.
+
+**Selected skill**:
+The **Skill** the learner is currently inspecting in the requirement graph. Selecting a skill leaves the **Active step** and **Goal requirements** unchanged.
