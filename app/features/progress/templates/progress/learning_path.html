@@ -1,4 +1,7 @@
-<section id="learning-path" class="learning-path-panel" aria-labelledby="learning-path-heading">
+<section id="learning-path" class="learning-path-panel" aria-labelledby="learning-path-heading"
+         hx-get="{{ url_for('learning_path_fragment').path }}"
+         hx-trigger="profileChanged from:body, goalRequirementsChanged from:body"
+         hx-swap="outerHTML">
   <div class="section-heading">
     <div>
       <p class="eyebrow">Your next steps</p>

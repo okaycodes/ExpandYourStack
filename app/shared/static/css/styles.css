@@ -63,6 +63,19 @@ body {
   box-shadow: 0 1.5rem 4rem rgb(27 65 56 / 6%);
 }
 
+.dashboard-panels {
+  display: grid;
+  width: min(100%, 62rem);
+  gap: 1rem;
+}
+
+.requirements-panel {
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: 1px solid #dce8e5;
+  border-radius: 1.25rem;
+  background: #fff;
+}
+
 .profile-intro {
   max-width: 42rem;
   padding-bottom: 2rem;
@@ -243,9 +256,10 @@ body {
 }
 
 .learning-path-panel {
-  margin-top: 2.25rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid #e4eeeb;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: 1px solid #dce8e5;
+  border-radius: 1.25rem;
+  background: #fff;
 }
 
 .learning-path-list {

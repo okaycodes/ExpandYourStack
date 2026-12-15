@@ -1,60 +1,9 @@
-{% extends "base.html" %}
-
-{% block content %}
+{% extends "base.html" %} {% block content %}
 <main class="page-content">
-  <section id="profile" class="profile-panel" aria-labelledby="profile-heading">
-    <div class="profile-intro">
-      <p class="eyebrow">Your learning workspace</p>
-      <h1 id="profile-heading">Your profile</h1>
-    </div>
-    <form method="post" action="{{ url_for('update_profile').path }}" class="profile-editor"
-          hx-put="{{ url_for('update_profile').path }}" hx-target="#profile" hx-select="#profile">
-      <label for="goal">Learning goal</label>
-      <textarea id="goal" name="goal" rows="3">{{ profile.goal }}</textarea>
-      <section class="profile-skills" aria-labelledby="skills-heading">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">Starting point</p>
-            <h2 id="skills-heading">Your skills</h2>
-          </div>
-          <span class="skill-count">{{ profile.skills | length }} skills</span>
-        </div>
-        <div class="skill-grid">
-          {% for item in profile.skills %}
-          <article class="skill-card">
-            <div class="skill-card-heading">
-              <h3>{{ item.skill.name }}</h3>
-              <button type="button" hx-delete="{{ url_for('remove_skill', skill_id=item.skill.id).path }}">Remove</button>
-            </div>
-            <input type="hidden" name="skill_ids" value="{{ item.skill.id }}">
-            <label for="proficiency-{{ item.skill.id }}">Proficiency</label>
-            <select id="proficiency-{{ item.skill.id }}" name="proficiency_levels">
-              {% for level in proficiency_levels %}
-              <option value="{{ level.value }}" {% if level.value == item.proficiency_level %}selected{% endif %}>{{ level.value }}</option>
-              {% endfor %}
-            </select>
-            <label for="experience-{{ item.skill.id }}">Years of experience</label>
-            <input id="experience-{{ item.skill.id }}" type="number" name="years_experience" min="0" step="1" value="{{ item.years_experience }}">
-          </article>
-          {% endfor %}
-        </div>
-      </section>
-      <div class="add-skill-control">
-        <label for="add-skill">Add a skill</label>
-        <select id="add-skill" name="skill_id">
-          {% set profile_skill_ids = profile.skills | map(attribute="skill.id") | list %}
-          {% for skill in catalog_skills %}
-            {% if skill.id not in profile_skill_ids %}
-            <option value="{{ skill.id }}">{{ skill.name }}</option>
-            {% endif %}
-          {% endfor %}
-        </select>
-        <button type="button" hx-post="{{ url_for('add_skill').path }}" hx-include="#add-skill">Add skill</button>
-      </div>
-      <button type="submit">Save profile</button>
-    </form>
-    {% include "gap_analysis/goal_requirements.html" %}
-    {% include "learning_paths/path.html" %}
-  </section>
+  <div class="dashboard-panels">
+    {% include "skill_profile/profile.html" %} {% include
+    "gap_analysis/goal_requirements.html" %} {% include
+    "progress/learning_path.html" %}
+  </div>
 </main>
 {% endblock %}

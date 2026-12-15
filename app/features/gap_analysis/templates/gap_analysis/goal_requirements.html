@@ -1,4 +1,8 @@
-<section id="goal-requirements" class="requirements-panel" aria-labelledby="requirements-heading">
+<section id="goal-requirements" class="requirements-panel" aria-labelledby="requirements-heading"
+         hx-get="{{ url_for('goal_requirements_fragment').path }}"
+         hx-trigger="profileChanged from:body, progressChanged from:body"
+         hx-vals="js:{notice: event.detail?.requirementNotice || ''}"
+         hx-swap="outerHTML">
   <div class="section-heading">
     <div>
       <p class="eyebrow">Skills for your goal</p>
@@ -52,7 +56,8 @@
         {% endif %}
         {% if requirement.status.value == "Missing" %}
         <form method="post" action="{{ url_for('complete_requirement', skill_id=requirement.skill.id).path }}"
-              hx-post="{{ url_for('complete_requirement', skill_id=requirement.skill.id).path }}">
+              hx-post="{{ url_for('complete_requirement', skill_id=requirement.skill.id).path }}"
+              hx-target="#learning-path" hx-select="#learning-path" hx-swap="outerHTML">
           <button type="submit">Mark complete</button>
         </form>
         {% endif %}

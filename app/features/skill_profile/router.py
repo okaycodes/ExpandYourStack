@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Depends, Form, Request
+from fastapi.responses import RedirectResponse, Response
 from sqlalchemy.orm import Session
 
 from app.core.database import get_database_session
+from app.core.htmx import is_htmx_request, trigger_after_swap
 from app.core.templates import templates
 from app.features.agent import (
     GoalSkillSuggestionProvider,
@@ -11,8 +13,7 @@ from app.features.gap_analysis.service import (
     get_goal_requirement_graph_for_profile,
     refresh_goal_skills_on_goal_change,
 )
-from app.features.learning_paths import order_learning_path
-from app.features.progress import derive_learning_path
+from app.features.progress import build_learning_path_view
 from app.features.skill_catalog import SkillGraph, get_skill_graph
 from app.features.skill_profile.dependencies import get_skill_entries
 from app.features.skill_profile.schemas import Proficiency, SkillEntry
@@ -37,12 +38,7 @@ def render_dashboard(
     goal_requirements = get_goal_requirement_graph_for_profile(
         session, graph, profile
     )
-    ordered_skills = order_learning_path(
-        requirement.skill for requirement in goal_requirements.skills
-    )
-    learning_path = derive_learning_path(
-        ordered_skills, {item.skill.id for item in profile.skills}
-    )
+    learning_path = build_learning_path_view(profile, goal_requirements)
     return templates.TemplateResponse(
         request=request,
         name="skill_profile/dashboard.html",
@@ -60,6 +56,20 @@ def render_dashboard(
     )
 
 
+def render_profile_panel(
+    request: Request, profile: LearnerProfileView, graph: SkillGraph
+):
+    return templates.TemplateResponse(
+        request=request,
+        name="skill_profile/profile.html",
+        context={
+            "profile": profile,
+            "proficiency_levels": list(Proficiency),
+            "catalog_skills": graph.all_skills(),
+        },
+    )
+
+
 @router.get("/", name="dashboard")
 def dashboard(
     request: Request,
@@ -70,6 +80,17 @@ def dashboard(
     return render_dashboard(request, profile, graph, session)
 
 
+@router.get("/profile", name="profile_fragment")
+def profile_fragment(
+    request: Request,
+    session: Session = Depends(get_database_session),
+    graph: SkillGraph = Depends(get_skill_graph),
+) -> Response:
+    profile = get_learner_profile_view(session, graph)
+    return render_profile_panel(request, profile, graph)
+
+
+@router.post("/profile", name="update_profile_form", include_in_schema=False)
 @router.put("/profile", name="update_profile")
 def update_profile(
     request: Request,
@@ -80,7 +101,7 @@ def update_profile(
     suggestion_provider: GoalSkillSuggestionProvider = Depends(
         get_goal_skill_suggestion_provider
     ),
-):
+) -> Response:
     previous_profile = get_learner_profile_view(session, graph)
     profile = save_profile(session, graph, goal, skills)
     requirement_notice = refresh_goal_skills_on_goal_change(
@@ -91,6 +112,16 @@ def update_profile(
         profile.goal,
         suggestion_provider,
     )
+    if is_htmx_request(request):
+        response = render_profile_panel(request, profile, graph)
+        detail = (
+            {"requirementNotice": requirement_notice}
+            if requirement_notice
+            else None
+        )
+        return trigger_after_swap(response, "profileChanged", detail)
+    if request.method == "POST":
+        return RedirectResponse(url="/", status_code=303)
     return render_dashboard(request, profile, graph, session, requirement_notice)
 
 
@@ -102,9 +133,17 @@ def add_skill(
     graph: SkillGraph = Depends(get_skill_graph),
 ):
     profile = add_profile_skill(session, graph, skill_id)
+    if is_htmx_request(request):
+        response = render_profile_panel(request, profile, graph)
+        return trigger_after_swap(response, "profileChanged")
+    if request.method == "POST":
+        return RedirectResponse(url="/", status_code=303)
     return render_dashboard(request, profile, graph, session)
 
 
+@router.post(
+    "/profile/skills/{skill_id}", name="remove_skill_form", include_in_schema=False
+)
 @router.delete("/profile/skills/{skill_id}", name="remove_skill")
 def remove_skill(
     skill_id: int,
@@ -113,4 +152,9 @@ def remove_skill(
     graph: SkillGraph = Depends(get_skill_graph),
 ):
     profile = remove_profile_skill(session, graph, skill_id)
+    if is_htmx_request(request):
+        response = render_profile_panel(request, profile, graph)
+        return trigger_after_swap(response, "profileChanged")
+    if request.method == "POST":
+        return RedirectResponse(url="/", status_code=303)
     return render_dashboard(request, profile, graph, session)

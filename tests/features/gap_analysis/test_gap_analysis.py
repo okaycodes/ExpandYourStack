@@ -311,6 +311,179 @@ def test_path_empty_state_links_to_requirement_skill_search(tmp_path) -> None:
     assert 'href="#goal-skill-search"' in response.text
 
 
+def test_dashboard_panels_are_available_from_their_own_routes(tmp_path) -> None:
+    with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
+        profile = client.get("/profile")
+        requirements = client.get("/goal/requirements")
+        progress = client.get("/progress/path")
+
+    assert profile.status_code == 200
+    assert 'id="profile"' in profile.text
+    assert 'id="goal-requirements"' not in profile.text
+    assert 'id="learning-path"' not in profile.text
+    assert requirements.status_code == 200
+    assert 'id="goal-requirements"' in requirements.text
+    assert 'id="profile"' not in requirements.text
+    assert 'id="learning-path"' not in requirements.text
+    assert progress.status_code == 200
+    assert 'id="learning-path"' in progress.text
+    assert 'id="profile"' not in progress.text
+    assert 'id="goal-requirements"' not in progress.text
+
+
+def test_dashboard_panels_refetch_on_their_sibling_update_events(tmp_path) -> None:
+    with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
+        response = client.get("/")
+
+    assert 'hx-get="/profile"' in response.text
+    assert 'hx-trigger="progressChanged from:body"' in response.text
+    assert 'hx-get="/goal/requirements"' in response.text
+    assert 'profileChanged from:body, progressChanged from:body' in response.text
+    assert "event.detail?.requirementNotice" in response.text
+    assert 'hx-get="/progress/path"' in response.text
+    assert 'profileChanged from:body, goalRequirementsChanged from:body' in response.text
+
+
+def test_profile_htmx_update_returns_its_fragment_and_notifies_siblings(
+    tmp_path,
+) -> None:
+    profile_data = {
+        "goal": "Build a Node.js service",
+        "skill_ids": ["7", "26", "9"],
+        "proficiency_levels": ["Intermediate", "Basic", "Basic"],
+        "years_experience": ["2", "0", "0"],
+    }
+    with TestClient(
+        create_app(
+            database_path=tmp_path / "learner.db",
+            goal_skill_suggestion_provider=FakeGoalSkillSuggestionProvider([33]),
+        )
+    ) as client:
+        response = client.put(
+            "/profile", data=profile_data, headers={"HX-Request": "true"}
+        )
+        requirements = client.get("/goal/requirements")
+        progress = client.get("/progress/path")
+
+    assert response.status_code == 200
+    assert response.headers["HX-Trigger-After-Swap"] == "profileChanged"
+    assert 'id="profile"' in response.text
+    assert 'id="goal-requirements"' not in response.text
+    assert 'id="learning-path"' not in response.text
+    assert "Node.js" in requirements.text
+    assert "Node.js" in progress.text
+
+
+def test_htmx_goal_change_fallback_notice_reaches_requirement_fragment(
+    tmp_path,
+) -> None:
+    profile_data = {
+        "goal": "Become a more thoughtful collaborator",
+        "skill_ids": ["7", "26", "9"],
+        "proficiency_levels": ["Intermediate", "Basic", "Basic"],
+        "years_experience": ["2", "0", "0"],
+    }
+    with TestClient(
+        create_app(
+            database_path=tmp_path / "learner.db",
+            goal_skill_suggestion_provider=FakeGoalSkillSuggestionProvider(
+                RuntimeError("provider unavailable")
+            ),
+        )
+    ) as client:
+        updated = client.put(
+            "/profile", data=profile_data, headers={"HX-Request": "true"}
+        )
+        event = json.loads(updated.headers["HX-Trigger-After-Swap"])
+        notice = event["profileChanged"]["requirementNotice"]
+        requirements = client.get("/goal/requirements", params={"notice": notice})
+
+    assert "No catalog skills matched this goal" in notice
+    assert "No catalog skills matched this goal" in requirements.text
+
+
+def test_goal_requirement_edit_returns_its_fragment_and_notifies_path(
+    tmp_path,
+) -> None:
+    with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
+        response = client.post(
+            "/goal/skills",
+            data={"skill_id": "56", "q": ""},
+            headers={"HX-Request": "true"},
+        )
+        refreshed_path = client.get("/progress/path")
+
+    assert response.status_code == 200
+    assert response.headers["HX-Trigger-After-Swap"] == "goalRequirementsChanged"
+    assert 'id="goal-requirements"' in response.text
+    assert 'id="profile"' not in response.text
+    assert 'id="learning-path"' not in response.text
+    assert "Java" in refreshed_path.text
+
+
+def test_profile_skill_actions_return_profile_fragment_and_notify_siblings(
+    tmp_path,
+) -> None:
+    with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
+        added = client.post(
+            "/profile/skills",
+            data={"skill_id": "33"},
+            headers={"HX-Request": "true"},
+        )
+        removed = client.delete(
+            "/profile/skills/33", headers={"HX-Request": "true"}
+        )
+
+    for response in (added, removed):
+        assert response.status_code == 200
+        assert response.headers["HX-Trigger-After-Swap"] == "profileChanged"
+        assert 'id="profile"' in response.text
+        assert 'id="goal-requirements"' not in response.text
+        assert 'id="learning-path"' not in response.text
+
+
+def test_goal_requirement_removal_notifies_path_fragment(tmp_path) -> None:
+    with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
+        removed = client.request(
+            "DELETE",
+            "/goal/skills/13",
+            data={"q": ""},
+            headers={"HX-Request": "true"},
+        )
+
+    assert removed.status_code == 200
+    assert removed.headers["HX-Trigger-After-Swap"] == "goalRequirementsChanged"
+    assert 'id="goal-requirements"' in removed.text
+    assert 'id="learning-path"' not in removed.text
+
+
+def test_regular_profile_requirement_and_completion_forms_redirect(tmp_path) -> None:
+    profile_data = {
+        "goal": "Build a task-tracker REST API with Python/FastAPI",
+        "skill_ids": ["7", "26", "9"],
+        "proficiency_levels": ["Intermediate", "Basic", "Basic"],
+        "years_experience": ["2", "0", "0"],
+    }
+    with TestClient(
+        create_app(
+            database_path=tmp_path / "learner.db",
+            goal_skill_suggestion_provider=FakeGoalSkillSuggestionProvider([33]),
+        ),
+        follow_redirects=False,
+    ) as client:
+        profile = client.post("/profile", data=profile_data)
+        profile_skill = client.post("/profile/skills", data={"skill_id": "33"})
+        goal_skill = client.post("/goal/skills", data={"skill_id": "56"})
+        removed_goal_skill = client.post("/goal/skills/56", data={"q": ""})
+        completion = client.post("/progress/75")
+
+    assert profile.status_code == 303
+    assert profile_skill.status_code == 303
+    assert goal_skill.status_code == 303
+    assert removed_goal_skill.status_code == 303
+    assert completion.status_code == 303
+
+
 def test_unclassified_requirements_follow_mapped_skills_in_alphabetical_order(
     tmp_path,
 ) -> None:
@@ -556,6 +729,8 @@ def test_learner_can_complete_a_missing_skill_out_of_order_and_remove_it_again(
         completed = client.post(
             "/progress/430", headers={"HX-Request": "true"}
         )
+        profile_after_completion = client.get("/profile")
+        requirements_after_completion = client.get("/goal/requirements")
         after_completion = client.get("/")
         removed = client.delete("/profile/skills/430")
         after_removal = client.get("/")
@@ -563,7 +738,13 @@ def test_learner_can_complete_a_missing_skill_out_of_order_and_remove_it_again(
     assert before.status_code == 200
     assert 'hx-post="/progress/430"' in before.text
     assert completed.status_code == 200
-    assert completed.headers["HX-Refresh"] == "true"
+    assert completed.headers["HX-Trigger-After-Swap"] == "progressChanged"
+    assert "HX-Refresh" not in completed.headers
+    assert 'id="learning-path"' in completed.text
+    assert 'id="profile"' not in completed.text
+    assert 'id="goal-requirements"' not in completed.text
+    assert "FastAPI" in profile_after_completion.text
+    assert "Held" in requirements_after_completion.text
     assert after_completion.status_code == 200
     requirement_parser = GoalRequirementParser()
     requirement_parser.feed(after_completion.text)
