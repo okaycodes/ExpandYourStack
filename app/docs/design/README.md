@@ -19,9 +19,13 @@ This guide governs visual design and interaction conventions for BeyondStack. Se
 
 ## Design references
 
-| Reference                      | Scope                                 |
-| ------------------------------ | ------------------------------------- |
-| [dashboard.png](dashboard.png) | Dashboard layout and visual hierarchy |
+| Reference                                        | Scope                                                                               |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| [dashboard.png](dashboard.png)                   | Dashboard layout, goal overview, progress metrics and visual hierarchy              |
+| [profile.png](profile.png)                       | Skill profile management, proficiency levels and years of experience                |
+| [learning-path.png](learning-path.png)           | Prerequisite-first learning roadmap, skill completion states and progress tracking  |
+| [skill-gap-analysis.png](skill-gap-analysis.png) | Interactive skill graph, prerequisite relationships and goal requirement management |
+| [learning-coach.png](learning-coach.png)         | Personalised AI practice challenges, learning guidance and local fallback states    |
 
 ## Dashboard composition
 
