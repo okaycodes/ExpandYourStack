@@ -11,6 +11,8 @@ from app.features.gap_analysis.service import (
     get_goal_requirement_graph_for_profile,
     refresh_goal_skills_on_goal_change,
 )
+from app.features.learning_paths import order_learning_path
+from app.features.progress import derive_learning_path
 from app.features.skill_catalog import SkillGraph, get_skill_graph
 from app.features.skill_profile.dependencies import get_skill_entries
 from app.features.skill_profile.schemas import Proficiency, SkillEntry
@@ -35,6 +37,12 @@ def render_dashboard(
     goal_requirements = get_goal_requirement_graph_for_profile(
         session, graph, profile
     )
+    ordered_skills = order_learning_path(
+        requirement.skill for requirement in goal_requirements.skills
+    )
+    learning_path = derive_learning_path(
+        ordered_skills, {item.skill.id for item in profile.skills}
+    )
     return templates.TemplateResponse(
         request=request,
         name="skill_profile/dashboard.html",
@@ -47,6 +55,7 @@ def render_dashboard(
             "search_results": (),
             "goal_skill_ids": goal_requirements.goal_skill_ids,
             "requirement_notice": requirement_notice,
+            "learning_path": learning_path,
         },
     )
 

@@ -1,0 +1,24 @@
+<section id="learning-path" class="learning-path-panel" aria-labelledby="learning-path-heading">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Your next steps</p>
+      <h2 id="learning-path-heading">Learning path</h2>
+    </div>
+  </div>
+  {% if learning_path.is_empty %}
+  <p class="learning-path-empty">No goal requirements are selected yet.</p>
+  <a href="#goal-skill-search">Search skills to add a requirement</a>
+  {% else %}
+  {% if learning_path.is_complete %}
+  <p class="learning-path-complete" role="status">All requirements complete.</p>
+  {% endif %}
+  <ol class="learning-path-list">
+    {% for step in learning_path.steps %}
+    <li class="learning-path-step" data-status="{{ step.status.value }}">
+      <h3>{{ step.skill.name }}</h3>
+      <span class="step-status">{{ step.status.value }}</span>
+    </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+</section>

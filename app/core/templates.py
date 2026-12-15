@@ -7,6 +7,7 @@ templates = Jinja2Templates(
     directory=[
         APP_DIRECTORY / "shared" / "templates",
         APP_DIRECTORY / "features" / "gap_analysis" / "templates",
+        APP_DIRECTORY / "features" / "learning_paths" / "templates",
         APP_DIRECTORY / "features" / "skill_profile" / "templates",
     ]
 )
