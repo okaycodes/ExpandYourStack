@@ -121,7 +121,11 @@ class ProfileSkillCardParser(HTMLParser):
 def test_dashboard_shows_seeded_goal_requirement_graph_and_missing_skills(
     tmp_path,
 ) -> None:
-    test_app = create_app(database_path=tmp_path / "learner.db")
+    provider = FakeGoalSkillSuggestionProvider([33])
+    test_app = create_app(
+        database_path=tmp_path / "learner.db",
+        goal_skill_suggestion_provider=provider,
+    )
 
     with TestClient(test_app) as client:
         response = client.get("/")
@@ -140,14 +144,20 @@ def test_dashboard_shows_seeded_goal_requirement_graph_and_missing_skills(
         "SQL",
         "SQLite",
         "Docker",
+        "Automation Testing",
+        "QA",
     }
+    assert parser.requirements["Automation Testing"]["kind"] == "Goal skill"
+    assert parser.requirements["QA"]["kind"] == "Prerequisite"
+    assert provider.calls == []
     assert all(
         requirement["status"] == "Missing"
         for requirement in parser.requirements.values()
     )
     assert all(
         requirement["kind"] == "Goal skill"
-        for requirement in parser.requirements.values()
+        for name, requirement in parser.requirements.items()
+        if name != "QA"
     )
     assert parser.requirements["REST API"]["prerequisites"] == [
         "Prerequisite: API"
@@ -205,6 +215,24 @@ def test_seeded_goal_requirement_graph_survives_application_restart(tmp_path) ->
     assert first_parser.requirements == restarted_parser.requirements
 
 
+def test_saved_requirement_removal_is_not_backfilled_on_application_restart(
+    tmp_path,
+) -> None:
+    database_path = tmp_path / "learner.db"
+    with TestClient(create_app(database_path=database_path)) as client:
+        removed = client.request("DELETE", "/goal/skills/414", data={"q": ""})
+
+    with TestClient(create_app(database_path=database_path)) as restarted_client:
+        response = restarted_client.get("/")
+
+    parser = GoalRequirementParser()
+    parser.feed(response.text)
+
+    assert removed.status_code == 200
+    assert response.status_code == 200
+    assert "Automation Testing" not in parser.requirements
+
+
 def test_gap_analysis_uses_the_profile_identity_exposed_by_skill_profile(
     tmp_path,
 ) -> None:
@@ -232,6 +260,8 @@ def test_gap_analysis_uses_the_profile_identity_exposed_by_skill_profile(
         "SQL",
         "SQLite",
         "Docker",
+        "Automation Testing",
+        "QA",
     }
 
 
@@ -554,7 +584,7 @@ def test_provider_failure_matches_catalog_names_for_another_goal(tmp_path) -> No
     assert parser.requirements["JavaScript"]["status"] == "Held"
 
 
-def test_provider_failure_for_exact_demo_goal_restores_the_seven_demo_skills(
+def test_provider_failure_for_exact_demo_goal_restores_the_eight_demo_skills(
     tmp_path,
 ) -> None:
     provider = FakeGoalSkillSuggestionProvider([33])
@@ -596,7 +626,11 @@ def test_provider_failure_for_exact_demo_goal_restores_the_seven_demo_skills(
         "SQL",
         "SQLite",
         "Docker",
+        "Automation Testing",
+        "QA",
     }
+    assert parser.requirements["Automation Testing"]["kind"] == "Goal skill"
+    assert parser.requirements["QA"]["kind"] == "Prerequisite"
 
 
 def test_unmatched_goal_keeps_existing_requirements_and_shows_notice(tmp_path) -> None:
@@ -679,6 +713,8 @@ def test_dashboard_marks_catalog_only_ancestors_as_prerequisites(tmp_path) -> No
                 {"id": 277, "name": "SQLite", "parent_id": 92},
                 {"id": 13, "name": "Docker", "parent_id": 1000},
                 {"id": 1000, "name": "Container Fundamentals", "parent_id": None},
+                {"id": 386, "name": "QA", "parent_id": None},
+                {"id": 414, "name": "Automation Testing", "parent_id": 386},
             ]
         ),
         encoding="utf-8",

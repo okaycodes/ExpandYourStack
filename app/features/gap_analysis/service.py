@@ -26,6 +26,7 @@ DEMO_GOAL_SKILLS = (
     "SQL",
     "SQLite",
     "Docker",
+    "Automation Testing",
 )
 
 
