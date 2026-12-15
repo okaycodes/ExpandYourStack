@@ -155,7 +155,9 @@ Only introduce modules that the feature actually needs.
 
 `app/shared/templates/` contains reusable layouts and components.
 
-`app/shared/static/` contains global CSS, JavaScript and images.
+`app/shared/static/` contains global CSS, JavaScript and images. Shared CSS covers base styles, reusable components and the application layout.
+
+Under D16, feature-specific styles and their media queries live in the owning feature's `static/css/` directory alongside its templates directory. Register each public static directory explicitly in FastAPI before the general shared static mount. The shared Jinja layout loads shared styles followed by all active feature styles on full page requests. HTMX navigation and fragments reuse those styles.
 
 Feature-specific templates remain within their owning feature. Configure Jinja to discover both shared and feature template directories.
 

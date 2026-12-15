@@ -52,3 +52,10 @@ Apply the approved exceptions above. Raise any additional conflict with the [dom
 Use the existing Jinja, HTMX and CSS stack. Preserve feature ownership and avoid introducing unnecessary dependencies.
 
 Update this documentation when a design decision is approved or changed.
+
+## CSS ownership
+
+- Keep tokens, resets and typography in shared `base.css`, reusable controls, cards, badges and feedback in `components.css`, and navigation and page layout in `layout.css`.
+- Keep feature selectors and responsive overrides in that feature's `static/css/` directory. Dashboard owns the arrangement of panels. Each panel's feature owns its contents.
+- Use shared component classes for recurring patterns. Scope feature overrides to the component they style.
+- Register new feature assets explicitly and link the stylesheet in the shared page head after shared styles. HTMX swaps reuse the loaded styles. Check both direct visits and navigation at desktop and narrow widths.

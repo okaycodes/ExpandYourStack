@@ -10,15 +10,7 @@ Every decision must be traceable in your commits. Follow these three rules:
 
 1. **Give each decision an ID**: `D1`, `D2`, `D3`, and so on, in the order you make them.
 2. **Log it when you make it.** Add the entry to this file in the same commit as the first code that carries the decision out, or in an earlier commit. Don't write the log at the end.
-3. **Tag every commit that carries the decision out** with a trailer on the last line of the commit message:
-
-   ```
-   Add retry wrapper for outbound HTTP calls
-
-   Decision: D4
-   ```
-
-   A commit that carries out more than one decision gets one trailer line per decision.
+3. **Tag every implementation commit** with one trailer per decision at the end of the message, e.g. `Decision: D4`.
 
 Don't squash, rebase or force-push your history, because that removes the link between this log and your code.
 
@@ -195,4 +187,10 @@ D1–D3 were logged after implementation. Existing history is preserved.
 - **When:** 2026-12-15. **Area:** feature boundaries.
 - **Choice:** move the home route, overview template and composition into dashboard. Use public profile, gap analysis and progress services. Keep the shell shared.
 - **Why:** keeping the overview in skill profile couples profile editing to every dashboard panel. A dedicated feature adds a small module and keeps each domain rule with its owner.
-- **Agent's role:** proposed the extraction after the owner identified the missing ticket. The owner approved it before live metrics. **Commits:** pending implementation.
+- **Agent's role:** proposed the extraction after the owner identified the missing ticket. The owner approved it before live metrics. **Commits:** `64041bc` (extraction, missing D15 trailer).
+
+### D16. Keep feature styles with their templates
+- **When:** 2026-12-15. **Area:** presentation and static assets.
+- **Choice:** split the global stylesheet into shared foundations, components and layout plus feature-owned CSS. Load them together on each full page.
+- **Why:** the extra initial requests keep HTMX swaps styled without a bundler or client-side stylesheet loading. Feature changes can stay local.
+- **Agent's role:** the owner proposed colocation and approved the split suggested by the agent. **Commits:** pending implementation.

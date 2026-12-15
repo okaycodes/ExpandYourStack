@@ -47,6 +47,8 @@ Give the learner a BeyondStack overview with the current goal, live progress, a 
 
 ### Navigation and presentation
 
+- Under D16, load shared and feature-owned stylesheets in the initial shell. Keep each feature's CSS and responsive rules beside its templates and reuse the same styles during HTMX navigation.
+
 - Under D15, the dashboard feature owns home navigation, overview rendering and composition through public feature services. Profile editing remains in skill profile. Successful non-HTMX profile PUT and skill DELETE actions redirect to the overview. Ordinary POST forms keep their My Profile redirects.
 
 - Follow decision D14. Keep the dashboard at the existing home destination. Give each of the five views a distinct, directly loadable URL. Render a complete Jinja page for normal navigation and the appropriate content for HTMX navigation. Keep the address, navigation state and visible view in sync. Existing panel refreshes must continue to return the requested panel without nesting the page shell.
