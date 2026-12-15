@@ -5,6 +5,9 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 import pytest
 
+from app.core.database import create_database_engine, create_session_factory
+from app.core.migrations import upgrade_database
+from app.features.skill_profile.models import LearnerProfile
 from app.main import create_app
 
 
@@ -140,6 +143,36 @@ def test_seeded_goal_requirement_graph_survives_application_restart(tmp_path) ->
     assert first_response.status_code == 200
     assert restarted_response.status_code == 200
     assert first_parser.requirements == restarted_parser.requirements
+
+
+def test_gap_analysis_uses_the_profile_identity_exposed_by_skill_profile(
+    tmp_path,
+) -> None:
+    database_path = tmp_path / "learner.db"
+    engine = create_database_engine(database_path)
+    upgrade_database(engine)
+    session_factory = create_session_factory(engine)
+    with session_factory() as session:
+        session.add(LearnerProfile(id=42, goal="My existing goal"))
+        session.commit()
+    engine.dispose()
+
+    with TestClient(create_app(database_path=database_path)) as client:
+        response = client.get("/")
+
+    assert response.status_code == 200
+    assert "My existing goal" in response.text
+    parser = GoalRequirementParser()
+    parser.feed(response.text)
+    assert set(parser.requirements) == {
+        "Python",
+        "API",
+        "REST API",
+        "FastAPI",
+        "SQL",
+        "SQLite",
+        "Docker",
+    }
 
 
 def test_dashboard_marks_catalog_only_ancestors_as_prerequisites(tmp_path) -> None:

@@ -12,4 +12,5 @@
 - [x] Calculate missing skills by exact profile skill ID. A held child does not imply that its parent is held, and proficiency does not affect held status.
 - [x] Render all effective requirements with visible held/missing status in the dashboard.
 - [x] Keep graph traversal in the skill catalog and goal-requirement/gap behavior in gap analysis; consume the catalog and profile through their public interfaces.
+- [x] Keep learner-profile identity owned by skill profile and expose it through its public interface; gap analysis must not define its own demo learner profile ID.
 - [x] Verify the behavior through FastAPI `TestClient` with an isolated SQLite database.

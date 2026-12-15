@@ -35,8 +35,8 @@ def create_app(
         try:
             upgrade_database(engine)
             with application.state.session_factory() as session:
-                ensure_demo_profile(session, graph)
-                ensure_demo_goal_requirements(session, graph)
+                learner_profile_id = ensure_demo_profile(session, graph)
+                ensure_demo_goal_requirements(session, graph, learner_profile_id)
             yield
         finally:
             engine.dispose()

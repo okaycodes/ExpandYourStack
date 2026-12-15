@@ -168,6 +168,17 @@ The first command should list the commits for that decision. The second should s
 - **Agent's role:** the owner chose completion in Step 3, out-of-order completion, and profile membership as the held-state source.
 - **Commits:** pending; include `Decision: D11` in the implementing commit.
 
+### D12. Keep learner-profile identity in skill profile
+
+- **When:** 2026-12-15
+- **Area:** feature boundaries and service interfaces
+- **Context:** gap analysis used a hardcoded demo learner profile ID even though skill profile owns the learner record. This duplicated identity and coupled gap analysis to one database value.
+- **Options considered:** keep the ID in gap analysis; move it to a shared constant; expose the persisted profile ID through skill profile's public service and view.
+- **Choice:** skill profile returns the persisted learner profile ID from its public service and includes it in the profile view. Application startup and gap-analysis rendering pass that ID into gap analysis; gap analysis no longer owns a profile ID.
+- **Why:** the feature that owns learner profiles also owns their identity, and other features can use that identity through its public interface. The single-learner scope remains unchanged.
+- **Agent's role:** the owner requested this criterion while reviewing ticket 01; the agent implemented it through the established FastAPI and SQLite test seam.
+- **Commits:** pending; include `Decision: D12` in the implementing commit.
+
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.

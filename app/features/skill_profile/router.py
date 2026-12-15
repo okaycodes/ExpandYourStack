@@ -36,7 +36,7 @@ def render_dashboard(
             "proficiency_levels": list(Proficiency),
             "catalog_skills": graph.all_skills(),
             "goal_requirements": get_goal_requirement_graph(
-                session, graph, held_skill_ids
+                session, graph, profile.id, held_skill_ids
             ),
         },
     )

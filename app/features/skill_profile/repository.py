@@ -6,7 +6,7 @@ from app.features.skill_profile.models import LearnerProfile
 
 def get_learner_profile(session: Session) -> LearnerProfile | None:
     return session.scalar(
-        select(LearnerProfile).where(LearnerProfile.id == 1)
+        select(LearnerProfile).order_by(LearnerProfile.id).limit(1)
     )
 
 

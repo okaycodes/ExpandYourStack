@@ -37,24 +37,25 @@ class ProfileSkillView:
 
 @dataclass(frozen=True)
 class LearnerProfileView:
+    id: int
     goal: str
     skills: tuple[ProfileSkillView, ...]
 
 
-def ensure_demo_profile(session: Session, graph: SkillGraph) -> None:
-    if get_learner_profile(session) is not None:
-        return
-
-    profile = LearnerProfile(id=1, goal=DEMO_GOAL)
-    profile.skills = [
-        ProfileSkill(
-            skill_id=graph.get_skill_by_name(demo_skill.catalog_name).id,
-            proficiency_level=demo_skill.proficiency.value,
-            years_experience=demo_skill.years_experience,
-        )
-        for demo_skill in DEMO_SKILLS
-    ]
-    save_learner_profile(session, profile)
+def ensure_demo_profile(session: Session, graph: SkillGraph) -> int:
+    profile = get_learner_profile(session)
+    if profile is None:
+        profile = LearnerProfile(goal=DEMO_GOAL)
+        profile.skills = [
+            ProfileSkill(
+                skill_id=graph.get_skill_by_name(demo_skill.catalog_name).id,
+                proficiency_level=demo_skill.proficiency.value,
+                years_experience=demo_skill.years_experience,
+            )
+            for demo_skill in DEMO_SKILLS
+        ]
+        save_learner_profile(session, profile)
+    return profile.id
 
 
 def get_learner_profile_view(
@@ -64,6 +65,7 @@ def get_learner_profile_view(
     if profile is None:
         raise RuntimeError("The demo learner profile has not been initialized")
     return LearnerProfileView(
+        id=profile.id,
         goal=profile.goal,
         skills=tuple(
             ProfileSkillView(

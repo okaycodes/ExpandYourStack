@@ -19,7 +19,6 @@ DEMO_GOAL_SKILLS = (
     "SQLite",
     "Docker",
 )
-DEMO_LEARNER_PROFILE_ID = 1
 
 
 class GoalRequirementStatus(StrEnum):
@@ -40,15 +39,17 @@ class GoalRequirementGraph:
     skills: tuple[GoalRequirementItem, ...]
 
 
-def ensure_demo_goal_requirements(session: Session, graph: SkillGraph) -> None:
-    if get_goal_requirement_set(session, DEMO_LEARNER_PROFILE_ID) is not None:
+def ensure_demo_goal_requirements(
+    session: Session, graph: SkillGraph, learner_profile_id: int
+) -> None:
+    if get_goal_requirement_set(session, learner_profile_id) is not None:
         return
 
     requirement_set = GoalRequirementSet(
-        learner_profile_id=DEMO_LEARNER_PROFILE_ID,
+        learner_profile_id=learner_profile_id,
         goal_skills=[
             GoalSkill(
-                learner_profile_id=DEMO_LEARNER_PROFILE_ID,
+                learner_profile_id=learner_profile_id,
                 skill_id=graph.get_skill_by_name(name).id,
             )
             for name in DEMO_GOAL_SKILLS
@@ -58,9 +59,12 @@ def ensure_demo_goal_requirements(session: Session, graph: SkillGraph) -> None:
 
 
 def get_goal_requirement_graph(
-    session: Session, graph: SkillGraph, held_skill_ids: set[int]
+    session: Session,
+    graph: SkillGraph,
+    learner_profile_id: int,
+    held_skill_ids: set[int],
 ) -> GoalRequirementGraph:
-    requirement_set = get_goal_requirement_set(session, DEMO_LEARNER_PROFILE_ID)
+    requirement_set = get_goal_requirement_set(session, learner_profile_id)
     if requirement_set is None:
         raise RuntimeError("The demo goal requirements have not been initialized")
 
