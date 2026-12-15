@@ -3,47 +3,53 @@
   <title>{{ title }} · BeyondStack</title>
   {% include "navigation.html" %}
 {% else %}
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#176b57">
-    <meta name="htmx-config" content='{"refreshOnHistoryMiss":true,"reportValidityOfForms":true}'>
-    <title>{{ title }} · BeyondStack</title>
-    <link rel="stylesheet" href="{{ url_for('static', path='/css/base.css').path }}">
-    <link rel="stylesheet" href="{{ url_for('static', path='/css/components.css').path }}">
-    <link rel="stylesheet" href="{{ url_for('static', path='/css/layout.css').path }}">
-    <link rel="stylesheet" href="{{ url_for('dashboard_static', path='/css/dashboard.css').path }}">
-    <link rel="stylesheet" href="{{ url_for('skill_profile_static', path='/css/profile.css').path }}">
-    <link rel="stylesheet" href="{{ url_for('gap_analysis_static', path='/css/gap-analysis.css').path }}">
-    <link rel="stylesheet" href="{{ url_for('progress_static', path='/css/progress.css').path }}">
-    <script src="{{ url_for('static', path='/vendor/htmx.min.js') }}" defer></script>
-    {% if request.method == "GET" %}
-    <script>
-      // A browser history snapshot can predate edits made on the other page.
-      window.addEventListener("pageshow", (event) => {
-        if (event.persisted) window.location.reload()
-      })
-    </script>
-    {% endif %}
-  </head>
-  <body hx-history="false">
-    <aside>
-      <a class="brand" href="/">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="currentColor" d="M1 7 12 1l11 6-11 6z"/>
-          <path fill="none" stroke="currentColor" stroke-width="2" d="m2 12 10 5 10-5M2 17l10 5 10-5"/>
-        </svg>
-        <span>BeyondStack<small>Expand your capabilities</small></span>
-      </a>
-      {% include "navigation.html" %}
-    </aside>
+  <!DOCTYPE html>
+  <html lang="en">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="theme-color" content="#176b57">
+      <meta name="htmx-config"
+            content='{"refreshOnHistoryMiss":true,"reportValidityOfForms":true}'>
+      <title>{{ title }} · BeyondStack</title>
+      <link rel="stylesheet" href="{{ url_for('static', path='/css/base.css').path }}">
+      <link rel="stylesheet"
+            href="{{ url_for('static', path='/css/components.css').path }}">
+      <link rel="stylesheet" href="{{ url_for('static', path='/css/layout.css').path }}">
+      <link rel="stylesheet"
+            href="{{ url_for('dashboard_static', path='/css/dashboard.css').path }}">
+      <link rel="stylesheet"
+            href="{{ url_for('skill_profile_static', path='/css/profile.css').path }}">
+      <link rel="stylesheet"
+            href="{{ url_for('gap_analysis_static', path='/css/gap-analysis.css').path }}">
+      <link rel="stylesheet"
+            href="{{ url_for('progress_static', path='/css/progress.css').path }}">
+      <script src="{{ url_for('static', path='/vendor/htmx.min.js') }}" defer></script>
+      {% if request.method == "GET" %}
+        <script>
+            // A browser history snapshot can predate edits made on the other page.
+            window.addEventListener("pageshow", (event) => {
+                if (event.persisted) window.location.reload()
+            })
+        </script>
+      {% endif %}
+    </head>
+    <body hx-history="false">
+      <aside>
+        <a class="brand" href="/">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M1 7 12 1l11 6-11 6z" />
+            <path fill="none" stroke="currentColor" stroke-width="2" d="m2 12 10 5 10-5M2 17l10 5 10-5" />
+          </svg>
+          <span>BeyondStack<small>Expand your capabilities</small></span>
+        </a>
+        {% include "navigation.html" %}
+      </aside>
 {% endif %}
-    <main id="workspace">
-      {% block content %}{% endblock %}
-    </main>
+<main id="workspace">
+  {% block content %}{% endblock %}
+</main>
 {% if not navigating %}
   </body>
-</html>
+  </html>
 {% endif %}

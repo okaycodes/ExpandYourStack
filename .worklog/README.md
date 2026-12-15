@@ -177,20 +177,29 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 - **Commits:** `ae99355` (spec and D13), `3d7c0a1` (demo seed and fallback), `690cc33` (ordering and progress), `323ce13` (dashboard updates). The implementation commits lack `Decision: D13` trailers. History is unchanged.
 
 ### D14. Split BeyondStack into five linked views
+
 - **When:** 2026-12-15. **Area:** dashboard navigation and scope.
 - **Choice:** the owner chose a shared shell with five addressable views over a single editing page. Keep the overview readable and give profile, path, graph and coach room for detail.
 - **Trade-off:** detailed edits take an extra navigation step. Extend D13 by offering completion from both the path and graph through the same profile update. Graph selection is temporary and leaves the active step unchanged. Practice generation stays in Step 6.
 - **Agent's role:** compared the reference with the app and proposed the split. **Commits:** `471874a` (Dashboard and My Profile navigation).
-D1–D3 were logged after implementation. Existing history is preserved.
 
 ### D15. Give the dashboard ownership of the overview
+
 - **When:** 2026-12-15. **Area:** feature boundaries.
 - **Choice:** move the home route, overview template and composition into dashboard. Use public profile, gap analysis and progress services. Keep the shell shared.
 - **Why:** keeping the overview in skill profile couples profile editing to every dashboard panel. A dedicated feature adds a small module and keeps each domain rule with its owner.
 - **Agent's role:** proposed the extraction after the owner identified the missing ticket. The owner approved it before live metrics. **Commits:** `64041bc` (extraction, missing D15 trailer).
 
 ### D16. Keep feature styles with their templates
+
 - **When:** 2026-12-15. **Area:** presentation and static assets.
 - **Choice:** split the global stylesheet into shared foundations, components and layout plus feature-owned CSS. Load them together on each full page.
 - **Why:** the extra initial requests keep HTMX swaps styled without a bundler or client-side stylesheet loading. Feature changes can stay local.
 - **Agent's role:** the owner proposed colocation and approved the split suggested by the agent. **Commits:** pending implementation.
+
+### D17. Format Jinja templates with djLint
+
+- **When:** 2026-12-15. **Area:** development tooling.
+- **Choice:** use djLint’s Jinja profile with two-space indentation for HTML on save in VS Code. Keep Prettier for standalone CSS and JavaScript.
+- **Why:** Prettier’s HTML formatter rewrote a Jinja comparison and broke the dashboard. A template-aware formatter adds a development dependency but avoids maintaining individual formatting exceptions.
+- **Agent's role:** the owner added and configured djLint. The agent verified the settings and recorded the decision. **Commits:** pending.

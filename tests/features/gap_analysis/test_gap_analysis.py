@@ -46,7 +46,7 @@ class GoalRequirementParser(HTMLParser):
             return
         value = self._current_requirement[self._capturing]
         if isinstance(value, list):
-            value.append(data)
+            value.append(data.strip())
         else:
             self._current_requirement[self._capturing] = value + data
 
@@ -55,6 +55,8 @@ class GoalRequirementParser(HTMLParser):
             self._capturing = None
         elif tag == "article" and self._current_requirement is not None:
             name = str(self._current_requirement["name"]).strip()
+            kind = str(self._current_requirement["kind"])
+            self._current_requirement["kind"] = kind.strip()
             self.requirements[name] = self._current_requirement
             self._current_requirement = None
 

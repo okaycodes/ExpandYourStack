@@ -12,7 +12,7 @@ def test_direct_navigation_keeps_the_editor_on_my_profile(tmp_path) -> None:
 
     for response, current in [(dashboard, "/"), (profile, "/profile")]:
         assert response.status_code == 200
-        assert response.text.count("<!doctype html>") == 1
+        assert response.text.lower().count("<!doctype html>") == 1
         assert "BeyondStack" in response.text
         assert "Expand your capabilities" in response.text
         assert '<nav' in response.text

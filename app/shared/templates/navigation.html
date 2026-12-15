@@ -1,18 +1,23 @@
 <!-- prettier-ignore -->
 <div id="navigation"{% if navigating %} hx-swap-oob="true"{% endif %}>
-  <details><summary aria-controls="destinations">Menu</summary></details>
-  <nav id="destinations" aria-label="Main" hx-boost="true" hx-target="#workspace"
+  <details>
+    <summary aria-controls="destinations">Menu</summary>
+  </details>
+  <nav id="destinations"
+       aria-label="Main"
+       hx-boost="true"
+       hx-target="#workspace"
        hx-swap="outerHTML show:window:top">
-    <a href="/"{% if title == "Dashboard" %} aria-current="page"{% endif %}>
+    <a href="{{ url_for('dashboard').path }}"{% if title == "Dashboard" %} aria-current="page"{% endif %}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="m2 11 10-9 10 9m-18-2v12h6v-7h4v7h6V9"/>
+        <path d="m2 11 10-9 10 9m-18-2v12h6v-7h4v7h6V9" />
       </svg>
       Dashboard
     </a>
-    <a href="/profile"{% if title == "My Profile" %} aria-current="page"{% endif %}>
+    <a href="{{ url_for('my_profile').path }}"{% if title == "My Profile" %} aria-current="page"{% endif %}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="7" r="4.5"/>
-        <path d="M3 20c0-5 4-6 9-6s9 1 9 6c0 3-18 3-18 0z"/>
+        <circle cx="12" cy="7" r="4.5" />
+        <path d="M3 20c0-5 4-6 9-6s9 1 9 6c0 3-18 3-18 0z" />
       </svg>
       My Profile
     </a>

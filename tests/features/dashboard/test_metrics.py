@@ -29,7 +29,7 @@ def test_direct_overview_visit_redirects_to_the_full_dashboard(tmp_path):
     assert [redirect.status_code for redirect in page.history] == [303]
     assert page.url.path == "/"
     assert page.status_code == 200
-    assert "<!doctype html>" in page.text
+    assert "<!doctype html>" in page.text.lower()
     assert 'id="learning-path"' in page.text
     assert_metrics(page.text, 3, 9, "0 of 9", 0)
 

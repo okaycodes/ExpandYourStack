@@ -1,37 +1,34 @@
-{% extends "base.html" %} {% set title = "Dashboard" %} {% block content %}
-<header>
-  <p class="eyebrow">Your learning workspace</p>
-  <h1>Build your next skill set.</h1>
-  <p>Learn new skills, build confidence and achieve your technical goals.</p>
-</header>
-<div
-  class="dashboard"
-  hx-on::before-request="if (event.detail.requestConfig.verb !== 'get') this.querySelector('#dashboard-error').hidden = true"
-  hx-on::after-request="if (event.detail.requestConfig.elt.type === 'search') {
+{% extends "base.html" %} {% set title = "Dashboard" %}
+{% block content %}
+  <header>
+    <p class="eyebrow">Your learning workspace</p>
+    <h1>Build your next skill set.</h1>
+    <p>Learn new skills, build confidence and achieve your technical goals.</p>
+  </header>
+  <div class="dashboard"
+       hx-on::before-request="if (event.detail.requestConfig.verb !== 'get') this.querySelector('#dashboard-error').hidden = true"
+       hx-on::after-request="if (event.detail.requestConfig.elt.type === 'search') {
          this.querySelector('#search-error').hidden = event.detail.successful === true
        } else if (!event.detail.successful) {
          this.querySelector('#dashboard-error').hidden = false
-       }"
->
-  <p class="dashboard-status" role="status">Updating dashboard…</p>
-  <p id="dashboard-error" class="dashboard-status" role="alert" hidden>
-    Could not confirm the latest changes. <a href="/">Reload dashboard</a>
-  </p>
-  <p id="search-error" class="dashboard-status" role="alert" hidden>
-    Could not search the catalog. Edit your search to retry.
-  </p>
-  <section
-    id="goal-overview"
-    aria-label="Goal overview"
-    hx-get="{{ url_for('dashboard_overview').path }}"
-    hx-trigger="profileChanged from:body, goalRequirementsChanged from:body, progressChanged from:body"
-    hx-swap="innerHTML"
-  >
-    {% include "dashboard/overview.html" %}
-  </section>
-  <div class="dashboard-panels">
-    {% include "progress/learning_path.html" %} {% include
-    "gap_analysis/goal_requirements.html" %}
+       }">
+    <p class="dashboard-status" role="status">Updating dashboard…</p>
+    <p id="dashboard-error" class="dashboard-status" role="alert" hidden>
+      Could not confirm the latest changes. <a href="/">Reload dashboard</a>
+    </p>
+    <p id="search-error" class="dashboard-status" role="alert" hidden>
+      Could not search the catalog. Edit your search to retry.
+    </p>
+    <section id="goal-overview"
+             aria-label="Goal overview"
+             hx-get="{{ url_for('dashboard_overview').path }}"
+             hx-trigger="profileChanged from:body, goalRequirementsChanged from:body, progressChanged from:body"
+             hx-swap="innerHTML">
+      {% include "dashboard/overview.html" %}
+    </section>
+    <div class="dashboard-panels">
+      {% include "progress/learning_path.html" %} {% include
+        "gap_analysis/goal_requirements.html" %}
+    </div>
   </div>
-</div>
 {% endblock %}

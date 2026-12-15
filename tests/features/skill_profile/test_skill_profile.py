@@ -152,7 +152,7 @@ def test_my_profile_provides_editable_controls_for_profile_skills(tmp_path) -> N
     assert response.status_code == 200
     assert 'name="skill_ids" value="7"' in response.text
     assert 'name="proficiency_levels"' in response.text
-    assert 'value="Intermediate" selected' in response.text
+    assert 'value="Intermediate" selected' in " ".join(response.text.split())
     assert 'name="years_experience"' in response.text
     assert 'value="2"' in response.text
 

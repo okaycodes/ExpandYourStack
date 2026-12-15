@@ -9,7 +9,7 @@
     <h2>Current learning goal</h2>
     <p>{{ profile.goal }}</p>
   </div>
-  <a href="/profile">
+  <a href="{{ url_for('my_profile').path }}">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4M4 16l4 4" />
     </svg>
@@ -17,21 +17,13 @@
   </a>
   <div class="goal-progress">
     <label for="overall-progress">Overall progress</label>
-    <progress
-      id="overall-progress"
-      max="100"
-      value="{{ metrics.percent }}"
-    ></progress>
-    <span
-      >{{ metrics.completed }} of {{ metrics.total }} skill{% if metrics.total
-      != 1 %}s{% endif %} ({{ metrics.percent }}%)</span
-    >
-  </div>
-  {% if not metrics.total %}
-  <a class="goal-search" href="#goal-skill-search"
-    >Search skills to add a requirement</a
-  >
-  {% endif %}
+    <progress id="overall-progress" max="100" value="{{ metrics.percent }}"></progress>
+    <span>{{ metrics.completed }} of {{ metrics.total }} skill{% if metrics.total
+    != 1 %}s{% endif %} ({{ metrics.percent }}%)</span>
+</div>
+{% if not metrics.total %}
+  <a class="goal-search" href="#goal-skill-search">Search skills to add a requirement</a>
+{% endif %}
 </section>
 <dl class="metrics">
   <div class="panel">
@@ -42,7 +34,9 @@
       </svg>
       Current skills
     </dt>
-    <dd>{{ metrics.current }}</dd>
+    <dd>
+      {{ metrics.current }}
+    </dd>
   </div>
   <div class="panel">
     <dt>
@@ -54,7 +48,9 @@
       </svg>
       Skills to learn
     </dt>
-    <dd>{{ metrics.remaining }}</dd>
+    <dd>
+      {{ metrics.remaining }}
+    </dd>
   </div>
   <div class="panel">
     <dt>
@@ -65,6 +61,8 @@
       </svg>
       Goal progress
     </dt>
-    <dd>{{ metrics.percent }}%</dd>
+    <dd>
+      {{ metrics.percent }}%
+    </dd>
   </div>
 </dl>
