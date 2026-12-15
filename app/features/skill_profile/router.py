@@ -10,6 +10,7 @@ from app.features.agent import (
     get_goal_skill_suggestion_provider,
 )
 from app.features.gap_analysis.service import (
+    NO_MATCH_NOTICE,
     get_goal_requirement_graph_for_profile,
     refresh_goal_skills_on_goal_change,
 )
@@ -73,11 +74,13 @@ def render_profile_panel(
 @router.get("/", name="dashboard")
 def dashboard(
     request: Request,
+    notice: str | None = None,
     session: Session = Depends(get_database_session),
     graph: SkillGraph = Depends(get_skill_graph),
 ):
     profile = get_learner_profile_view(session, graph)
-    return render_dashboard(request, profile, graph, session)
+    requirement_notice = NO_MATCH_NOTICE if notice == "no-match" else None
+    return render_dashboard(request, profile, graph, session, requirement_notice)
 
 
 @router.get("/profile", name="profile_fragment")
@@ -121,7 +124,8 @@ def update_profile(
         )
         return trigger_after_swap(response, "profileChanged", detail)
     if request.method == "POST":
-        return RedirectResponse(url="/", status_code=303)
+        url = "/?notice=no-match" if requirement_notice else "/"
+        return RedirectResponse(url=url, status_code=303)
     return render_dashboard(request, profile, graph, session, requirement_notice)
 
 

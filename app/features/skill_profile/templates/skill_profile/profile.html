@@ -51,18 +51,8 @@
             name="proficiency_levels"
           >
             {% for level in proficiency_levels %}
-            <option
-              value="{{ level.value }}"
-              {%
-              if
-              level.value=""
-              ="item.proficiency_level"
-              %}selected{%
-              endif
-              %}
-            >
-              {{ level.value }}
-            </option>
+            <!-- prettier-ignore -->
+            <option value="{{ level.value }}" {% if level.value == item.proficiency_level %}selected{% endif %}>{{ level.value }}</option>
             {% endfor %}
           </select>
           <label for="experience-{{ item.skill.id }}"

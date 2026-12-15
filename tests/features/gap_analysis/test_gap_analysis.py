@@ -7,9 +7,9 @@ import pytest
 
 from app.core.database import create_database_engine, create_session_factory
 from app.core.migrations import upgrade_database
-from app.features.skill_catalog import Skill
 from app.features.skill_profile.models import LearnerProfile
 from app.main import create_app
+from tests.helpers import FakeGoalSkillSuggestionProvider
 
 
 class GoalRequirementParser(HTMLParser):
@@ -57,59 +57,6 @@ class GoalRequirementParser(HTMLParser):
             name = str(self._current_requirement["name"]).strip()
             self.requirements[name] = self._current_requirement
             self._current_requirement = None
-
-
-class LearningPathParser(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__()
-        self.steps: list[tuple[str, str]] = []
-        self._in_path = False
-        self._current_step: dict[str, str] | None = None
-        self._capturing: str | None = None
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        attributes = dict(attrs)
-        classes = set((attributes.get("class") or "").split())
-        if tag == "section" and attributes.get("id") == "learning-path":
-            self._in_path = True
-        elif self._in_path and tag == "li" and "learning-path-step" in classes:
-            self._current_step = {"name": "", "status": ""}
-        elif self._current_step is not None and tag == "h3":
-            self._capturing = "name"
-        elif self._current_step is not None and "step-status" in classes:
-            self._capturing = "status"
-
-    def handle_data(self, data: str) -> None:
-        if self._current_step is not None and self._capturing is not None:
-            self._current_step[self._capturing] += data
-
-    def handle_endtag(self, tag: str) -> None:
-        if tag in {"h3", "span"}:
-            self._capturing = None
-        elif tag == "li" and self._current_step is not None:
-            self.steps.append(
-                (
-                    self._current_step["name"].strip(),
-                    self._current_step["status"].strip(),
-                )
-            )
-            self._current_step = None
-        elif tag == "section" and self._in_path:
-            self._in_path = False
-
-
-class FakeGoalSkillSuggestionProvider:
-    def __init__(self, result: object) -> None:
-        self.result = result
-        self.calls: list[tuple[str, tuple[tuple[int, str], ...]]] = []
-
-    def suggest_goal_skill_ids(
-        self, goal: str, catalog: tuple[Skill, ...]
-    ) -> object:
-        self.calls.append((goal, tuple((skill.id, skill.name) for skill in catalog)))
-        if isinstance(self.result, Exception):
-            raise self.result
-        return self.result
 
 
 class ProfileSkillCardParser(HTMLParser):
@@ -209,199 +156,6 @@ def test_dashboard_shows_seeded_goal_requirement_graph_and_missing_skills(
     ]
 
 
-def test_dashboard_shows_prerequisite_first_learning_path_in_phase_order(
-    tmp_path,
-) -> None:
-    with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
-        response = client.get("/")
-
-    parser = LearningPathParser()
-    parser.feed(response.text)
-
-    assert response.status_code == 200
-    assert parser.steps == [
-        ("Python", "Active"),
-        ("API", "Pending"),
-        ("REST API", "Pending"),
-        ("FastAPI", "Pending"),
-        ("SQL", "Pending"),
-        ("SQLite", "Pending"),
-        ("QA", "Pending"),
-        ("Automation Testing", "Pending"),
-        ("Docker", "Pending"),
-    ]
-
-
-def test_completing_out_of_order_updates_only_the_held_path_step(tmp_path) -> None:
-    with TestClient(
-        create_app(database_path=tmp_path / "learner.db"), follow_redirects=False
-    ) as client:
-        completed = client.post("/progress/13")
-        first_response = client.get("/")
-        next_completed = client.post("/progress/75")
-        response = client.get("/")
-
-    parser = LearningPathParser()
-    parser.feed(response.text)
-    steps = dict(parser.steps)
-    first_parser = LearningPathParser()
-    first_parser.feed(first_response.text)
-    first_steps = dict(first_parser.steps)
-
-    assert completed.status_code == 303
-    assert next_completed.status_code == 303
-    assert first_steps["Python"] == "Active"
-    assert steps["Docker"] == "Completed"
-    assert steps["Python"] == "Completed"
-    assert steps["API"] == "Active"
-
-
-def test_learning_path_statuses_rederive_from_profile_after_restart(tmp_path) -> None:
-    database_path = tmp_path / "learner.db"
-    with TestClient(
-        create_app(database_path=database_path), follow_redirects=False
-    ) as client:
-        completed = client.post("/progress/13")
-
-    with TestClient(create_app(database_path=database_path)) as restarted_client:
-        response = restarted_client.get("/")
-
-    parser = LearningPathParser()
-    parser.feed(response.text)
-
-    assert completed.status_code == 303
-    assert response.status_code == 200
-    assert dict(parser.steps)["Docker"] == "Completed"
-    assert dict(parser.steps)["Python"] == "Active"
-
-
-def test_path_shows_all_complete_when_every_requirement_is_held(tmp_path) -> None:
-    requirement_ids = (75, 221, 377, 430, 92, 277, 386, 414, 13)
-    with TestClient(
-        create_app(database_path=tmp_path / "learner.db"), follow_redirects=False
-    ) as client:
-        for skill_id in requirement_ids:
-            response = client.post(f"/progress/{skill_id}")
-            assert response.status_code == 303
-        dashboard = client.get("/")
-
-    parser = LearningPathParser()
-    parser.feed(dashboard.text)
-
-    assert dashboard.status_code == 200
-    assert "All requirements complete." in dashboard.text
-    assert parser.steps
-    assert all(status == "Completed" for _, status in parser.steps)
-
-
-def test_path_empty_state_links_to_requirement_skill_search(tmp_path) -> None:
-    goal_skill_ids = (75, 221, 377, 430, 92, 277, 13, 414)
-    with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
-        for skill_id in goal_skill_ids:
-            removed = client.request("DELETE", f"/goal/skills/{skill_id}", data={"q": ""})
-            assert removed.status_code == 200
-        response = client.get("/")
-
-    parser = LearningPathParser()
-    parser.feed(response.text)
-
-    assert response.status_code == 200
-    assert parser.steps == []
-    assert "No goal requirements are selected yet." in response.text
-    assert 'href="#goal-skill-search"' in response.text
-
-
-def test_dashboard_panels_are_available_from_their_own_routes(tmp_path) -> None:
-    with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
-        profile = client.get("/profile")
-        requirements = client.get("/goal/requirements")
-        progress = client.get("/progress/path")
-
-    assert profile.status_code == 200
-    assert 'id="profile"' in profile.text
-    assert 'id="goal-requirements"' not in profile.text
-    assert 'id="learning-path"' not in profile.text
-    assert requirements.status_code == 200
-    assert 'id="goal-requirements"' in requirements.text
-    assert 'id="profile"' not in requirements.text
-    assert 'id="learning-path"' not in requirements.text
-    assert progress.status_code == 200
-    assert 'id="learning-path"' in progress.text
-    assert 'id="profile"' not in progress.text
-    assert 'id="goal-requirements"' not in progress.text
-
-
-def test_dashboard_panels_refetch_on_their_sibling_update_events(tmp_path) -> None:
-    with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
-        response = client.get("/")
-
-    assert 'hx-get="/profile"' in response.text
-    assert 'hx-trigger="progressChanged from:body"' in response.text
-    assert 'hx-get="/goal/requirements"' in response.text
-    assert 'profileChanged from:body, progressChanged from:body' in response.text
-    assert "event.detail?.requirementNotice" in response.text
-    assert 'hx-get="/progress/path"' in response.text
-    assert 'profileChanged from:body, goalRequirementsChanged from:body' in response.text
-
-
-def test_profile_htmx_update_returns_its_fragment_and_notifies_siblings(
-    tmp_path,
-) -> None:
-    profile_data = {
-        "goal": "Build a Node.js service",
-        "skill_ids": ["7", "26", "9"],
-        "proficiency_levels": ["Intermediate", "Basic", "Basic"],
-        "years_experience": ["2", "0", "0"],
-    }
-    with TestClient(
-        create_app(
-            database_path=tmp_path / "learner.db",
-            goal_skill_suggestion_provider=FakeGoalSkillSuggestionProvider([33]),
-        )
-    ) as client:
-        response = client.put(
-            "/profile", data=profile_data, headers={"HX-Request": "true"}
-        )
-        requirements = client.get("/goal/requirements")
-        progress = client.get("/progress/path")
-
-    assert response.status_code == 200
-    assert response.headers["HX-Trigger-After-Swap"] == "profileChanged"
-    assert 'id="profile"' in response.text
-    assert 'id="goal-requirements"' not in response.text
-    assert 'id="learning-path"' not in response.text
-    assert "Node.js" in requirements.text
-    assert "Node.js" in progress.text
-
-
-def test_htmx_goal_change_fallback_notice_reaches_requirement_fragment(
-    tmp_path,
-) -> None:
-    profile_data = {
-        "goal": "Become a more thoughtful collaborator",
-        "skill_ids": ["7", "26", "9"],
-        "proficiency_levels": ["Intermediate", "Basic", "Basic"],
-        "years_experience": ["2", "0", "0"],
-    }
-    with TestClient(
-        create_app(
-            database_path=tmp_path / "learner.db",
-            goal_skill_suggestion_provider=FakeGoalSkillSuggestionProvider(
-                RuntimeError("provider unavailable")
-            ),
-        )
-    ) as client:
-        updated = client.put(
-            "/profile", data=profile_data, headers={"HX-Request": "true"}
-        )
-        event = json.loads(updated.headers["HX-Trigger-After-Swap"])
-        notice = event["profileChanged"]["requirementNotice"]
-        requirements = client.get("/goal/requirements", params={"notice": notice})
-
-    assert "No catalog skills matched this goal" in notice
-    assert "No catalog skills matched this goal" in requirements.text
-
-
 def test_goal_requirement_edit_returns_its_fragment_and_notifies_path(
     tmp_path,
 ) -> None:
@@ -421,27 +175,6 @@ def test_goal_requirement_edit_returns_its_fragment_and_notifies_path(
     assert "Java" in refreshed_path.text
 
 
-def test_profile_skill_actions_return_profile_fragment_and_notify_siblings(
-    tmp_path,
-) -> None:
-    with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
-        added = client.post(
-            "/profile/skills",
-            data={"skill_id": "33"},
-            headers={"HX-Request": "true"},
-        )
-        removed = client.delete(
-            "/profile/skills/33", headers={"HX-Request": "true"}
-        )
-
-    for response in (added, removed):
-        assert response.status_code == 200
-        assert response.headers["HX-Trigger-After-Swap"] == "profileChanged"
-        assert 'id="profile"' in response.text
-        assert 'id="goal-requirements"' not in response.text
-        assert 'id="learning-path"' not in response.text
-
-
 def test_goal_requirement_removal_notifies_path_fragment(tmp_path) -> None:
     with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
         removed = client.request(
@@ -455,86 +188,6 @@ def test_goal_requirement_removal_notifies_path_fragment(tmp_path) -> None:
     assert removed.headers["HX-Trigger-After-Swap"] == "goalRequirementsChanged"
     assert 'id="goal-requirements"' in removed.text
     assert 'id="learning-path"' not in removed.text
-
-
-def test_regular_profile_requirement_and_completion_forms_redirect(tmp_path) -> None:
-    profile_data = {
-        "goal": "Build a task-tracker REST API with Python/FastAPI",
-        "skill_ids": ["7", "26", "9"],
-        "proficiency_levels": ["Intermediate", "Basic", "Basic"],
-        "years_experience": ["2", "0", "0"],
-    }
-    with TestClient(
-        create_app(
-            database_path=tmp_path / "learner.db",
-            goal_skill_suggestion_provider=FakeGoalSkillSuggestionProvider([33]),
-        ),
-        follow_redirects=False,
-    ) as client:
-        profile = client.post("/profile", data=profile_data)
-        profile_skill = client.post("/profile/skills", data={"skill_id": "33"})
-        goal_skill = client.post("/goal/skills", data={"skill_id": "56"})
-        removed_goal_skill = client.post("/goal/skills/56", data={"q": ""})
-        completion = client.post("/progress/75")
-
-    assert profile.status_code == 303
-    assert profile_skill.status_code == 303
-    assert goal_skill.status_code == 303
-    assert removed_goal_skill.status_code == 303
-    assert completion.status_code == 303
-
-
-def test_unclassified_requirements_follow_mapped_skills_in_alphabetical_order(
-    tmp_path,
-) -> None:
-    with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
-        client.post("/goal/skills", data={"skill_id": "56", "q": ""})
-        client.post("/goal/skills", data={"skill_id": "90", "q": ""})
-        response = client.get("/")
-
-    parser = LearningPathParser()
-    parser.feed(response.text)
-
-    assert response.status_code == 200
-    assert parser.steps[-2:] == [("C++", "Pending"), ("Java", "Pending")]
-
-
-def test_requirement_removal_and_readdition_derive_path_from_profile_state(
-    tmp_path,
-) -> None:
-    with TestClient(
-        create_app(database_path=tmp_path / "learner.db"), follow_redirects=False
-    ) as client:
-        client.post("/progress/13")
-        client.request("DELETE", "/goal/skills/13", data={"q": ""})
-        without_docker = client.get("/")
-        client.post("/goal/skills", data={"skill_id": "13", "q": ""})
-        with_docker_again = client.get("/")
-
-    removed_parser = LearningPathParser()
-    removed_parser.feed(without_docker.text)
-    restored_parser = LearningPathParser()
-    restored_parser.feed(with_docker_again.text)
-
-    assert all(name != "Docker" for name, _ in removed_parser.steps)
-    assert dict(restored_parser.steps)["Docker"] == "Completed"
-
-
-def test_profile_skill_addition_and_removal_recalculate_path_statuses(tmp_path) -> None:
-    with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
-        added = client.post("/profile/skills", data={"skill_id": "75"})
-        with_python = LearningPathParser()
-        with_python.feed(added.text)
-        removed = client.request("DELETE", "/profile/skills/75")
-        without_python = LearningPathParser()
-        without_python.feed(removed.text)
-
-    assert added.status_code == 200
-    assert dict(with_python.steps)["Python"] == "Completed"
-    assert dict(with_python.steps)["API"] == "Active"
-    assert removed.status_code == 200
-    assert dict(without_python.steps)["Python"] == "Active"
-    assert dict(without_python.steps)["API"] == "Pending"
 
 
 @pytest.mark.parametrize(
@@ -1008,7 +661,10 @@ def test_provider_failure_for_exact_demo_goal_restores_the_eight_demo_skills(
     assert parser.requirements["QA"]["kind"] == "Prerequisite"
 
 
-def test_unmatched_goal_keeps_existing_requirements_and_shows_notice(tmp_path) -> None:
+@pytest.mark.parametrize("method", ["PUT", "POST"])
+def test_unmatched_goal_keeps_existing_requirements_and_shows_notice(
+    tmp_path, method: str
+) -> None:
     provider = FakeGoalSkillSuggestionProvider(RuntimeError("provider unavailable"))
     test_app = create_app(
         database_path=tmp_path / "learner.db",
@@ -1017,7 +673,8 @@ def test_unmatched_goal_keeps_existing_requirements_and_shows_notice(tmp_path) -
 
     with TestClient(test_app) as client:
         client.post("/goal/skills", data={"skill_id": "33", "q": "node"})
-        response = client.put(
+        response = client.request(
+            method,
             "/profile",
             data={
                 "goal": "Become a more thoughtful and patient collaborator",
@@ -1027,6 +684,8 @@ def test_unmatched_goal_keeps_existing_requirements_and_shows_notice(tmp_path) -
             },
         )
 
+    if method == "POST":
+        assert [redirect.status_code for redirect in response.history] == [303]
     assert response.status_code == 200
     assert "No catalog skills matched this goal" in response.text
     parser = GoalRequirementParser()

@@ -1,8 +1,8 @@
 # Expand Your Stack — Build Plan
 
 **Target:** Complete the core hackathon solution within 24 hours.  
-**Status:** Steps 1 and 2 implemented; Step 2 is ready for owner evaluation.
-**Last updated:** 2026-12-14
+**Status:** Steps 1 through 4 implemented. The owner accepted Step 4 on 2026-12-15.
+**Last updated:** 2026-12-15
 
 Use this as the working plan. Check off items as they are completed. If the scope or a decision changes, update the relevant step and add a dated note under [Plan changes](#plan-changes).
 
@@ -15,9 +15,9 @@ Use this as the working plan. Check off items as they are completed. If the scop
 - **Agent provider:** OpenAI through the official Python SDK and Responses API. Read `OPENAI_API_KEY` and optional `OPENAI_MODEL` from the environment; default the model to `gpt-6-luna`.
 - **Demo goal:** “Build a task-tracker REST API with Python/FastAPI,” starting from an editable JavaScript/TypeScript/React.js learner profile.
 - **Skill prerequisites:** parent-child relationships in `skills.json` define prerequisites. Include the full ancestor chain when deriving the skills needed for a goal. A learner must have each prerequisite explicitly recorded in their profile; having a child skill does not implicitly satisfy its parent.
-- **Core path order:** Python → API → REST API → FastAPI → SQL → SQLite → Docker. This is the initial ordered demo sequence, alongside prerequisites derived from the graph.
+- **Core path order:** Always place prerequisites before dependent skills. Among eligible skills, order by learning-path phase: Foundations (Python before API), API design (REST API), Framework (FastAPI), Persistence (SQL and SQLite), Testing (QA and Automation Testing), then Packaging/deployment (Docker). Alphabetize other ties within a phase and place unclassified skills after mapped skills, alphabetically. Phases order the path; they are separate from graph prerequisites.
 - **Goal requirements:** one current goal has an editable set of direct goal skills. On an actual goal-text change, the agent suggests replacement skills from `skills.json`; the learner can manually edit the saved set until the next text change. Goal requirements include the full graph ancestor chains, and held status comes from exact skill membership in the learner profile.
-- **Requirement suggestion fallback:** seed the initial demo goal with the seven agreed skills without an LLM call. On later goal-text changes, reject malformed suggestions or any unknown skill ID as a whole. Fall back to the seven demo skills for the exact demo goal, otherwise match catalog skill names and derive ancestors; if there are no matches, keep the current requirement set and show a notice.
+- **Requirement suggestion fallback:** seed the initial demo goal with Python, API, REST API, FastAPI, SQL, SQLite, Docker, and Automation Testing without an LLM call; QA is a graph-derived prerequisite. On later goal-text changes, reject malformed suggestions or any unknown skill ID as a whole. Fall back to those same eight direct skills for the exact demo goal, otherwise match catalog skill names and derive ancestors; if there are no matches, keep the current requirement set and show a notice.
 - **Goal scope:** support one learner goal in the current build. Defer multiple goals.
 - **Deferred extension:** A Kotlin Android client is out of the 24-hour core. If pursued later, place it in `android/`, keep the existing repo, and first confirm it fits the assigned-stack rules. A mobile client will need a JSON API in addition to the v1 server-rendered interface.
 
@@ -45,7 +45,7 @@ Use this as the working plan. Check off items as they are completed. If the scop
 
 ### 3. Implement graph-backed gap analysis — 3 hours
 
-- [x] Seed the initial goal's direct skills with Python, API, REST API, FastAPI, SQL, SQLite, and Docker from the supplied graph; do not call the LLM during initial setup.
+- [x] Seed the initial goal's direct skills with Python, API, REST API, FastAPI, SQL, SQLite, Docker, and Automation Testing from the supplied graph. Step 4 added Automation Testing for fresh setups only. Derive QA from the graph and skip the LLM during initial setup.
 - [x] On an actual goal-text change, use the agent feature to suggest direct goal skills from the supplied catalog and replace the saved direct-skill set when the response is valid.
 - [x] Reject malformed agent output and unknown catalog IDs as a whole, then use the deterministic fallback; preserve the current requirements with a visible notice if no fallback skills match.
 - [x] Persist direct goal skills and manual additions/removals for the current goal; same-text saves and dashboard reloads must not invoke the agent.
@@ -59,13 +59,13 @@ Use this as the working plan. Check off items as they are completed. If the scop
 
 ### 4. Build the learning path and progress flow — 3 hours
 
-- [ ] Render each effective goal requirement once in a prerequisite-first path. Preserve the seven-skill demo order where it applies; use alphabetical order to break ties for other eligible skills.
+- [x] Render each effective goal requirement once in a prerequisite-first path. Order eligible skills by the agreed learning-path phases, with Python before API in Foundations, alphabetically break other ties within a phase, and place unclassified skills after mapped skills. Show a flat list without phase headings.
 - [x] Derive completed state from exact skill membership in the learner profile; the completion action is delivered in Step 3.
-- [ ] Mark held skills completed, the first unheld step active, and later unheld steps pending. This is guidance only; learners can complete skills out of order using the graph action.
-- [ ] Show the next incomplete step after a completion and an all-complete state when none remain.
-- [ ] When requirements change, keep profile-backed held state for retained skills, remove excluded steps, add new unheld steps as pending, and recalculate the next step. A skill removed from requirements but retained in the profile remains completed if added back later.
-- [ ] Show an empty-path message with a link to skill search when no goal requirements are selected.
-- [ ] Update affected profile, requirement, and path panels with feature-owned HTMX fragments; do not refresh the full page.
+- [x] Mark held skills completed, the first unheld step active, and later unheld steps pending. This is guidance only; learners can complete skills out of order using the graph action.
+- [x] Show the next incomplete step after a completion and an all-complete state when none remain.
+- [x] When requirements change, keep profile-backed held state for retained skills, remove excluded steps, add new unheld steps as pending, and recalculate the next step. A skill removed from requirements but retained in the profile remains completed if added back later.
+- [x] Show an empty-path message with a link to skill search when no goal requirements are selected.
+- [x] Update affected profile, requirement, and path panels with feature-owned HTMX fragments and events; keep regular form submissions on redirects.
 
 **Done when:** the learner can see the ordered path, status of every requirement, and next recommended step; graph completion and requirement/profile edits update all affected panels, and path changes persist through the existing goal and profile data.
 
@@ -111,7 +111,7 @@ The v1 product is a server-rendered browser app. Jinja returns complete pages; H
 - `POST /progress/{skill_id}` — complete a learning step and return the updated progress fragment.
 - `POST /agent/practice` — request a practice challenge and return the result or fallback fragment.
 
-The initial path order is fixed for the demo goal. Parent-child links in the skill graph define prerequisites, and the full ancestor chain is included. New unheld requirements enter the path as pending; any requirement already held in the profile is completed. Retained skills keep their completion state, and excluded requirements disappear from the path while remaining in the profile. Marking a step complete adds it to the learner profile at Basic / 0 years until edited.
+Path order is prerequisite-first, then by the agreed learning-path phase priorities; the phase mapping is separate from `skills.json` prerequisites. The fresh demo goal has eight direct requirements, including Automation Testing, with QA derived as its prerequisite. New unheld requirements enter the path as pending; any requirement already held in the profile is completed. Retained skills keep their completion state, and excluded requirements disappear from the path while remaining in the profile. Marking a step complete adds it to the learner profile at Basic / 0 years until edited. Profile, requirement, and path panels refresh through owner-rendered HTMX fragments and events.
 
 ## Acceptance walkthrough
 
@@ -139,3 +139,4 @@ The initial path order is fixed for the demo goal. Parent-child links in the ski
 | 2026-12-14 | Record Step 1 as complete after the owner confirmed the manual browser walkthrough, and align progress-step defaults with the agreed Basic proficiency level. | Keep plan status and profile terminology accurate. |
 | 2026-12-14 | Generate direct goal skills with the agent when the current goal text changes, preserve editable requirements, and move the completion action into Step 3; defer multiple goals. | Let the learner adapt requirements to free-text goals while keeping gap calculation and held status deterministic. |
 | 2026-12-15 | Derive Step 4 path order and statuses from current goal requirements and exact profile membership; update affected dashboard panels with HTMX fragments. | Keep prerequisite order deterministic, avoid duplicate progress state, and follow the existing feature boundaries. |
+| 2026-12-15 | Complete Step 4 with prerequisite-first phase ordering, Automation Testing in fresh demo requirements, profile-backed path states, and owner-rendered HTMX panel updates. | Reflect the approved learning sequence and keep the profile, requirement graph, and path synchronized. |

@@ -1,6 +1,6 @@
 # Learning path and progress
 
-**Status:** ready-for-agent
+**Status:** accepted (2026-12-15)
 
 ## Problem Statement
 

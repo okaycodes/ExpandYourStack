@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Add Automation Testing to demo requirements.
 
-**Status:** ready-for-human
+**Status:** closed
 
 - [x] Order every effective requirement exactly once, with prerequisite edges always before dependent skills.
 - [x] Among eligible skills, use phase priority: Foundations (Python before API), API design (REST API), Framework (FastAPI), Persistence (SQL and SQLite), Testing (QA and Automation Testing), Packaging/deployment (Docker).
@@ -14,3 +14,7 @@
 - [x] Show an empty-path message that directs the learner to skill search when there are no effective requirements.
 - [x] Recalculate the path when requirements or profile skills change: excluded requirements disappear, new unheld requirements enter as Pending, and re-added held skills are Completed.
 - [x] Verify ordering, statuses, state transitions, persistence, and terminal states through FastAPI `TestClient` with isolated SQLite.
+
+## Comments
+
+2026-12-15 — Owner accepted Step 4 after the automated suite and Chrome walkthrough passed.

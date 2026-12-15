@@ -18,6 +18,11 @@ from app.features.gap_analysis.repository import (
 from app.features.skill_catalog import Skill, SkillGraph
 from app.features.skill_profile.service import LearnerProfileView, is_demo_goal
 
+NO_MATCH_NOTICE = (
+    "No catalog skills matched this goal. Your current requirements "
+    "were kept; you can edit them manually."
+)
+
 DEMO_GOAL_SKILLS = (
     "Python",
     "API",
@@ -95,10 +100,7 @@ def refresh_goal_skills_on_goal_change(
     except GoalSkillSuggestionError:
         skill_ids = _fallback_goal_skill_ids(goal, graph)
         if not skill_ids:
-            return (
-                "No catalog skills matched this goal. Your current requirements "
-                "were kept; you can edit them manually."
-            )
+            return NO_MATCH_NOTICE
 
     requirement_set = _get_requirement_set(session, learner_profile_id)
     requirement_set.goal_skills = [
