@@ -1,10 +1,9 @@
-from pathlib import Path
-
 from fastapi import APIRouter, Depends, Form, Request
-from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
 from app.core.database import get_database_session
+from app.core.templates import templates
+from app.features.gap_analysis.service import get_goal_requirement_graph
 from app.features.skill_catalog import SkillGraph
 from app.features.skill_profile.dependencies import (
     get_skill_entries,
@@ -19,20 +18,16 @@ from app.features.skill_profile.service import (
     save_profile,
 )
 
-APP_DIRECTORY = Path(__file__).resolve().parents[2]
-templates = Jinja2Templates(
-    directory=[
-        APP_DIRECTORY / "shared" / "templates",
-        Path(__file__).parent / "templates",
-    ]
-)
-
 router = APIRouter()
 
 
 def render_dashboard(
-    request: Request, profile: LearnerProfileView, graph: SkillGraph
+    request: Request,
+    profile: LearnerProfileView,
+    graph: SkillGraph,
+    session: Session,
 ):
+    held_skill_ids = {item.skill.id for item in profile.skills}
     return templates.TemplateResponse(
         request=request,
         name="skill_profile/dashboard.html",
@@ -40,6 +35,9 @@ def render_dashboard(
             "profile": profile,
             "proficiency_levels": list(Proficiency),
             "catalog_skills": graph.all_skills(),
+            "goal_requirements": get_goal_requirement_graph(
+                session, graph, held_skill_ids
+            ),
         },
     )
 
@@ -51,7 +49,7 @@ def dashboard(
     graph: SkillGraph = Depends(get_skill_graph),
 ):
     profile = get_learner_profile_view(session, graph)
-    return render_dashboard(request, profile, graph)
+    return render_dashboard(request, profile, graph, session)
 
 
 @router.put("/profile", name="update_profile")
@@ -63,7 +61,7 @@ def update_profile(
     graph: SkillGraph = Depends(get_skill_graph),
 ):
     profile = save_profile(session, graph, goal, skills)
-    return render_dashboard(request, profile, graph)
+    return render_dashboard(request, profile, graph, session)
 
 
 @router.post("/profile/skills", name="add_skill")
@@ -74,7 +72,7 @@ def add_skill(
     graph: SkillGraph = Depends(get_skill_graph),
 ):
     profile = add_profile_skill(session, graph, skill_id)
-    return render_dashboard(request, profile, graph)
+    return render_dashboard(request, profile, graph, session)
 
 
 @router.delete("/profile/skills/{skill_id}", name="remove_skill")
@@ -85,4 +83,4 @@ def remove_skill(
     graph: SkillGraph = Depends(get_skill_graph),
 ):
     profile = remove_profile_skill(session, graph, skill_id)
-    return render_dashboard(request, profile, graph)
+    return render_dashboard(request, profile, graph, session)

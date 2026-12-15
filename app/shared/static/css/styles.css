@@ -167,6 +167,51 @@ body {
   padding-top: 1.75rem;
 }
 
+.requirements-panel {
+  padding-top: 2rem;
+  border-top: 1px solid #e4eeeb;
+}
+
+.goal-requirement-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.85rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goal-requirement {
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid #dce8e5;
+  border-radius: 0.8rem;
+  background: #fbfdfc;
+}
+
+.goal-requirement h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.requirement-kind,
+.requirement-prerequisite {
+  margin: 0.65rem 0 0;
+  color: #57736d;
+  font-size: 0.8rem;
+}
+
+.requirement-status {
+  display: inline-block;
+  margin-top: 0.65rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 999px;
+  background: #f7ece6;
+  color: #9a4e2d;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
 .section-heading,
 .skill-card-heading {
   display: flex;

@@ -1,0 +1,179 @@
+import json
+from html.parser import HTMLParser
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+import pytest
+
+from app.main import create_app
+
+
+class GoalRequirementParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.requirements: dict[str, dict[str, str | list[str]]] = {}
+        self._current_requirement: dict[str, str | list[str]] | None = None
+        self._capturing: str | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = dict(attrs)
+        classes = set((attributes.get("class") or "").split())
+        if tag == "article" and "goal-requirement" in classes:
+            self._current_requirement = {
+                "name": "",
+                "status": "",
+                "kind": "",
+                "prerequisites": [],
+            }
+        elif self._current_requirement is not None and tag == "h3":
+            self._capturing = "name"
+        elif self._current_requirement is not None and "requirement-status" in classes:
+            self._capturing = "status"
+        elif self._current_requirement is not None and "requirement-kind" in classes:
+            self._capturing = "kind"
+        elif (
+            self._current_requirement is not None
+            and "requirement-prerequisite" in classes
+        ):
+            self._capturing = "prerequisites"
+
+    def handle_data(self, data: str) -> None:
+        if self._current_requirement is None or self._capturing is None:
+            return
+        value = self._current_requirement[self._capturing]
+        if isinstance(value, list):
+            value.append(data)
+        else:
+            self._current_requirement[self._capturing] = value + data
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in {"h3", "span", "p"}:
+            self._capturing = None
+        elif tag == "article" and self._current_requirement is not None:
+            name = str(self._current_requirement["name"]).strip()
+            self.requirements[name] = self._current_requirement
+            self._current_requirement = None
+
+
+def test_dashboard_shows_seeded_goal_requirement_graph_and_missing_skills(
+    tmp_path,
+) -> None:
+    test_app = create_app(database_path=tmp_path / "learner.db")
+
+    with TestClient(test_app) as client:
+        response = client.get("/")
+
+    assert response.status_code == 200
+    assert "Goal requirements" in response.text
+
+    parser = GoalRequirementParser()
+    parser.feed(response.text)
+
+    assert set(parser.requirements) == {
+        "Python",
+        "API",
+        "REST API",
+        "FastAPI",
+        "SQL",
+        "SQLite",
+        "Docker",
+    }
+    assert all(
+        requirement["status"] == "Missing"
+        for requirement in parser.requirements.values()
+    )
+    assert all(
+        requirement["kind"] == "Goal skill"
+        for requirement in parser.requirements.values()
+    )
+    assert parser.requirements["REST API"]["prerequisites"] == [
+        "Prerequisite: API"
+    ]
+    assert parser.requirements["FastAPI"]["prerequisites"] == [
+        "Prerequisite: Python"
+    ]
+    assert parser.requirements["SQLite"]["prerequisites"] == [
+        "Prerequisite: SQL"
+    ]
+
+
+@pytest.mark.parametrize(
+    "proficiency", ["Basic", "Intermediate", "Advanced", "Expert"]
+)
+def test_dashboard_marks_exact_profile_skills_held_at_any_proficiency(
+    tmp_path, proficiency: str
+) -> None:
+    test_app = create_app(database_path=tmp_path / "learner.db")
+
+    with TestClient(test_app) as client:
+        response = client.put(
+            "/profile",
+            data={
+                "goal": "Build a task-tracker REST API with Python/FastAPI",
+                "skill_ids": ["430"],
+                "proficiency_levels": [proficiency],
+                "years_experience": ["0"],
+            },
+        )
+
+    assert response.status_code == 200
+    parser = GoalRequirementParser()
+    parser.feed(response.text)
+
+    assert parser.requirements["FastAPI"]["status"] == "Held"
+    assert parser.requirements["Python"]["status"] == "Missing"
+
+
+def test_seeded_goal_requirement_graph_survives_application_restart(tmp_path) -> None:
+    database_path = tmp_path / "learner.db"
+    with TestClient(create_app(database_path=database_path)) as client:
+        first_response = client.get("/")
+
+    with TestClient(create_app(database_path=database_path)) as restarted_client:
+        restarted_response = restarted_client.get("/")
+
+    first_parser = GoalRequirementParser()
+    first_parser.feed(first_response.text)
+    restarted_parser = GoalRequirementParser()
+    restarted_parser.feed(restarted_response.text)
+
+    assert first_response.status_code == 200
+    assert restarted_response.status_code == 200
+    assert first_parser.requirements == restarted_parser.requirements
+
+
+def test_dashboard_marks_catalog_only_ancestors_as_prerequisites(tmp_path) -> None:
+    catalog_path = tmp_path / "skills.json"
+    catalog_path.write_text(
+        json.dumps(
+            [
+                {"id": 7, "name": "JavaScript", "parent_id": None},
+                {"id": 26, "name": "TypeScript", "parent_id": 7},
+                {"id": 9, "name": "React.js", "parent_id": 7},
+                {"id": 75, "name": "Python", "parent_id": None},
+                {"id": 221, "name": "API", "parent_id": None},
+                {"id": 377, "name": "REST API", "parent_id": 221},
+                {"id": 430, "name": "FastAPI", "parent_id": 75},
+                {"id": 92, "name": "SQL", "parent_id": None},
+                {"id": 277, "name": "SQLite", "parent_id": 92},
+                {"id": 13, "name": "Docker", "parent_id": 1000},
+                {"id": 1000, "name": "Container Fundamentals", "parent_id": None},
+            ]
+        ),
+        encoding="utf-8",
+    )
+    test_app = create_app(
+        database_path=tmp_path / "learner.db", skill_catalog_path=catalog_path
+    )
+
+    with TestClient(test_app) as client:
+        response = client.get("/")
+
+    assert response.status_code == 200
+    parser = GoalRequirementParser()
+    parser.feed(response.text)
+
+    assert parser.requirements["Container Fundamentals"]["kind"] == "Prerequisite"
+    assert parser.requirements["Docker"]["prerequisites"] == [
+        "Prerequisite: Container Fundamentals"
+    ]

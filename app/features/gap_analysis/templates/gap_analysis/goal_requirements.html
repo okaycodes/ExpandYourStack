@@ -1,0 +1,22 @@
+<section id="goal-requirements" class="requirements-panel" aria-labelledby="requirements-heading">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Skills for your goal</p>
+      <h2 id="requirements-heading">Goal requirements</h2>
+    </div>
+  </div>
+  <ul class="goal-requirement-grid">
+    {% for requirement in goal_requirements.skills %}
+    <li>
+      <article class="goal-requirement">
+        <h3>{{ requirement.skill.name }}</h3>
+        <p class="requirement-kind">{% if requirement.is_goal_skill %}Goal skill{% else %}Prerequisite{% endif %}</p>
+        <span class="requirement-status">{{ requirement.status.value }}</span>
+        {% if requirement.prerequisite %}
+        <p class="requirement-prerequisite">Prerequisite: {{ requirement.prerequisite.name }}</p>
+        {% endif %}
+      </article>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
