@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, Form, Request
-from fastapi.responses import RedirectResponse, Response
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
-from app.core.database import get_database_session
+from app.core.database import database_session, get_database_session
 from app.core.htmx import is_htmx_request, trigger_after_swap
 from app.core.templates import templates
 from app.features.agent import (
@@ -17,6 +17,7 @@ from app.features.gap_analysis.service import (
 from app.features.progress import build_learning_path_view
 from app.features.skill_catalog import SkillGraph, get_skill_graph
 from app.features.skill_profile.dependencies import get_skill_entries
+from app.features.skill_profile.errors import ProfileError
 from app.features.skill_profile.schemas import Proficiency, SkillEntry
 from app.features.skill_profile.service import (
     LearnerProfileView,
@@ -45,8 +46,6 @@ def render_dashboard(
         name="skill_profile/dashboard.html",
         context={
             "profile": profile,
-            "proficiency_levels": list(Proficiency),
-            "catalog_skills": graph.all_skills(),
             "goal_requirements": goal_requirements,
             "search_query": "",
             "search_results": (),
@@ -57,18 +56,48 @@ def render_dashboard(
     )
 
 
-def render_profile_panel(
-    request: Request, profile: LearnerProfileView, graph: SkillGraph
+def render_profile(
+    request: Request,
+    profile: LearnerProfileView,
+    graph: SkillGraph,
+    notice: str | None = None,
+    *,
+    panel: bool = True,
+    error: str | None = None,
 ):
+    messages = {
+        "saved": "Profile saved.",
+        "added": "Skill added.",
+        "removed": "Skill removed.",
+        "no-match": NO_MATCH_NOTICE,
+    }
     return templates.TemplateResponse(
         request=request,
-        name="skill_profile/profile.html",
+        status_code=422 if error else 200,
+        name="skill_profile/profile.html" if panel else "skill_profile/my_profile.html",
         context={
             "profile": profile,
+            "goal": getattr(request.state, "draft_goal", profile.goal) if error else profile.goal,
+            "draft_skills": getattr(request.state, "draft_skills", {}) if error else {},
             "proficiency_levels": list(Proficiency),
             "catalog_skills": graph.all_skills(),
+            "notice": messages.get(notice) if notice is not None else None,
+            "error": error,
         },
     )
+
+
+def profile_error_response(request: Request, error: Exception) -> Response:
+    if not isinstance(error, ProfileError):
+        raise error
+
+    if is_htmx_request(request) or "text/html" not in request.headers.get("accept", ""):
+        return JSONResponse({"detail": str(error)}, status_code=error.status_code)
+
+    graph = get_skill_graph(request)
+    with database_session(request) as session:
+        profile = get_learner_profile_view(session, graph)
+    return render_profile(request, profile, graph, panel=False, error=str(error))
 
 
 @router.get("/", name="dashboard")
@@ -83,14 +112,16 @@ def dashboard(
     return render_dashboard(request, profile, graph, session, requirement_notice)
 
 
-@router.get("/profile", name="profile_fragment")
-def profile_fragment(
+@router.get("/profile", name="my_profile")
+def my_profile(
     request: Request,
+    notice: str | None = None,
     session: Session = Depends(get_database_session),
     graph: SkillGraph = Depends(get_skill_graph),
 ) -> Response:
     profile = get_learner_profile_view(session, graph)
-    return render_profile_panel(request, profile, graph)
+    panel = is_htmx_request(request) and request.headers.get("HX-Target") == "profile"
+    return render_profile(request, profile, graph, notice, panel=panel)
 
 
 @router.post("/profile", name="update_profile_form", include_in_schema=False)
@@ -115,8 +146,9 @@ def update_profile(
         profile.goal,
         suggestion_provider,
     )
+    notice = "no-match" if requirement_notice else "saved"
     if is_htmx_request(request):
-        response = render_profile_panel(request, profile, graph)
+        response = render_profile(request, profile, graph, notice)
         detail = (
             {"requirementNotice": requirement_notice}
             if requirement_notice
@@ -124,8 +156,7 @@ def update_profile(
         )
         return trigger_after_swap(response, "profileChanged", detail)
     if request.method == "POST":
-        url = "/?notice=no-match" if requirement_notice else "/"
-        return RedirectResponse(url=url, status_code=303)
+        return RedirectResponse(url=f"/profile?notice={notice}", status_code=303)
     return render_dashboard(request, profile, graph, session, requirement_notice)
 
 
@@ -138,11 +169,9 @@ def add_skill(
 ):
     profile = add_profile_skill(session, graph, skill_id)
     if is_htmx_request(request):
-        response = render_profile_panel(request, profile, graph)
+        response = render_profile(request, profile, graph, "added")
         return trigger_after_swap(response, "profileChanged")
-    if request.method == "POST":
-        return RedirectResponse(url="/", status_code=303)
-    return render_dashboard(request, profile, graph, session)
+    return RedirectResponse(url="/profile?notice=added", status_code=303)
 
 
 @router.post(
@@ -157,8 +186,8 @@ def remove_skill(
 ):
     profile = remove_profile_skill(session, graph, skill_id)
     if is_htmx_request(request):
-        response = render_profile_panel(request, profile, graph)
+        response = render_profile(request, profile, graph, "removed")
         return trigger_after_swap(response, "profileChanged")
     if request.method == "POST":
-        return RedirectResponse(url="/", status_code=303)
+        return RedirectResponse(url="/profile?notice=removed", status_code=303)
     return render_dashboard(request, profile, graph, session)

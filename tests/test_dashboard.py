@@ -27,9 +27,10 @@ def test_dashboard_panels_are_available_from_their_own_routes(tmp_path) -> None:
 def test_dashboard_panels_refetch_on_their_sibling_update_events(tmp_path) -> None:
     with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
         response = client.get("/")
+        profile = client.get("/profile")
 
-    assert 'hx-get="/profile"' in response.text
-    assert 'hx-trigger="progressChanged from:body"' in response.text
+    assert 'hx-get="/profile"' in profile.text
+    assert 'hx-trigger="progressChanged from:body"' in profile.text
     assert 'hx-get="/goal/requirements"' in response.text
     assert 'profileChanged from:body, progressChanged from:body' in response.text
     assert "event.detail?.requirementNotice" in response.text

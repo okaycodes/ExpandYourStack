@@ -362,11 +362,12 @@ def test_removing_goal_skill_keeps_held_skill_in_learner_profile(tmp_path) -> No
         added = client.post("/goal/skills", data={"skill_id": "7"})
         removed = client.request("DELETE", "/goal/skills/7", data={"q": ""})
         dashboard = client.get("/")
+        profile = client.get("/profile")
 
     assert added.status_code == 200
     assert removed.status_code == 200
     assert dashboard.status_code == 200
-    assert 'hx-delete="/profile/skills/7"' in dashboard.text
+    assert 'hx-delete="/profile/skills/7"' in profile.text
     parser = GoalRequirementParser()
     parser.feed(dashboard.text)
     assert "JavaScript" not in parser.requirements
@@ -404,7 +405,7 @@ def test_learner_can_complete_a_missing_skill_out_of_order_and_remove_it_again(
     assert requirement_parser.requirements["FastAPI"]["status"] == "Held"
     assert requirement_parser.requirements["Python"]["status"] == "Missing"
     profile_parser = ProfileSkillCardParser()
-    profile_parser.feed(after_completion.text)
+    profile_parser.feed(profile_after_completion.text)
     assert ("FastAPI", "Basic", "0") in profile_parser.cards
     assert removed.status_code == 200
     assert after_removal.status_code == 200
@@ -684,12 +685,14 @@ def test_unmatched_goal_keeps_existing_requirements_and_shows_notice(
             },
         )
 
+        dashboard = client.get("/")
+
     if method == "POST":
         assert [redirect.status_code for redirect in response.history] == [303]
     assert response.status_code == 200
     assert "No catalog skills matched this goal" in response.text
     parser = GoalRequirementParser()
-    parser.feed(response.text)
+    parser.feed(dashboard.text)
     assert parser.requirements["Node.js"]["kind"] == "Goal skill"
     assert parser.requirements["Python"]["kind"] == "Goal skill"
 

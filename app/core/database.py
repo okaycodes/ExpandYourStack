@@ -1,4 +1,5 @@
 from collections.abc import Generator
+from contextlib import contextmanager
 from pathlib import Path
 
 from fastapi import Request
@@ -32,6 +33,9 @@ def get_database_session(request: Request) -> Generator[Session, None, None]:
     session_factory: sessionmaker[Session] = request.app.state.session_factory
     with session_factory() as session:
         yield session
+
+
+database_session = contextmanager(get_database_session)
 
 
 def get_database_readiness(request: Request) -> bool:

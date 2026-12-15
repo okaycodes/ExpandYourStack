@@ -108,10 +108,10 @@ def test_profile_skill_addition_and_removal_recalculate_path_statuses(tmp_path) 
     with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
         added = client.post("/profile/skills", data={"skill_id": "75"})
         with_python = LearningPathParser()
-        with_python.feed(added.text)
+        with_python.feed(client.get("/").text)
         removed = client.request("DELETE", "/profile/skills/75")
         without_python = LearningPathParser()
-        without_python.feed(removed.text)
+        without_python.feed(client.get("/").text)
 
     assert added.status_code == 200
     assert dict(with_python.steps)["Python"] == "Completed"

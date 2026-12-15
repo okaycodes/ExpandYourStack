@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% set title = "My Profile" %}
+{% block content %}
+  <header>
+    <p class="eyebrow">Your learning workspace</p>
+    <h1 id="profile-heading">My Profile</h1>
+    <p>Set your learning goal and record the skills you already have.</p>
+  </header>
+  {% include "skill_profile/profile.html" %}
+{% endblock %}
