@@ -76,7 +76,7 @@ Use this as the working plan. Check off items as they are completed. If the scop
 - [ ] Match the supplied desktop reference closely and adapt it for smaller screens. Use BeyondStack and “Expand your capabilities”. Omit the header avatar and notification bell.
 - [ ] Provide Dashboard, My Profile, Learning Path, Skill Gap Analysis and AI Learning Coach in one shared layout. Give each view a URL, normal links and HTMX navigation.
 - [ ] Show the current goal, live progress metrics, coach preview, learning path and interactive requirement graph on the dashboard. Draw prerequisite edges from the catalog and retain Step 4 completion rules.
-- [ ] Count all profile skills as current skills and all unheld requirements as skills to learn. Show held requirements divided by all requirements, including prerequisites, rounded to the nearest whole percent. Show 0% for an empty set.
+- [x] Count all profile skills as current skills and all unheld requirements as skills to learn. Show held requirements divided by all requirements, including prerequisites, rounded to the nearest whole percent. Show 0% for an empty set.
 - [ ] Open Edit goal in a modal with Save and Cancel. Explain that changing the goal regenerates requirements. Preserve the suggestion and fallback rules and refresh affected panels on save.
 - [ ] Preview up to five ordered steps, keeping the active step visible with up to two preceding completed steps where possible. Link to the full path. Omit skill descriptions throughout.
 - [ ] Default graph selection to the active step. Selecting a node opens its name, held status, direct or derived role and prerequisite relationships. Keep the recommendation unchanged. Link the expand control to Skill Gap Analysis for requirement edits.
