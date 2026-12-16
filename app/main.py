@@ -10,8 +10,8 @@ from app.core.database import (
     create_database_engine,
     create_session_factory,
 )
-from app.core.exceptions import register_exception_handlers
 from app.core.migrations import upgrade_database
+from app.exception_handlers import register_exception_handlers
 from app.features.agent import (
     GoalSkillSuggestionProvider,
     OpenAIGoalSkillSuggestionProvider,
@@ -22,11 +22,7 @@ from app.features.gap_analysis.service import ensure_demo_goal_requirements
 from app.features.health.router import router as health_router
 from app.features.progress.router import router as progress_router
 from app.features.skill_catalog import SkillGraph
-from app.features.skill_profile.errors import ProfileError
-from app.features.skill_profile.router import (
-    profile_error_response,
-    router as skill_profile_router,
-)
+from app.features.skill_profile.router import router as skill_profile_router
 from app.features.skill_profile.service import ensure_demo_profile
 
 APP_DIRECTORY = Path(__file__).parent
@@ -63,7 +59,6 @@ def create_app(
     )
 
     register_exception_handlers(application)
-    application.add_exception_handler(ProfileError, profile_error_response)
 
     for feature in ("dashboard", "skill_profile", "gap_analysis", "progress"):
         application.mount(

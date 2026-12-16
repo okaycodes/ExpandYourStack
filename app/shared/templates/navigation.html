@@ -27,5 +27,14 @@
       </svg>
       Learning Path
     </a>
+    <a href="{{ url_for('skill_gap_analysis').path }}"{% if title == "Skill Gap Analysis" %} aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="5" r="3" />
+        <circle cx="5" cy="18" r="3" />
+        <circle cx="19" cy="18" r="3" />
+        <path d="M12 8v4H5v3m7-3h7v3" />
+      </svg>
+      Skill Gap Analysis
+    </a>
   </nav>
 </div>

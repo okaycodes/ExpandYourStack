@@ -1,30 +1,83 @@
 <section id="goal-requirements"
          class="requirements-panel panel"
          aria-labelledby="requirements-heading"
-         hx-get="{{ url_for('goal_requirements_fragment').path }}"
+         hx-get="{{ url_for('skill_gap_analysis' if expanded else 'goal_requirements_fragment').path }}"
          hx-trigger="profileChanged from:body, progressChanged from:body"
-         hx-vals="js:{notice: event.detail?.requirementNotice || ''}"
-         hx-swap="outerHTML">
+         hx-vals="js:{notice: event.type === 'progressChanged' && this.querySelector('#gap-feedback') ? 'completed' : (event.detail?.requirementNotice || ''), q: this.querySelector('#goal-skill-search').value}"
+         hx-swap="outerHTML"
+         hx-on::before-request="this.querySelector('.requirement-notice')?.remove()">
+  {% if expanded %}
+    <div class="gap-summary">
+      <div>
+        <p class="eyebrow">Current learning goal</p>
+        <h2>{{ goal }}</h2>
+      </div>
+      <dl>
+        <div>
+          <dt>Total requirements</dt>
+          <dd>
+            {{ goal_requirements.skills|length }}
+          </dd>
+        </div>
+        <div>
+          <dt>Held</dt>
+          <dd>
+            {{ goal_requirements.held_count }}
+          </dd>
+        </div>
+        <div>
+          <dt>Missing</dt>
+          <dd>
+            {{ goal_requirements.skills|length - goal_requirements.held_count }}
+          </dd>
+        </div>
+      </dl>
+    </div>
+  {% endif %}
   <div class="section-heading">
     <div>
       <p class="eyebrow">Skills for your goal</p>
       <h2 id="requirements-heading">Goal requirements</h2>
     </div>
+    {% if not expanded %}
+      <a class="expand-gap"
+         href="{{ url_for('skill_gap_analysis').path }}"
+         hx-boost="true"
+         hx-vals="unset"
+         hx-target="#workspace"
+         hx-swap="outerHTML show:window:top"
+         aria-label="Expand Skill Gap Analysis"
+         title="Expand Skill Gap Analysis">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M14 3h7v7m0-7-8 8M3 14v7h7m-7 0 8-8" />
+        </svg>
+      </a>
+    {% endif %}
   </div>
   <div class="goal-skill-editor form-stack">
     <label for="goal-skill-search">Search the skill catalog</label>
-    <input id="goal-skill-search"
-           type="search"
-           name="q"
-           value="{{ search_query }}"
-           placeholder="Start typing a skill name"
-           hx-get="{{ url_for('search_goal_skills').path }}"
-           hx-trigger="input changed delay:250ms, search"
-           hx-target="#goal-requirements"
-           hx-select="#goal-requirements"
-           hx-swap="outerHTML"
-           autocomplete="off" />
-    {% if search_query %}
+    {% set search_url = url_for('skill_gap_analysis' if expanded else 'search_goal_skills').path %}
+    <form method="get"
+          class="catalog-search"
+          action="{{ url_for('skill_gap_analysis').path }}"
+          hx-get="{{ search_url }}"
+          hx-target="#goal-requirements"
+          hx-swap="outerHTML"
+          hx-sync="this:replace">
+      <input id="goal-skill-search"
+             type="search"
+             name="q"
+             value="{{ search_query }}"
+             placeholder="Start typing a skill name"
+             hx-get="{{ search_url }}"
+             hx-trigger="input changed delay:250ms, search"
+             hx-target="#goal-requirements"
+             hx-select="#goal-requirements"
+             hx-swap="outerHTML"
+             autocomplete="off" />
+      <button type="submit">Search</button>
+    </form>
+    {% if search_query.strip() %}
       <ul class="skill-search-results" aria-label="Skill catalog search results">
         {% for skill in search_results %}
           <li class="item-row">
@@ -39,19 +92,25 @@
                     hx-select="#goal-requirements"
                     hx-swap="outerHTML">
                 <input type="hidden" name="skill_id" value="{{ skill.id }}" />
+                {% if expanded %}<input type="hidden" name="expanded" value="true" />{% endif %}
                 <input type="hidden" name="q" value="{{ search_query }}" />
                 <button class="button-secondary" type="submit">Add goal skill</button>
               </form>
             {% endif %}
           </li>
         {% else %}
-          <li class="item-row">No matching skills.</li>
+          <li class="item-row"><span role="status">No matching skills.</span></li>
         {% endfor %}
       </ul>
     {% endif %}
   </div>
+  {% if expanded %}<div id="gap-feedback" role="status"></div>{% endif %}
   {% if requirement_notice %}
-    <p class="requirement-notice message" role="status">{{ requirement_notice }}</p>
+    {% if request.query_params.get("notice") in ("invalid", "stale-step") %}
+      <p class="requirement-notice message-error" role="alert">{{ requirement_notice }}</p>
+    {% else %}
+      <p class="requirement-notice message" role="status">{{ requirement_notice }}</p>
+    {% endif %}
   {% endif %}
   <ul class="goal-requirement-grid card-grid">
     {% for requirement in goal_requirements.skills %}
@@ -73,26 +132,33 @@
             <form method="post"
                   action="{{ url_for('complete_requirement', skill_id=requirement.skill.id).path }}"
                   hx-post="{{ url_for('complete_requirement', skill_id=requirement.skill.id).path }}"
-                  hx-target="#learning-path"
-                  hx-select="#learning-path"
-                  hx-swap="outerHTML">
+                  hx-target="{{ '#gap-feedback' if expanded else '#learning-path' }}"
+                  hx-swap="{{ 'innerHTML' if expanded else 'outerHTML' }}">
+              {% if expanded %}
+                <input type="hidden" name="expanded" value="true" />
+                <input type="hidden" name="q" value="{{ search_query }}" />
+              {% endif %}
               <button class="button-secondary" type="submit">Mark complete</button>
             </form>
           {% endif %}
           <!-- prettier-ignore -->
           {% if requirement.is_goal_skill %}
             <form method="post"
-                  action="{{ url_for('remove_goal_skill', skill_id=requirement.skill.id).path }}"
-                  hx-delete="{{ url_for('remove_goal_skill', skill_id=requirement.skill.id).path }}"
+                  class="remove-goal-skill"
+                  action="{{ url_for('remove_goal_skill_form', skill_id=requirement.skill.id).path }}"
+                  hx-post="{{ url_for('remove_goal_skill_form', skill_id=requirement.skill.id).path }}"
                   hx-target="#goal-requirements"
                   hx-select="#goal-requirements"
                   hx-swap="outerHTML">
+              {% if expanded %}<input type="hidden" name="expanded" value="true" />{% endif %}
               <input type="hidden" name="q" value="{{ search_query }}" />
               <button class="button-secondary" type="submit">Remove goal skill</button>
             </form>
           {% endif %}
         </article>
       </li>
+    {% else %}
+      <li class="muted">No goal requirements yet. Search the catalog above to add a goal skill.</li>
     {% endfor %}
   </ul>
 </section>

@@ -16,7 +16,11 @@ from app.features.gap_analysis.repository import (
     save_goal_requirement_set,
 )
 from app.features.skill_catalog import Skill, SkillGraph
-from app.features.skill_profile.service import LearnerProfileView, is_demo_goal
+from app.features.skill_profile.service import (
+    LearnerProfileView,
+    get_learner_profile_view,
+    is_demo_goal,
+)
 
 NO_MATCH_NOTICE = (
     "No catalog skills matched this goal. Your current requirements "
@@ -51,6 +55,10 @@ class GoalRequirementItem:
 @dataclass(frozen=True)
 class GoalRequirementGraph:
     skills: tuple[GoalRequirementItem, ...]
+
+    @property
+    def held_count(self) -> int:
+        return sum(item.status is GoalRequirementStatus.HELD for item in self.skills)
 
     @property
     def goal_skill_ids(self) -> frozenset[int]:
@@ -172,21 +180,39 @@ def get_goal_requirement_graph_for_profile(
     )
 
 
+@dataclass(frozen=True)
+class GapAnalysisView:
+    goal: str
+    requirements: GoalRequirementGraph
+    search_results: tuple[Skill, ...]
+
+
+def get_gap_analysis_view(
+    session: Session, graph: SkillGraph, query: str
+) -> GapAnalysisView:
+    profile = get_learner_profile_view(session, graph)
+    return GapAnalysisView(
+        goal=profile.goal,
+        requirements=get_goal_requirement_graph_for_profile(session, graph, profile),
+        search_results=graph.search(query),
+    )
+
+
 def add_goal_skill(
     session: Session,
     graph: SkillGraph,
-    learner_profile_id: int,
     skill_id: int,
 ) -> None:
     _require_goal_skill(graph, skill_id)
-    requirement_set = _get_requirement_set(session, learner_profile_id)
+    profile = get_learner_profile_view(session, graph)
+    requirement_set = _get_requirement_set(session, profile.id)
     if any(
         goal_skill.skill_id == skill_id
         for goal_skill in requirement_set.goal_skills
     ):
         return
     requirement_set.goal_skills.append(
-        GoalSkill(learner_profile_id=learner_profile_id, skill_id=skill_id)
+        GoalSkill(learner_profile_id=profile.id, skill_id=skill_id)
     )
     save_goal_requirement_set(session, requirement_set)
 
@@ -194,11 +220,11 @@ def add_goal_skill(
 def remove_goal_skill(
     session: Session,
     graph: SkillGraph,
-    learner_profile_id: int,
     skill_id: int,
 ) -> None:
     _require_goal_skill(graph, skill_id)
-    requirement_set = _get_requirement_set(session, learner_profile_id)
+    profile = get_learner_profile_view(session, graph)
+    requirement_set = _get_requirement_set(session, profile.id)
     requirement_set.goal_skills = [
         goal_skill
         for goal_skill in requirement_set.goal_skills

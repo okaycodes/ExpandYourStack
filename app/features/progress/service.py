@@ -8,7 +8,7 @@ from app.features.gap_analysis.service import (
 from app.features.learning_paths import order_learning_path
 from app.features.progress.errors import SkillNotRequiredError
 from app.features.progress.path import LearningPathView, derive_learning_path
-from app.features.skill_catalog import SkillGraph
+from app.features.skill_catalog import Skill, SkillGraph
 from app.features.skill_profile.service import (
     LearnerProfileView,
     add_skill,
@@ -36,7 +36,7 @@ def build_learning_path_view(
 
 def complete_requirement(
     session: Session, graph: SkillGraph, skill_id: int
-) -> LearnerProfileView:
+) -> Skill:
     profile = get_learner_profile_view(session, graph)
     requirements = get_goal_requirement_graph_for_profile(
         session, graph, profile
@@ -48,6 +48,6 @@ def complete_requirement(
         raise SkillNotRequiredError(
             f"Skill {skill_id} is not a requirement for the current goal"
         )
-    if requirement.status is GoalRequirementStatus.HELD:
-        return profile
-    return add_skill(session, graph, skill_id)
+    if requirement.status is GoalRequirementStatus.MISSING:
+        add_skill(session, graph, skill_id)
+    return requirement.skill

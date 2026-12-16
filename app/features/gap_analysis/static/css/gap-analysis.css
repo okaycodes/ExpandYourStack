@@ -18,7 +18,7 @@
 .goal-requirement button {
   width: 100%;
 }
-.goal-requirement [hx-delete] button {
+.goal-requirement .remove-goal-skill button {
   background: white;
   border-color: var(--border);
 }
@@ -33,4 +33,84 @@
 }
 .skill-search-results form {
   flex: none;
+}
+
+.expand-gap {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+}
+.expand-gap:hover {
+  background: var(--mint);
+}
+.catalog-search {
+  display: flex;
+  gap: 0.5rem;
+}
+.skill-search-results {
+  max-height: 18rem;
+  overflow-y: auto;
+}
+.requirement-notice {
+  margin-top: 1rem;
+}
+.gap-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.gap-summary dl {
+  display: flex;
+  gap: clamp(0.65rem, 2vw, 2rem);
+  margin: 0;
+}
+.gap-summary dl div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.gap-summary dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.gap-summary dd {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 750;
+}
+.gap-summary dl div:nth-child(2) dd,
+.goal-requirement:not(:has([action^="/progress/"])) .requirement-status {
+  color: var(--primary);
+}
+.gap-summary dl div:last-child dd {
+  color: #4f4194;
+}
+.gap-analysis .goal-skill-editor {
+  max-width: 36rem;
+}
+.gap-analysis:not(:has(.htmx-request)) .gap-loading {
+  display: none;
+}
+.gap-loading,
+.gap-error,
+.gap-analysis .requirement-notice {
+  position: sticky;
+  top: 1rem;
+  z-index: 1;
+}
+@media (max-width: 480px) {
+  .catalog-search button {
+    padding-inline: 0.75rem;
+  }
+  .gap-summary dl {
+    width: 100%;
+    justify-content: space-between;
+  }
 }

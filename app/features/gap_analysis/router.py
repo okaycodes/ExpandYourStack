@@ -1,42 +1,34 @@
 from fastapi import APIRouter, Depends, Form, Query, Request
-from fastapi.responses import RedirectResponse, Response
+from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from app.core.database import get_database_session
-from app.core.htmx import is_htmx_request, trigger_after_swap
-from app.core.templates import templates
+from app.core.htmx import is_htmx_request
+from app.features.gap_analysis.responses import (
+    NOTICES,
+    render_goal_requirements,
+    requirement_changed_response,
+)
 from app.features.gap_analysis.service import (
     add_goal_skill as add_requirement_skill,
-    get_goal_requirement_graph_for_profile,
     remove_goal_skill as remove_requirement_skill,
 )
 from app.features.skill_catalog import SkillGraph, get_skill_graph
-from app.features.skill_profile.service import get_learner_profile_view
 
 router = APIRouter()
 
 
-def render_goal_requirements(
+@router.get("/skill-gap-analysis", name="skill_gap_analysis")
+def skill_gap_analysis(
     request: Request,
-    session: Session,
-    graph: SkillGraph,
-    query: str = "",
-    requirement_notice: str | None = None,
-):
-    profile = get_learner_profile_view(session, graph)
-    goal_requirements = get_goal_requirement_graph_for_profile(
-        session, graph, profile
-    )
-    return templates.TemplateResponse(
-        request=request,
-        name="gap_analysis/goal_requirements.html",
-        context={
-            "goal_requirements": goal_requirements,
-            "search_query": query,
-            "search_results": graph.search(query),
-            "goal_skill_ids": goal_requirements.goal_skill_ids,
-            "requirement_notice": requirement_notice,
-        },
+    notice: str = "",
+    query: str = Query(default="", alias="q"),
+    session: Session = Depends(get_database_session),
+    graph: SkillGraph = Depends(get_skill_graph),
+) -> Response:
+    panel = is_htmx_request(request) and request.headers.get("HX-Target") == "goal-requirements"
+    return render_goal_requirements(
+        request, session, graph, query, NOTICES.get(notice), expanded=True, page=not panel
     )
 
 
@@ -46,19 +38,20 @@ def search_goal_skills(
     query: str = Query(default="", alias="q"),
     session: Session = Depends(get_database_session),
     graph: SkillGraph = Depends(get_skill_graph),
-):
+) -> Response:
     return render_goal_requirements(request, session, graph, query)
 
 
 @router.get("/goal/requirements", name="goal_requirements_fragment")
 def goal_requirements_fragment(
     request: Request,
+    query: str = Query(default="", alias="q"),
     requirement_notice: str | None = Query(default=None, alias="notice"),
     session: Session = Depends(get_database_session),
     graph: SkillGraph = Depends(get_skill_graph),
 ) -> Response:
     return render_goal_requirements(
-        request, session, graph, requirement_notice=requirement_notice
+        request, session, graph, query, requirement_notice
     )
 
 
@@ -67,15 +60,15 @@ def add_goal_skill(
     request: Request,
     skill_id: int = Form(),
     query: str = Form(default="", alias="q"),
+    expanded: bool = Form(False),
     session: Session = Depends(get_database_session),
     graph: SkillGraph = Depends(get_skill_graph),
 ) -> Response:
-    profile = get_learner_profile_view(session, graph)
-    add_requirement_skill(session, graph, profile.id, skill_id)
-    if is_htmx_request(request):
-        response = render_goal_requirements(request, session, graph, query)
-        return trigger_after_swap(response, "goalRequirementsChanged")
-    return RedirectResponse(url="/", status_code=303)
+    request.state.search_query = query
+    add_requirement_skill(session, graph, skill_id)
+    return requirement_changed_response(
+        request, session, graph, query, expanded=expanded, notice="added"
+    )
 
 
 @router.post(
@@ -86,16 +79,12 @@ def remove_goal_skill(
     skill_id: int,
     request: Request,
     query: str = Form(default="", alias="q"),
+    expanded: bool = Form(False),
     session: Session = Depends(get_database_session),
     graph: SkillGraph = Depends(get_skill_graph),
 ) -> Response:
-    profile = get_learner_profile_view(session, graph)
-    remove_requirement_skill(session, graph, profile.id, skill_id)
-    if is_htmx_request(request):
-        response = render_goal_requirements(request, session, graph, query)
-        return trigger_after_swap(response, "goalRequirementsChanged")
-    if request.method == "POST":
-        return RedirectResponse(url="/", status_code=303)
-    return render_goal_requirements(request, session, graph, query)
-
-
+    request.state.search_query = query
+    remove_requirement_skill(session, graph, skill_id)
+    return requirement_changed_response(
+        request, session, graph, query, expanded=expanded, notice="removed"
+    )
