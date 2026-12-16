@@ -43,6 +43,19 @@ This guide governs visual design and interaction conventions for BeyondStack. Se
 - Calculate skill counts and progress from the current profile and goal requirements. The example figures in the mockup illustrate one learner's progress.
 - In Step 5, show the coach preview for the active step. Challenge generation, difficulty, duration and offline fallback belong to Step 6 of the [build plan](../../../BUILD_PLAN.md).
 
+## My Profile
+
+Follow [profile.png](profile.png) for the My Skill Profile heading, four summary cards and Your Skills table. Keep the shared shell and omit the avatar, notification bell and settings.
+
+- Calculate Total skills, Intermediate+, Basic level and Avg. experience across all held skills. Show average experience in years to one decimal place, including zero-year entries. Keep all four cards visible for an empty profile, with three zero counts, an em dash for the average and a prompt to add the first skill.
+- Use Skill, Proficiency Level, Years of Experience and Actions as the table columns. Keep the existing catalog ID order. Show coloured proficiency badges and pencil and trash actions. Omit individual skill icons, per-skill progress, table search and sorting controls.
+- Add Skill opens a modal with a searchable catalog of unheld skills. Default proficiency to Basic and experience to zero years.
+- Edit opens a prefilled modal with the skill name read-only. Save proficiency and years of experience for that skill independently. Replace the bulk Save profile control.
+- Confirm removal by name. Explain the impact on the path and progress for a direct requirement or derived prerequisite. Use a simple confirmation for an unrelated skill.
+- Follow the Edit goal dialog pattern. Cancel and Escape discard unsaved changes. Show pending and success feedback, preserve input for retry and refresh the summary cards and table together after a successful save.
+- On narrow screens, arrange summary cards in two columns and stack each row's labelled fields and actions without horizontal scrolling.
+- Keep Edit goal exclusively on Dashboard. This supersedes the inline My Profile goal editor from dashboard ticket 01. Skill profile retains ownership of the learning goal.
+
 ## Implementation guidance
 
 The mockups communicate visual intent, layout and interaction hierarchy. They are not authoritative sources for domain logic, skill relationships, progress calculations or application state.

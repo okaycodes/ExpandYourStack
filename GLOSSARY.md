@@ -25,6 +25,12 @@ The **Goal skills** selected for the current goal together with the full ancesto
 **Held skill**:
 A **Skill** explicitly recorded in the **Learner profile**. A held skill satisfies only its own catalog entry, regardless of proficiency; it does not imply that its parent skills are held.
 
+**Intermediate+**:
+The group of **Held skills** with Intermediate, Advanced or Expert proficiency.
+
+**Average experience**:
+The arithmetic mean of years of experience across all **Held skills**, including those with zero years. A **Learner profile** with no held skills has no average experience.
+
 **Learning path**:
 An ordered sequence containing each skill in the current **Goal requirements** once, with each **Prerequisite** before the skill that depends on it.
 

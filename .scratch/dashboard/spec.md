@@ -8,7 +8,7 @@ The learner has to scan an editable profile, requirement cards and the entire le
 
 ## Solution
 
-Give the learner a BeyondStack overview with the current goal, live progress, a preview of the next step with the AI Learning Coach, a short learning path and an interactive graph. Keep common actions close to the overview. Provide dedicated views for managing the profile, following the complete path, exploring and editing goal requirements, and seeing the coach recommendation. Each view remains reachable by a normal link.
+Give the learner a BeyondStack overview with the current goal, live progress, a preview of the next step with the AI Learning Coach, a short learning path and an interactive graph. Keep common actions close to the overview. Provide dedicated views for managing the profile, following the complete path, exploring and editing goal requirements, and seeing the coach recommendation. Each view remains reachable by a normal link. My Profile summarises held skills and lets the learner manage one skill at a time. Dashboard is the only place to edit the learning goal.
 
 ## User Stories
 
@@ -42,6 +42,11 @@ Give the learner a BeyondStack overview with the current goal, live progress, a 
 28. As a learner, I want to see when every requirement is complete, so that I know there is no next step.
 29. As a learner, I want clear feedback while an action runs, succeeds or fails, so that I know whether to wait, continue or correct my input.
 30. As a learner on a small screen, I want collapsible navigation, stacked sections and readable graph labels, so that I can use the same features on my phone.
+31. As a learner, I want to see my skill counts and average experience, so that I can understand my profile at a glance.
+32. As a learner, I want to add a catalog skill with its proficiency and experience in one action, so that the saved entry is accurate from the start.
+33. As a learner, I want to edit one held skill independently, so that saving it leaves my goal and other entries intact.
+34. As a learner, I want to know whether removing a skill affects my goal before I confirm, so that I can avoid losing progress unintentionally.
+35. As a learner on a phone, I want to read and manage each held skill without scrolling sideways, so that I can review my entire profile.
 
 ## Implementation Decisions
 
@@ -62,6 +67,16 @@ Give the learner a BeyondStack overview with the current goal, live progress, a 
 - Edit goal opens a prefilled modal with Save, Cancel and a warning that changing the goal regenerates requirements. Cancel has no side effects. A goal-only save must preserve every profile entry and its details, including skills outside the goal.
 - Trigger suggestions only on an actual goal change. Preserve existing validation, deterministic fallback, manual edits on unchanged saves, and the visible notice when no match is found. Support both HTMX updates and regular form redirects.
 - Count all distinct profile skills as Current skills. Skills to learn counts unheld goal requirements. Goal progress uses the number of held requirements divided by all distinct requirements, including derived prerequisites. Round to the nearest whole percent. Use the same counts for the progress bar, summary and path. An empty set shows 0% and a prompt to add requirements.
+
+### My Skill Profile
+
+- Follow the approved My Profile reference and design guide. Keep My Profile in the sidebar and use My Skill Profile as the page heading. Dashboard is the only goal-editing UI. This supersedes the inline editor in ticket 01. Keep skill profile responsible for the goal and all held skills.
+- Calculate four summary cards from every held skill, including skills outside the current goal. Total skills counts distinct entries. Intermediate+ counts Intermediate, Advanced and Expert. Basic level counts Basic. Avg. experience is the arithmetic mean of years across all entries, including zeroes, displayed to one decimal place. An empty profile shows three zero counts, an em dash for the average and an invitation to add the first skill.
+- Show Your Skills in the existing ascending catalog ID order. Use Skill, Proficiency Level, Years of Experience and Actions columns. Use coloured text badges for proficiency and accessible pencil and trash buttons labelled with the skill name. Omit individual skill icons, per-skill progress, table search, sorting controls and the bulk Save profile button. On narrow screens show two cards per row and stack each skill’s labelled fields and actions without horizontal scrolling.
+- Add Skill opens a native dialog with a searchable picker limited to unheld catalog skills. Default to Basic and zero years. Save the chosen level and experience together in one action. Edit opens a prefilled dialog with the name read-only. Support Basic, Intermediate, Advanced and Expert and nonnegative whole years. Reject duplicate adds, unknown skills and edits to missing entries without changing saved data.
+- Confirm removal by name. Use gap analysis’s public interface to check all current requirements, including derived prerequisites. Warn that removing a required skill will affect progress and the learning path. Use a simple confirmation for an unrelated skill. Removal changes only the profile entry. Preserve direct goal skills and prerequisite relationships.
+- Save only the affected entry. Cancel and Escape dismiss unsaved changes. Show loading and success feedback. Keep invalid drafts available for correction and retry. Refresh the cards and rows together through the skill profile panel and emit `profileChanged` after a successful HTMX update. The next visit to each other view reflects the saved profile.
+- Extend `POST /profile/skills` to accept proficiency and years while preserving the existing defaults when omitted. Use `PUT /profile/skills/{skill_id}` for edits and `DELETE /profile/skills/{skill_id}` for removal. Preserve ordinary POST form fallbacks and redirects. Retain the existing bulk profile API for compatibility. Individual skill actions must never regenerate goal requirements. Keep route definitions, HTTP responses and service logic within their established feature boundaries. No new storage or dependency is needed.
 
 ### Learning path, graph and progress
 
@@ -86,11 +101,13 @@ The owner approved the existing FastAPI TestClient with isolated SQLite for auto
 ### Automated HTTP checks
 
 - Test public responses, links, submitted forms, redirects, HTMX fragments, events and subsequent reads. Avoid assertions about template names, internal service calls, database rows, CSS selectors used only for styling or graph coordinates.
-- Check direct and HTMX navigation for all five destinations. Verify standalone pages, panel responses and regular form redirects. Adapt earlier dashboard assertions where the editor has moved to My Profile. Retain coverage of the original behaviours.
+- Check direct and HTMX navigation for all five destinations. Verify standalone pages, panel responses and regular form redirects. Update older assertions for the individual skill dialogs and dashboard-only goal editor. Retain coverage of the existing bulk API.
 - On fresh setup expect three current skills, nine skills to learn, zero of nine complete and Python active. After completing Python and API expect five current skills, seven to learn, two of nine complete, 22% progress and REST API active in both path and coach.
 - Verify the demo edges Python → FastAPI, API → REST API, SQL → SQLite and QA → Automation Testing. Docker stands alone. Exercise shared ancestors, manual edits and re-adding a held requirement.
 - Check out-of-order completion from both surfaces, repeated completion, profile removal, active-step movement through a long preview, all-complete and empty states, and persistence after reload and restart.
 - Check goal-only saves preserve profile details. Exercise unchanged goals, valid suggestions, invalid output, provider failures and missing credentials. Verify a no-match fallback retains requirements and displays its notice in both submission modes.
+- Verify the seeded profile shows 3 total, 1 Intermediate+, 2 Basic and 0.7 years. After completing Python and API, expect 5 total, 1 Intermediate+, 4 Basic and 0.4 years. Test empty and all-zero averages separately. Verify all four proficiency levels, catalog exclusions, add defaults, edited values, invalid submissions, stale edits, redirects, HTMX feedback and persisted values after restart.
+- Check that skill edits leave the goal, unrelated entries and manual requirements unchanged without provider calls. Removing a held prerequisite must make it missing again. Removing an unrelated skill must leave goal progress unchanged. Exercise the retained bulk API separately.
 
 ### Browser acceptance walkthrough
 
@@ -99,7 +116,8 @@ The owner approved the existing FastAPI TestClient with isolated SQLite for auto
 3. Cancel a goal edit, then save a changed goal. Check the warning, feedback, retained profile details and resulting graph, metrics, path and coach. Exercise validation and provider fallback.
 4. With REST API active, inspect Docker and verify the coach still recommends REST API. Complete a pending skill from the graph and the active skill from the path. Verify the profile, preview, full path, metrics and recommendation agree.
 5. Expand the graph, search, edit requirements and inspect a shared prerequisite. Exercise empty and all-complete states. Check the active step stays visible as the preview advances.
-6. Repeat core navigation and actions at a narrow viewport. Verify the sidebar collapses, sections stack in the agreed order, and labels, modal controls and graph interactions remain usable. Report browser results separately from automated tests.
+6. Compare My Profile with the approved profile reference at desktop and narrow widths. Check table order, cards, empty state, catalog search inside Add Skill, independent edits, both removal warnings, Cancel, Escape, invalid input and retry. Verify refreshes with HTMX and ordinary form submission. Revisit Dashboard, Learning Path, Skill Gap Analysis and AI Learning Coach to check consistency.
+7. Repeat core navigation and actions at a narrow viewport. Verify the sidebar collapses, sections stack in the agreed order, and labels, modal controls and graph interactions remain usable. Report browser results separately from automated tests.
 
 ## Out of Scope
 
