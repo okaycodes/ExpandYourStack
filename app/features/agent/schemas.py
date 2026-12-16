@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, TypedDict
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -18,7 +19,7 @@ class HistoryEntry(TypedDict):
 
 
 class HistoryDetail(HistoryEntry):
-    tasks: tuple[str, ...]
+    tasks: tuple[TaskView, ...]
     goal: str
 
 
@@ -27,6 +28,22 @@ class HistoryContext(TypedDict, total=False):
     history_goal: GoalView
     history_skill: int | None
     practice: HistoryDetail | None
+
+
+@dataclass(frozen=True)
+class TaskView:
+    id: int
+    instruction: str
+    done: bool
+
+
+class TaskCompletionUpdate(BaseModel):
+    task_id: int = Field(gt=0, le=2**63 - 1)
+    challenge_id: int = Field(gt=0, le=2**63 - 1)
+    goal_id: int = Field(gt=0, le=2**63 - 1)
+    skill_id: int = Field(gt=0, le=2**63 - 1)
+    step_incarnation: str = Field(pattern=r"^[0-9a-f]{32}$")
+    done: bool
 
 
 class GoalSkillSuggestion(BaseModel):

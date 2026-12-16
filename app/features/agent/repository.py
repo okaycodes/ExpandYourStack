@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.features.agent.models import PracticeChallenge, ChallengeTask
-from app.features.agent.schemas import PracticeContent
+from app.features.agent.schemas import PracticeContent, TaskView
 from app.features.learning_paths.schemas import SavedStepContext
 
 
@@ -22,6 +22,21 @@ def challenge_history(session: Session, step_ids: tuple[int, ...]) -> tuple[Prac
             PracticeChallenge.created_at.desc(), PracticeChallenge.id.desc())))
 
 
-def challenge_tasks(session: Session, challenge_id: int) -> tuple[str, ...]:
-    return tuple(session.scalars(select(ChallengeTask.instruction).where(
-        ChallengeTask.challenge_id == challenge_id).order_by(ChallengeTask.position)))
+def challenge_tasks(session: Session, challenge_id: int) -> tuple[TaskView, ...]:
+    tasks = session.scalars(select(ChallengeTask).where(
+        ChallengeTask.challenge_id == challenge_id).order_by(ChallengeTask.position))
+    return tuple(TaskView(task.id, task.instruction, task.done) for task in tasks)
+
+
+def get_challenge(session: Session, challenge_id: int) -> PracticeChallenge | None:
+    return session.get(PracticeChallenge, challenge_id)
+
+
+def get_challenge_task(session: Session, challenge_id: int, task_id: int) -> ChallengeTask | None:
+    return session.scalar(select(ChallengeTask).where(
+        ChallengeTask.id == task_id, ChallengeTask.challenge_id == challenge_id))
+
+
+def save_task_completion(session: Session, task: ChallengeTask, done: bool) -> None:
+    task.done = done
+    session.commit()

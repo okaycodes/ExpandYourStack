@@ -16,6 +16,7 @@ def test_original_0006_database_opens_saves_and_retains_history(tmp_path):
     with sqlite3.connect(database) as connection:
         connection.executescript("""
             PRAGMA foreign_keys=OFF;
+            ALTER TABLE challenge_tasks DROP COLUMN done;
             CREATE TABLE old_steps (
                 id INTEGER PRIMARY KEY, path_id INTEGER NOT NULL,
                 skill_id INTEGER NOT NULL, UNIQUE(path_id, skill_id),

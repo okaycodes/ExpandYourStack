@@ -124,3 +124,23 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+.practice-task {
+  margin-block: 0.75rem;
+}
+.practice-task label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.practice-task input[type="checkbox"] {
+  flex: none;
+  width: auto;
+}
+.practice-task button {
+  margin-top: 0.4rem;
+  padding: 0.25rem 0.6rem;
+}
+.practice-task:not(.htmx-request) .task-saving {
+  display: none;
+}

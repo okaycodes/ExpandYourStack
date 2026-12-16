@@ -4,14 +4,14 @@ from sqlalchemy.orm import Session
 
 from app.core.htmx import is_htmx_request
 from app.core.templates import templates
-from app.features.agent.schemas import HistoryContext
+from app.features.agent.schemas import HistoryContext, TaskCompletionUpdate
 from app.features.progress import get_current_learning_path
 from app.features.skill_catalog import SkillGraph
 from app.features.skill_profile.service import get_learner_profile_view
 
 
 def learning_coach_response(
-    request: Request, session: Session, graph: SkillGraph, *, practice_error: str | None = None, dedicated: bool = False, hide_practice: bool = False
+    request: Request, session: Session, graph: SkillGraph, *, practice_error: str | None = None, dedicated: bool = False, hide_practice: bool = False, selection: TaskCompletionUpdate | None = None
 ) -> Response:
     preview = is_htmx_request(request) and (request.headers.get("HX-Target") == "coach-preview" or request.method == "POST")
     profile = get_learner_profile_view(session, graph)
@@ -22,8 +22,9 @@ def learning_coach_response(
         from sqlalchemy.exc import SQLAlchemyError
         try:
             history_context = read_history(session, graph, profile,
-                request.query_params.get("goal_id"), request.query_params.get("skill_id"),
-                request.query_params.get("challenge_id"))
+                str(selection.goal_id) if selection else request.query_params.get("goal_id"),
+                str(selection.skill_id) if selection else request.query_params.get("skill_id"),
+                str(selection.challenge_id) if selection else request.query_params.get("challenge_id"))
         except (PracticeError, SQLAlchemyError) as error:
             history_context = {"history": [], "practice": None}
             practice_error = str(error) if isinstance(error, PracticeError) else "Could not load practice history. Reload Coach and try again."
@@ -63,3 +64,37 @@ async def practice_response(request: Request, session: Session, graph: SkillGrap
     if error:
         destination += "?" + urlencode({"practice_error": error})
     return RedirectResponse(destination, status_code=303)
+
+
+async def task_completion_response(request: Request, session: Session, graph: SkillGraph, task_id: str) -> Response:
+    from urllib.parse import urlencode
+    from fastapi.responses import RedirectResponse
+    from pydantic import ValidationError
+    from app.features.agent.errors import PracticeError
+    from app.features.agent.tasks import set_task_completion
+
+    form = await request.form()
+    selection = None
+    error = None
+    try:
+        selection = TaskCompletionUpdate.model_validate({
+            "task_id": task_id,
+            "challenge_id": form.get("challenge_id"),
+            "goal_id": form.get("goal_id"),
+            "skill_id": form.get("skill_id"),
+            "step_incarnation": form.get("step_incarnation"),
+            "done": form.get("done", "false"),
+        })
+        set_task_completion(session, graph, selection)
+    except ValidationError:
+        error = "This saved task is unavailable. Reload Coach and try again."
+    except PracticeError as failure:
+        error = str(failure)
+    if is_htmx_request(request):
+        return learning_coach_response(request, session, graph, dedicated=True, practice_error=error, selection=selection)
+    query = {}
+    if selection is not None:
+        query.update(goal_id=str(selection.goal_id), skill_id=str(selection.skill_id), challenge_id=str(selection.challenge_id))
+    if error:
+        query["practice_error"] = error
+    return RedirectResponse("/ai-learning-coach?" + urlencode(query), status_code=303)

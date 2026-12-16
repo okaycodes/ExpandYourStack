@@ -95,4 +95,6 @@ Set `OPENAI_API_KEY` in the environment before starting the server to enable con
 
 The overall provider attempt is limited to 60 seconds with SDK retries disabled. Forms provide pending feedback and a delayed message after ten seconds. Results remain attached to the originating saved step when context changes during generation, and are discarded if its goal was deleted. Storage failures show a recoverable error and preserve earlier exercises.
 
+Coach task checkboxes are saved independently for each challenge, including older exercises and completed or excluded steps. With HTMX, changing a checkbox saves it; the Save button also supports normal form submission. Saved checks survive restart. Existing tasks and newly generated challenges start unchecked, while regeneration preserves earlier checks. Task checks do not mark skills complete or undo held skills; completion from Coach remains a follow-up.
+
 Automated HTTP/HTMX tests use fake providers and isolated SQLite without live OpenAI calls. Actual timing, disabled/retry controls, responsive layout and navigation require owner manual verification; these tests do not establish a live AI demonstration.

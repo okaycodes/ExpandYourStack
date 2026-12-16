@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import ForeignKey, ForeignKeyConstraint, UniqueConstraint, CheckConstraint
+from sqlalchemy import ForeignKey, ForeignKeyConstraint, UniqueConstraint, CheckConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column
 from app.core.database import Base
 
@@ -30,3 +30,4 @@ class ChallengeTask(Base):
     challenge_id: Mapped[int] = mapped_column(ForeignKey("practice_challenges.id", ondelete="CASCADE"))
     position: Mapped[int]
     instruction: Mapped[str]
+    done: Mapped[bool] = mapped_column(default=False, server_default=false())
