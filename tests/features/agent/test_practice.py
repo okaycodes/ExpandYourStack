@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 from app.main import create_app
 
 
-def test_local_practice_saved_from_both_surfaces_and_restart(tmp_path):
+def test_local_practice_saved_in_coach_and_restart(tmp_path):
     db = tmp_path / 'practice.db'
     with TestClient(create_app(database_path=db)) as client:
         assert 'Build a Python task list' not in client.get('/').text
@@ -16,7 +16,8 @@ def test_local_practice_saved_from_both_surfaces_and_restart(tmp_path):
         assert 'Build a Python task list' in response.text
         assert '<html' not in response.text
     with TestClient(create_app(database_path=db)) as client:
-        assert 'Build a Python task list' in client.get('/').text
+        assert 'Build a Python task list' in client.get('/ai-learning-coach').text
+        assert 'Build a Python task list' not in client.get('/').text
 
 
 def test_demo_catalog_practices_each_active_skill_and_keeps_order(tmp_path):

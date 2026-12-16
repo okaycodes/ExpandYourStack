@@ -44,7 +44,7 @@ def test_invalid_provider_output_falls_back_with_saved_reason_and_retry(tmp_path
         assert 'Local challenge' in response.text
         assert 'AI returned unusable practice' in response.text
         assert 'Retry AI' in response.text
-        assert 'AI returned unusable practice' in client.get('/').text
+        assert 'AI returned unusable practice' in client.get('/ai-learning-coach').text
 
 
 def test_provider_failure_uses_local_without_exposing_details(tmp_path):
@@ -130,14 +130,14 @@ def test_deleted_origin_is_discarded_after_goal_switch(tmp_path):
             assert connection.scalar(text('SELECT count(*) FROM practice_challenges')) == 0
 
 
-def test_delayed_feedback_and_cleanup_are_available_on_both_surfaces(tmp_path):
+def test_delayed_feedback_and_cleanup_are_available_in_coach(tmp_path):
     with TestClient(create_app(database_path=tmp_path/'feedback.db')) as client:
-        for url in ('/', '/ai-learning-coach'):
-            page = client.get(url).text
-            assert 'Taking longer than expected' in page
-            assert '10000' in page
-            assert 'clearTimeout' in page
-            assert 'htmx:afterRequest' in page or 'hx-on::after-request' in page
+        page = client.get('/ai-learning-coach').text
+        assert 'Taking longer than expected' in page
+        assert '10000' in page
+        assert 'clearTimeout' in page
+        assert 'htmx:afterRequest' in page or 'hx-on::after-request' in page
+        assert 'Taking longer than expected' not in client.get('/').text
 
 
 def test_regenerate_uses_latest_profile_retains_history_and_escapes_content(tmp_path):

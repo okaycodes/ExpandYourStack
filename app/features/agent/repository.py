@@ -16,16 +16,6 @@ def save_challenge(session: Session, origin: SavedStepContext, content: Practice
     session.commit()
 
 
-def latest_challenge(session: Session, step_ids: tuple[int, ...]):
-    challenge = session.scalar(select(PracticeChallenge).where(
-        PracticeChallenge.step_id.in_(step_ids)).order_by(
-            PracticeChallenge.created_at.desc(), PracticeChallenge.id.desc()).limit(1))
-    if challenge is None:
-        return None
-    tasks = challenge_tasks(session, challenge.id)
-    return challenge, tasks
-
-
 def challenge_history(session: Session, step_ids: tuple[int, ...]) -> tuple[PracticeChallenge, ...]:
     return tuple(session.scalars(select(PracticeChallenge).where(
         PracticeChallenge.step_id.in_(step_ids)).order_by(

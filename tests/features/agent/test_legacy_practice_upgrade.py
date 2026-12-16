@@ -42,7 +42,8 @@ def test_original_0006_database_opens_saves_and_retains_history(tmp_path):
 
     app = create_app(database_path=database)
     with TestClient(app) as client:
-        assert "Build a Python task list" in client.get("/").text
+        assert client.get("/").status_code == 200
+        assert "Build a Python task list" in client.get("/ai-learning-coach").text
         assert "Build a Python task list" in client.get("/ai-learning-coach").text
         with sqlite3.connect(database) as connection:
             assert {table: connection.execute(f"SELECT {columns[table]} FROM {table} ORDER BY 1").fetchall() for table in tables} == before
@@ -54,7 +55,8 @@ def test_original_0006_database_opens_saves_and_retains_history(tmp_path):
                 ("step_id", "id", "CASCADE"), ("step_incarnation", "incarnation", "CASCADE")}
         assert client.post("/agent/practice").status_code == 200
     with TestClient(create_app(database_path=database)) as client:
-        assert "Build a Python task list" in client.get("/").text
+        assert client.get("/").status_code == 200
+        assert "Build a Python task list" in client.get("/ai-learning-coach").text
         with sqlite3.connect(database) as connection:
             assert connection.execute("SELECT count(*) FROM practice_challenges").fetchone() == (2,)
             connection.execute("PRAGMA foreign_keys=ON")

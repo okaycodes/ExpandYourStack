@@ -89,7 +89,7 @@ Submit using the challenge page in the Proxify Hackathons app, **before Wed 9 De
 
 ## Practice challenges
 
-Dashboard and AI Learning Coach offer explicit practice creation for the current Active step. The OpenAI Responses API receives held skill names, proficiency and experience, the current goal and active skill. Exercises and ordered tasks are saved locally and survive restart; Regenerate and Retry AI create new records while retaining earlier ones. Earlier exercises can be revisited through Coach history, including completed and excluded steps.
+Dashboard shows a compact next-step card linking to AI Learning Coach. Coach offers explicit practice creation for the current Active step and an accessible regeneration icon below the saved exercise. The OpenAI Responses API receives held skill names, proficiency and experience, the current goal and active skill. Exercises and ordered tasks are saved locally and survive restart; Regenerate and Retry AI create new records while retaining earlier ones. Earlier exercises can be revisited through Coach history, including completed and excluded steps. Opening a page does not generate practice.
 
 Set `OPENAI_API_KEY` in the environment before starting the server to enable contextual AI practice. Optional `OPENAI_MODEL` selects the model (default `gpt-6-luna`). Without credentials, generation immediately uses reviewed local practice. Timeouts, API/network errors, refusal and invalid output also use local content with a concise reason and Retry AI action. The local catalog covers all 100 supplied skills, including design, project management and productivity tools. Exercises involving online services include offline design or sample-data work that needs no service account.
 
