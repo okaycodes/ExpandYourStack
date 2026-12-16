@@ -59,4 +59,10 @@ The percentage of **Goal requirements** that are **Held skills**, including prer
 The **Skill** the learner is currently inspecting in the requirement graph. Selecting a skill leaves the **Active step** and **Goal requirements** unchanged.
 
 **Practice challenge**:
-A contextual exercise for the **Active step** that connects the learner's existing knowledge to their goal.
+A contextual exercise created for the **Active step** that connects the learner's existing knowledge to their goal. It remains associated with that **Learning path step** for later review.
+
+**Challenge task**:
+An ordered instruction within a **Practice challenge**.
+
+**Local challenge**:
+A **Practice challenge** based on a pre-authored exercise for a catalog **Skill**, available when AI coaching cannot produce a usable response.

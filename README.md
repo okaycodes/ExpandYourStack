@@ -61,15 +61,17 @@ Done with the five core capabilities? Go further with features of your own, and 
 
 ## Submission checklist
 
-| Item         | What we need                                                                                                                                                                                                                                        |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Repository   | A link to your code in your own public repository.                                                                                                                                                                                                  |
-| README       | Names the stack you built in and explains how to run the service locally.                                                                                                                                                                           |
-| Stack        | The stack you built in, entered in the submission form.                                                                                                                                                                                             |
-| Demo video   | Up to 3 minutes, screen recording only. All five core capabilities running on screen. Host it anywhere (YouTube, Vimeo, Loom) and send the link.                                                                                                    |
-| Decision log | Your main decisions and why you made them. Use the template, keep it under 200 lines, and be kind to the humans that will read it.                                                                                                                  |
-| Agent files  | Your agent configuration as it lives in your repo (for example AGENTS.md, hooks, plugins, a `.claude` folder), plus any session logs your tool keeps. There's no set format. Remove paths, emails and account IDs from your logs before you submit. |
-| Git history  | Keep it as it is: don't squash, rebase or force-push.                                                                                                                                                                                               |
+| Item         | What we need                                                                                                                                     |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Repository   | A link to your code in your own public repository.                                                                                               |
+| README       | Names the stack you built in and explains how to run the service locally.                                                                        |
+| Stack        | The stack you built in, entered in the submission form.                                                                                          |
+| Demo video   | Up to 3 minutes, screen recording only. All five core capabilities running on screen. Host it anywhere (YouTube, Vimeo, Loom) and send the link. |
+| Decision log | Your main decisions and why you made them. Use the template, keep it under 200 lines, and be kind to the humans that will read it.               |
+| Agent files  | Your agent configuration as it lives in your repo (for example AGENTS.md, hooks, plugins,                                                        |
+|              | a `.claude` folder), plus any session logs your tool keeps.                                                                                      |
+|              | There's no set format. Remove paths, emails and account IDs from your logs before you submit.                                                    |
+| Git history  | Keep it as it is: don't squash, rebase or force-push.                                                                                            |
 
 If your tool keeps no session logs, you can still submit your solution. The downside is that your agentic engineering practice will not be reviewed.
 

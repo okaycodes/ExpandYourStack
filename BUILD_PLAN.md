@@ -127,9 +127,14 @@ Use this as the working plan. Check off items as they are completed. If the scop
 **Blocked by:** Step 6 goal, path and step persistence.
 
 - [ ] Add a “Create a practice challenge” action for the next incomplete skill from Dashboard and AI Learning Coach.
-- [ ] Persist every generated challenge against its learning-path step and retain its related tasks for later viewing. History navigation and fallback coverage remain to be specified.
+- [ ] Persist every AI or local challenge and its ordered tasks against the originating learning-path step. Link path steps to newest-first history in AI Learning Coach, including completed/excluded steps; changing the active goal selects its history. Preserve historical content when the profile changes.
+- [ ] Include a title, contextual introduction, 3–5 tasks, expected outcome and estimated duration. Omit difficulty grading and separate challenge/task completion tracking.
 - [ ] Send only the current skills, goal, and next skill to OpenAI; return a short, contextual practice task in the dashboard.
 - [ ] Handle missing credentials, timeout, provider/API errors, and empty output with a clearly labeled local fallback challenge.
+- [ ] Author and review one local exercise for each catalog skill in a separate agent-owned catalog keyed by skill ID. Use the same persisted challenge/task structure for local and AI output.
+- [ ] Allow 60 seconds for generation, with delayed feedback after 10 seconds. Keep in-flight results linked to the original step if the learner switches goals or completes it; discard results if its goal was deleted.
+- [ ] Save each challenge and all tasks atomically. On persistence failure, preserve existing history and show a recoverable error without reporting success.
+- [ ] Verify through HTTP/HTMX with isolated SQLite and fake practice responses, plus migration/schema checks for relationships and cascading deletion. Cover history, restart, fallbacks and in-flight changes. The owner performs manual UI verification.
 - [ ] Keep the deterministic gap and progress logic in Python; the model provides coaching, not authoritative path state.
 
 **Done when:** the live response changes the learner experience, and a simulated provider failure returns useful fallback guidance without breaking the dashboard.
