@@ -2,6 +2,7 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from app.core.database import Base
+from app.features.learning_paths import models as learning_paths_models  # noqa: F401
 from app.features.goals import models as goals_models  # noqa: F401
 from app.features.gap_analysis import models as gap_analysis_models  # noqa: F401
 from app.features.skill_profile import models  # noqa: F401

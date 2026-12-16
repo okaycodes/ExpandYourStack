@@ -42,7 +42,7 @@ def create_app(
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncGenerator[None, None]:
         try:
-            upgrade_database(engine)
+            upgrade_database(engine, skill_catalog_path)
             with application.state.session_factory() as session:
                 ensure_demo_profile(session, graph)
                 profile = get_learner_profile_view(session, graph)

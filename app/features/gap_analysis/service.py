@@ -15,6 +15,7 @@ from app.features.gap_analysis.repository import (
     get_goal_requirement_set,
     save_goal_requirement_set,
 )
+from app.features.learning_paths.service import reconcile_learning_path
 from app.features.skill_catalog import Skill, SkillGraph
 from app.features.skill_profile.service import (
     LearnerProfileView,
@@ -100,7 +101,7 @@ def ensure_demo_goal_requirements(
             for name in DEMO_GOAL_SKILLS
         ],
     )
-    save_goal_requirement_set(session, requirement_set)
+    _save_requirements_and_path(session, graph, requirement_set)
 
 
 def refresh_goal_skills_on_goal_change(
@@ -137,7 +138,7 @@ def refresh_goal_skills_on_goal_change(
         GoalSkill(goal_id=goal_id, skill_id=skill_id)
         for skill_id in skill_ids
     ]
-    save_goal_requirement_set(session, requirement_set, commit=commit)
+    _save_requirements_and_path(session, graph, requirement_set, commit=commit)
     return notice
 
 
@@ -236,7 +237,7 @@ def add_goal_skill(
     requirement_set.goal_skills.append(
         GoalSkill(goal_id=profile.active_goal_id, skill_id=skill_id)
     )
-    save_goal_requirement_set(session, requirement_set)
+    _save_requirements_and_path(session, graph, requirement_set)
 
 
 def remove_goal_skill(
@@ -252,7 +253,7 @@ def remove_goal_skill(
         for goal_skill in requirement_set.goal_skills
         if goal_skill.skill_id != skill_id
     ]
-    save_goal_requirement_set(session, requirement_set)
+    _save_requirements_and_path(session, graph, requirement_set)
 
 
 def _require_goal_skill(graph: SkillGraph, skill_id: int) -> Skill:
@@ -271,3 +272,18 @@ def _get_requirement_set(
     if requirement_set is None:
         raise RuntimeError("The demo goal requirements have not been initialized")
     return requirement_set
+
+
+def _save_requirements_and_path(
+    session: Session, graph: SkillGraph, requirement_set: GoalRequirementSet,
+    *, commit: bool = True,
+) -> None:
+    try:
+        save_goal_requirement_set(session, requirement_set, commit=False)
+        required = get_goal_requirement_graph(session, graph, requirement_set.goal_id, set())
+        reconcile_learning_path(session, requirement_set.goal_id, (item.skill.id for item in required.skills))
+        if commit:
+            session.commit()
+    except Exception:
+        session.rollback()
+        raise
