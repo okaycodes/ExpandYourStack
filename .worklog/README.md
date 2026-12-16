@@ -30,7 +30,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 
 ### D1. Format the Markdown with VS Code Prettier
 
-- **When:** day 1
+- **When:** 2026-12-12 (day 1)
 - **Area:** documentation and tooling
 - **Context:** I wanted the supplied Markdown files to use consistent table and list formatting.
 - **Options considered:** keep the supplied formatting; run my VS Code Prettier formatter on the Markdown files.
@@ -42,7 +42,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 
 ### D2. Use a Python-first web stack with OpenAI for the agent feature
 
-- **When:** day 2
+- **When:** 2026-12-13 (day 2)
 - **Area:** architecture, interface, and agent setup
 - **Context:** Python was the assigned build stack, and I wanted a visual UI for the five required capabilities plus an LLM feature, without making TypeScript the main implementation language.
 - **Options considered:** use FastAPI with a separate React Native or Flutter client; use FastAPI with server-rendered Jinja templates, HTMX interactions, and CSS; use a Python UI framework. For the agent, use a local-only helper or call OpenAI.
@@ -54,7 +54,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 
 ### D3. Plan the build and establish a project-managed Python environment
 
-- **When:** day 2
+- **When:** 2026-12-13 (day 2)
 - **Area:** planning and tooling
 - **Context:** I had a target to complete the project during the weekend and I wanted to turn the requirements into an ordered build and isolate the app's dependencies. The available Python was 3.9.6, below the current OpenAI SDK's supported version.
 - **Options considered:** start coding with the available interpreter and plan as I go; define a timeboxed build plan and use uv-managed Python 3.12 with a project `.venv`.
@@ -66,7 +66,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 
 ### D4. Use a documented feature workflow with Matt Pocock's skills and TDD
 
-- **When:** day 2
+- **When:** 2026-12-13 (day 2)
 - **Area:** development process and agent guidance
 - **Context:** I wanted to build the application while learning Python and make the AI engineering process visible and repeatable.
 - **Options considered:** implement features directly from the build plan; use a consistent workflow that clarifies each feature, defines test seams, breaks work into vertical slices, and implements behavior test-first.
@@ -78,7 +78,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 
 ### D5. Use SQLAlchemy and Alembic for SQLite persistence
 
-- **When:** day 2
+- **When:** 2026-12-13 (day 2)
 - **Area:** database architecture
 - **Context:** the build plan called for direct `sqlite3` access, while the architecture specified SQLAlchemy and Alembic. The project needs one consistent persistence approach and a defined local database location.
 - **Options considered:** use Python's built-in `sqlite3` directly with hand-managed schema changes; use SQLAlchemy for database access and Alembic for versioned schema migrations.
@@ -89,7 +89,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 
 ### D6. Make application health depend on SQLite readiness
 
-- **When:** day 2
+- **When:** 2026-12-13 (day 2)
 - **Area:** application behavior and operations
 - **Context:** the initial app shell needs a health endpoint, and a successful response should indicate that the app can use its configured database.
 - **Options considered:** report only that the web process is running; include a SQLite connectivity check in readiness.
@@ -100,7 +100,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 
 ### D7. Use skill graph relationships as prerequisites
 
-- **When:** day 3
+- **When:** 2026-12-14 (day 3)
 - **Area:** domain model and learning-path behavior
 - **Context:** the project needs a deterministic way to derive prerequisite skills for a goal. The supplied graph connects skills through parent-child relationships, while the build plan previously said not to assume every parent was a prerequisite.
 - **Options considered:** treat graph links as taxonomy only and maintain prerequisite rules separately; use graph parent-child relationships as the prerequisite source.
@@ -111,7 +111,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 
 ### D8. Keep feature-owned behavior in feature modules
 
-- **When:** 2026-12-14
+- **When:** 2026-12-14 (day 3)
 - **Area:** feature boundaries and application composition
 - **Context:** the `/health` route was declared in `app/main.py`, and the skill graph was placed in a proposed `app/domain/` layer. Both health behavior and skill taxonomy/prerequisite rules have clear feature owners under the feature-first architecture.
 - **Options considered:** keep health routing in `main.py` and graph logic in a generic domain/shared module; move health routing to `health` and graph logic to a named `skill_catalog` feature, while retaining app composition in `main.py`.
@@ -122,7 +122,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 
 ### D9. Give learner profile actions separate routes and typed skill entries
 
-- **When:** 2026-12-14
+- **When:** 2026-12-14 (day 3)
 - **Area:** profile API and service boundaries
 - **Context:** one profile update handler handled saving, adding, and removing skills. It also kept each skill's ID, proficiency, and experience in parallel lists and converted service validation errors into HTTP responses.
 - **Options considered:** keep the combined form handler and move its branches into helpers; give save, add, and remove separate routes, parse skill entries into a typed schema, and keep catalog checks in the profile service.
@@ -133,7 +133,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 
 ### D10. Use the agent to suggest editable goal skills
 
-- **When:** 2026-12-14
+- **When:** 2026-12-14 (day 3)
 - **Area:** gap analysis and agent behavior
 - **Context:** the learner's free-text goal can change, while the supplied skill graph contains taxonomy and prerequisites but no goal-to-skill mappings.
 - **Options considered:** maintain only curated goal mappings; infer skills from free text with an LLM and allow edits; let an LLM author both requirements and gap state.
@@ -144,7 +144,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 
 ### D11. Deliver the completion action with gap analysis
 
-- **When:** 2026-12-14
+- **When:** 2026-12-14 (day 3)
 - **Area:** feature scope and learner progress
 - **Context:** the initial plan placed marking a learning step complete in Step 4, after graph-backed gaps in Step 3.
 - **Options considered:** keep completion in Step 4; move the completion action into Step 3 alongside the requirement graph and held-skill state.
@@ -155,7 +155,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 
 ### D12. Keep learner-profile identity in skill profile
 
-- **When:** 2026-12-15
+- **When:** 2026-12-15 (day 4)
 - **Area:** feature boundaries and service interfaces
 - **Context:** gap analysis used a hardcoded demo learner profile ID even though skill profile owns the learner record. This duplicated identity and coupled gap analysis to one database value.
 - **Options considered:** keep the ID in gap analysis; move it to a shared constant; expose the persisted profile ID through skill profile's public service and view.
@@ -166,7 +166,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 
 ### D13. Derive the learning path and next step from current requirements
 
-- **When:** 2026-12-15
+- **When:** 2026-12-15 (day 4)
 - **Area:** learning paths and progress
 - **Context:** Step 4 needs a stable order and visible step states while goal requirements and profile skills can change.
 - **Options considered:** persist a separate progress state for path steps; derive the current path and completion from the existing requirements and learner profile.
@@ -178,14 +178,15 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 
 ### D14. Split BeyondStack into five linked views
 
-- **When:** 2026-12-15. **Area:** dashboard navigation and scope.
+- **When:** 2026-12-15 (day 4)
+- **Area:** dashboard navigation and scope.
 - **Choice:** the owner chose a shared shell with five addressable views over a single editing page. Keep the overview readable and give profile, path, graph and coach room for detail.
 - **Trade-off:** detailed edits take an extra navigation step. Extend D13 by offering completion from both the path and graph through the same profile update. Graph selection is temporary and leaves the active step unchanged. Practice generation stays in Step 6.
 - **Agent's role:** compared the reference with the app and proposed the split. **Commits:** `471874a` (Dashboard and My Profile navigation).
 
 ### D15. Give the dashboard ownership of the overview
 
-- **When:** 2026-12-15.
+- **When:** 2026-12-15 (day 4).
 - **Area:** feature boundaries.
 - **Choice:** move the home route, overview template and composition into dashboard. Use public profile, gap analysis and progress services. Keep the shell shared.
 - **Why:** keeping the overview in skill profile couples profile editing to every dashboard panel. A dedicated feature adds a small module and keeps each domain rule with its owner.
@@ -193,7 +194,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 
 ### D16. Keep feature styles with their templates
 
-- **When:** 2026-12-15
+- **When:** 2026-12-15 (day 4)
 - **Area:** presentation and static assets.
 - **Choice:** split the global stylesheet into shared foundations, components and layout plus feature-owned CSS. Load them together on each full page.
 - **Why:** the extra initial requests keep HTMX swaps styled without a bundler or client-side stylesheet loading. Feature changes can stay local.
@@ -201,14 +202,15 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 
 ### D17. Format Jinja templates with djLint
 
-- **When:** 2026-12-15. **Area:** development tooling.
+- **When:** 2026-12-15 (day 4)
+- **Area:** development tooling.
 - **Choice:** use djLint’s Jinja profile with two-space indentation for HTML on save in VS Code. Keep Prettier for standalone CSS and JavaScript.
 - **Why:** Prettier’s HTML formatter rewrote a Jinja comparison and broke the dashboard. A template-aware formatter adds a development dependency but avoids maintaining individual formatting exceptions.
 - **Agent's role:** the owner added and configured djLint. The agent verified the settings and recorded the decision. **Commits:** pending.
 
 ### D18. Manage profile skills individually
 
-- **When:** 2026-12-16.
+- **When:** 2026-12-16 (day 5)
 - **Area:** My Profile.
 - **Choice:** use a responsive skills table, live profile summaries and individual add, edit and removal dialogs. Keep goal editing on Dashboard. Limit search to the Add Skill catalog picker and omit sorting controls.
 - **Why:** individual saves protect unrelated entries. The mockup’s per-skill percentages have no basis in the held-skill model. Goal progress remains based on exact skill membership.
