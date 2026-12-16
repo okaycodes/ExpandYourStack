@@ -1,0 +1,29 @@
+{% set active = learning_path.active_step %}
+<section class="coach-card panel" aria-labelledby="coach-recommendation">
+  <svg class="coach-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9zM19 2v6m-3-3h6m-2 12v4m-2-2h4" />
+  </svg>
+  <div>
+    {% if active %}
+      <p class="eyebrow">{{ 'Recommended skill' if dedicated else 'Next up with AI Learning Coach' }}</p>
+      <h2 id="coach-recommendation">{{ active.skill.name }}</h2>
+      {% if dedicated %}
+        <p>Mark this skill complete in your learning path when you’re ready for the next step.</p>
+      {% endif %}
+      <a href="{{ url_for('learning_path' if dedicated else 'learning_coach').path }}"
+         hx-boost="true"
+         hx-target="#workspace"
+         hx-swap="outerHTML show:window:top"
+         hx-on::after-request="if (!event.detail.successful) this.nextElementSibling.hidden = false">{{ 'View learning path' if dedicated else 'Open AI Learning Coach' }}</a>
+      <p hidden role="alert">Could not open the page. Check your connection and try again.</p>
+    {% elif learning_path.is_empty %}
+      <p class="eyebrow">AI Learning Coach</p>
+      <h2 id="coach-recommendation">Add a goal skill to get started</h2>
+      <a href="{{ url_for('skill_gap_analysis').path }}#goal-skill-search">Search skills</a>
+    {% else %}
+      <p class="eyebrow">AI Learning Coach</p>
+      <h2 id="coach-recommendation">All requirements complete</h2>
+      <a href="{{ url_for('learning_path').path }}">Review learning path</a>
+    {% endif %}
+  </div>
+</section>

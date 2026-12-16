@@ -1,0 +1,72 @@
+<section class="goal-card panel">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="11" cy="13" r="10" />
+    <circle cx="11" cy="13" r="6" />
+    <circle cx="11" cy="13" r="2" />
+    <path d="M11 13 22 2m-4 4V2m0 4h4" />
+  </svg>
+  <div>
+    <h2>Current learning goal</h2>
+    <p>{{ profile.goal }}</p>
+  </div>
+  <button type="button"
+          class="edit-goal"
+          aria-haspopup="dialog"
+          onclick="document.getElementById('goal-dialog').showModal()">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4M4 16l4 4" />
+    </svg>
+    Edit goal
+  </button>
+  <div class="goal-progress">
+    <label for="overall-progress">Overall progress</label>
+    <progress id="overall-progress" max="100" value="{{ metrics.percent }}"></progress>
+    <span>{{ metrics.completed }} of {{ metrics.total }} skill{% if metrics.total
+    != 1 %}s{% endif %} ({{ metrics.percent }}%)</span>
+</div>
+{% if not metrics.total %}
+  <a class="goal-search" href="#goal-skill-search">Search skills to add a requirement</a>
+{% endif %}
+</section>
+<dl class="metrics">
+  <div class="panel">
+    <dt>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentColor" d="m2 7 10-5 10 5-10 5z" />
+        <path d="m2 12 10 5 10-5M2 17l10 5 10-5" />
+      </svg>
+      Current skills
+    </dt>
+    <dd>
+      {{ metrics.current }}
+    </dd>
+  </div>
+  <div class="panel">
+    <dt>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="13" r="10" />
+        <circle cx="11" cy="13" r="6" />
+        <circle cx="11" cy="13" r="2" />
+        <path d="M11 13 22 2m-4 4V2m0 4h4" />
+      </svg>
+      Skills to learn
+    </dt>
+    <dd>
+      {{ metrics.remaining }}
+    </dd>
+  </div>
+  <div class="panel">
+    <dt>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2" y="14" width="4" height="8" rx="1" />
+        <rect x="10" y="8" width="4" height="14" rx="1" />
+        <rect x="18" y="2" width="4" height="20" rx="1" />
+      </svg>
+      Goal progress
+    </dt>
+    <dd>
+      {{ metrics.percent }}%
+    </dd>
+  </div>
+</dl>
+{% include "skill_profile/goal_dialog.html" %}

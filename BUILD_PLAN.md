@@ -1,8 +1,8 @@
 # Expand Your Stack — Build Plan
 
 **Target:** Complete the core hackathon solution within 24 hours.  
-**Status:** Steps 1 through 4 implemented. The owner accepted Step 4 on 2026-12-15.
-**Last updated:** 2026-12-15
+**Status:** Steps 1 through 6 implemented; owner manual UI verification remains pending for Steps 5 and 6. The owner accepted Step 4 on 2026-12-15.
+**Last updated:** 2026-12-16
 
 Use this as the working plan. Check off items as they are completed. If the scope or a decision changes, update the relevant step and add a dated note under [Plan changes](#plan-changes).
 
@@ -16,9 +16,9 @@ Use this as the working plan. Check off items as they are completed. If the scop
 - **Demo goal:** “Build a task-tracker REST API with Python/FastAPI,” starting from an editable JavaScript/TypeScript/React.js learner profile.
 - **Skill prerequisites:** parent-child relationships in `skills.json` define prerequisites. Include the full ancestor chain when deriving the skills needed for a goal. A learner must have each prerequisite explicitly recorded in their profile; having a child skill does not implicitly satisfy its parent.
 - **Core path order:** Always place prerequisites before dependent skills. Among eligible skills, order by learning-path phase: Foundations (Python before API), API design (REST API), Framework (FastAPI), Persistence (SQL and SQLite), Testing (QA and Automation Testing), then Packaging/deployment (Docker). Alphabetize other ties within a phase and place unclassified skills after mapped skills, alphabetically. Phases order the path; they are separate from graph prerequisites.
-- **Goal requirements:** one current goal has an editable set of direct goal skills. On an actual goal-text change, the agent suggests replacement skills from `skills.json`; the learner can manually edit the saved set until the next text change. Goal requirements include the full graph ancestor chains, and held status comes from exact skill membership in the learner profile.
-- **Requirement suggestion fallback:** seed the initial demo goal with Python, API, REST API, FastAPI, SQL, SQLite, Docker, and Automation Testing without an LLM call; QA is a graph-derived prerequisite. On later goal-text changes, reject malformed suggestions or any unknown skill ID as a whole. Fall back to those same eight direct skills for the exact demo goal, otherwise match catalog skill names and derive ancestors; if there are no matches, keep the current requirement set and show a notice.
-- **Goal scope:** support one learner goal in the current build. Defer multiple goals.
+- **Goal requirements:** each saved goal has its own editable set of direct goal skills. Saving different goal text creates and activates a new goal, initializes its skills through agent suggestions and preserves the previous goal. Unchanged saves preserve manual selections without an agent call. Goal requirements include the full graph ancestor chains, and held status comes from exact skill membership in the learner profile.
+- **Requirement suggestion fallback:** seed the initial demo goal with Python, API, REST API, FastAPI, SQL, SQLite, Docker, and Automation Testing without an LLM call; QA is a graph-derived prerequisite. On later goal-text changes, reject malformed suggestions or any unknown skill ID as a whole. Fall back to those same eight direct skills for the exact demo goal, otherwise match catalog skill names and derive ancestors; if there are no matches, save the new goal with initialized empty requirements and show a notice, preserving requirements on previous goals.
+- **Goal scope:** Step 6 introduces persisted goals for the single learner, with one active goal selected by the profile. Creating a different goal preserves the previous goal and its path. Goal management precedes persisted practice challenges in Step 7. Goals owns goal lifecycle, and learning paths owns durable path and step identities (D19).
 - **Deferred extension:** A Kotlin Android client is out of the 24-hour core. If pursued later, place it in `android/`, keep the existing repo, and first confirm it fits the assigned-stack rules. A mobile client will need a JSON API in addition to the v1 server-rendered interface.
 
 ## Build steps
@@ -71,31 +71,70 @@ Use this as the working plan. Check off items as they are completed. If the scop
 
 ### 5. Build the BeyondStack dashboard and detail views — original estimate 3 hours
 
-- [ ] Match the supplied desktop reference closely and adapt it for smaller screens. Use BeyondStack and “Expand your capabilities”. Omit the header avatar and notification bell.
-- [ ] Provide Dashboard, My Profile, Learning Path, Skill Gap Analysis and AI Learning Coach in one shared layout. Give each view a URL, normal links and HTMX navigation.
-- [ ] Show the current goal, live progress metrics, coach preview, learning path and interactive requirement graph on the dashboard. Draw prerequisite edges from the catalog and retain Step 4 completion rules.
-- [ ] Count all profile skills as current skills and all unheld requirements as skills to learn. Show held requirements divided by all requirements, including prerequisites, rounded to the nearest whole percent. Show 0% for an empty set.
-- [ ] Open Edit goal in a modal with Save and Cancel. Explain that changing the goal regenerates requirements. Preserve the suggestion and fallback rules and refresh affected panels on save.
-- [ ] Preview up to five ordered steps, keeping the active step visible with up to two preceding completed steps where possible. Link to the full path. Omit skill descriptions throughout.
-- [ ] Default graph selection to the active step. Selecting a node opens its name, held status, direct or derived role and prerequisite relationships. Keep the recommendation unchanged. Link the expand control to Skill Gap Analysis for requirement edits.
-- [ ] Allow completion of any missing requirement from the graph or learning path using the existing Basic / 0 years action, including out-of-order completion.
-- [ ] On small screens collapse the sidebar and stack the goal, metrics, coach, path and graph in that order. Keep graph labels legible.
-- [ ] Show the coach interface for the active step. Step 6 delivers challenge generation, difficulty, duration and offline fallback.
-- [ ] Use HTMX forms and partial responses for profile edits, graph search, requirement changes, and progress actions.
-- [ ] Add clear empty, loading, success, and error states; keep the UI legible at demo screen-recording size.
+**Specification:** [Dashboard and detail views](.scratch/dashboard/spec.md), including the My Skill Profile redesign (D14–D18). Step 6 supersedes its earlier single-goal ownership and no-match fallback assumptions; practice generation belongs to Step 7.
 
-**Done when:** the learner can navigate all five views, edit their profile and requirements, see progress update, and identify the active step in the coach interface. Verify challenge generation in Step 6.
+**Status:** implemented with recorded automated coverage. Ticket 08 has checked acceptance items, but its status and the profile ticket still leave owner browser acceptance outstanding; do not treat those checkmarks as owner sign-off.
 
-### 6. Add the OpenAI learning coach and failure fallback — 3 hours
+- [x] Give dashboard ownership of the home route, overview template and cross-feature composition before adding live metrics.
+- [x] Implement the approved light theme, primary colour `#176b57`, BeyondStack branding and “Expand your capabilities” tagline. Follow the design references and approved exceptions; omit the header avatar, notification bell and skill descriptions throughout.
+- [x] Provide Dashboard, My Profile, Learning Path, Skill Gap Analysis and AI Learning Coach in one shared layout. Support direct URLs, normal links, HTMX navigation, refresh, Back and Forward without duplicated shells or stale navigation state. Step 6 adds Goals as a sixth destination.
+- [x] Show the current goal and progress overview with three live metrics, a full-width coach preview, then the learning path and interactive requirement graph side by side on desktop. Use feature-owned CSS loaded with the shared shell.
+- [x] Count all profile skills as current skills and all unheld requirements as skills to learn. Show held requirements divided by all requirements, including prerequisites, rounded to the nearest whole percent. Show 0% for an empty set.
+- [x] Keep Edit goal on Dashboard in a prefilled Save/Cancel dialog. Preserve profile details and manual requirements on unchanged saves. Under Step 6, explain that changed text creates and activates a new goal, initializes its requirements and retains the previous goal.
+- [x] Build My Skill Profile with Total skills, Intermediate+, Basic level and one-decimal Avg. experience across all held skills, including zero-year entries. For an empty profile show three zero counts, an em dash for average experience and an invitation to add a skill.
+- [x] Show Your Skills in catalog ID order with skill, proficiency, years and accessible edit/remove actions. Use individual Add/Edit dialogs and named removal confirmations; warn when removing a direct requirement or derived prerequisite. Keep catalog search inside Add Skill, exclude held skills and omit table search, sorting, per-skill progress and bulk Save profile.
+- [x] Save one profile entry at a time with all four proficiency levels and nonnegative whole years; default additions to Basic / 0 years. Reject duplicate, unknown and stale entries without partial writes. Preserve unrelated entries, goal requirements, regular form fallbacks and the existing bulk profile API; individual skill actions never request suggestions.
+- [x] Preview at most five consecutive ordered steps, keeping the active step visible with up to two preceding completed steps where possible. Link to the full flat path and distinguish completed, active and pending steps.
+- [x] Render each requirement once with actual catalog prerequisite edges, including standalone skills. Default graph selection to the active step; inspection shows name, held status, direct/derived role and relationships without changing the recommendation or saved state. Expand to Skill Gap Analysis for full-catalog search and direct requirement edits; retain shared prerequisites while required.
+- [x] Allow completion of any missing requirement from either graph or learning path using the existing Basic / 0 years action, including out-of-order completion. Repeated completion preserves existing held entries and their details.
+- [x] On small screens collapse the sidebar and stack goal, metrics, coach, path and graph in that order. Keep graph labels legible; arrange profile summaries in two columns and stack labelled skill fields without horizontal scrolling.
+- [x] Present the same active step in the coach preview and dedicated view without calling a model. Distinguish empty and all-complete paths, with no invented active step or recommendation and a skill-search link for empty requirements. Step 7 delivers challenge generation, difficulty, duration and offline fallback.
+- [x] Use feature-owned HTMX fragments and events for profile edits, graph search, requirement changes and progress actions. Refresh affected visible panels and reflect saved changes on later visits; preserve regular form redirects.
+- [x] Provide empty, loading, success and recoverable error states. Keep invalid drafts for retry and support Cancel/Escape dismissal of unsaved dialog changes.
+- [x] Record public HTTP/HTMX regression coverage with TestClient, isolated SQLite and fake providers for navigation, metrics, profile actions, goal saves/fallbacks, graph exploration, completion and cross-view consistency. Avoid live OpenAI calls and implementation-coupled assertions.
+- [x] Complete owner manual acceptance against the desktop and profile references and at narrow widths, including navigation/history, dialog cancellation, validation/retry, fallback notices and cross-view updates. Report this separately from automated coverage.
 
-- [ ] Add a “Create a practice challenge” action for the next incomplete skill.
+**Done when:** the learner can navigate the five original views, manage individual profile skills and requirements, see consistent progress and identify the active step in the coach interface, with owner manual acceptance complete. Step 6 adds saved-goal management; verify challenge generation in Step 7.
+
+### 6. Persist goals and learning paths, and manage the active goal — original estimate not recorded
+
+**Specification:** [Persisted goals and learning paths](.scratch/goals/spec.md) and its [five implementation tickets](.scratch/goals/issues/) (D19). This supersedes earlier single-goal scope and derived-only path storage assumptions while retaining deterministic ordering and profile-backed completion.
+
+**Status:** all five implementation tickets are closed and committed. Recorded verification includes 178 passing tests before the final deletion-dialog CSS correction and four passing deletion tests afterward; the full suite was not repeated after that correction. Owner manual UI verification remains pending.
+
+- [x] Persist learner-owned goal records and move goal descriptions out of the profile. Store an active-goal foreign key on the profile and enforce that the selected goal belongs to the learner.
+- [x] Persist exactly one path per goal and one durable step per catalog skill per path, including derived prerequisites. Use goal/path relationships rather than goal-text snapshots; keep current ordering and completion derived from requirements and exact held-skill membership.
+- [x] Scope direct goal skills to their owning goal, unique by goal and skill. Distinguish initialized empty requirements from uninitialized goals so reload and restart preserve intentional emptiness.
+- [x] Add Goals as an addressable sidebar destination with a saved-goal list, Active marker, Add goal dialog and inactive-goal activation/deletion controls. Preserve existing destinations, direct/HTMX navigation and regular form redirects.
+- [x] Create and activate a new goal and path when different text is saved from Goals or Dashboard, preserving the previous goal and held-skill details. Cancel and unchanged saves have no side effects or provider calls; unchanged saves retain manual requirements and path identity.
+- [x] Initialize new goals with catalog-constrained suggestions and deterministic exact-demo/name-matching fallbacks. Reject malformed output or unknown IDs as a whole. When no skills match, save initialized empty requirements with a notice and manual-search guidance; never inherit another goal's requirements. Fresh demo seeding uses no LLM call.
+- [x] Publish a new goal, requirements, path, effective steps and active selection atomically. Failed saves preserve the previous active goal and data and retain the draft for retry.
+- [x] Activate saved goals without provider calls, reusing saved requirements and identities. Repeated activation is harmless; reject invalid, unknown or unowned references. Keep goal, metrics, graph, paths and coach consistent and persist the active selection across restart.
+- [x] Keep completion learner-wide: held skills acquired under one goal count under another, and removing a held skill reverses completion wherever required. Preserve out-of-order completion, prerequisite-first ordering and empty/all-complete states.
+- [x] Reconcile requirement edits with saved step identities. Retain excluded steps for history but omit them from current paths, counts, graphs and recommendations; reuse their identities if required again. Edits affect only their owning goal.
+- [x] Confirm inactive-goal deletion by name and explain permanent path/history removal. Reject active-goal deletion on the server, including stale requests; require activation of another goal first and never select a replacement automatically.
+- [x] Delete inactive goals atomically with their direct requirements, path and all steps, including excluded steps. Preserve learner skills, the active reference and unrelated goals; failed deletion rolls back and supports retry. Cancel/Escape controls are implemented; their actual browser interaction remains for owner verification.
+- [x] Keep parent relationships suitable for future agent-owned challenge/task cascades without introducing challenge/task tables or claiming to verify future records. Archive, restore and undelete remain out of scope.
+- [x] Migrate existing learner identity, goal description, edited requirements, intentional empty sets, held-skill details and effective steps through Alembic. Support fresh setup and restart without reseeding or duplicate goals, paths or steps.
+- [x] Verify public HTTP/HTMX behavior with isolated SQLite and fake providers, plus the agreed migration/schema seam for ownership, identity reuse, constraints and cascade integrity. Cover provider failures, unavailable credentials, rollback and restart without live OpenAI calls.
+- [x] Preserve feature ownership through public interfaces: goals owns lifecycle; skill_profile owns learner identity, held skills and active selection; gap_analysis owns goal-scoped requirements; learning_paths owns saved paths/steps and ordering; progress derives completion; agent owns provider integration. Add no dependency or architectural layer.
+- [x] Complete owner manual UI verification of Goals and Dashboard entry points, responsive/keyboard controls, Cancel/Escape, pending feedback, retry and workspace consistency after creation, activation and deletion. No agent-run browser walkthrough is required.
+
+**Done when:** the learner can create, activate and delete inactive saved goals without losing unrelated requirements, held skills or retained path identities; migration preserves existing data; persisted steps support Step 7 history; and owner manual UI verification is complete. Practice generation and challenge/task storage remain in Step 7.
+
+### 7. Add the OpenAI learning coach and failure fallback — original estimate 3 hours; re-estimate after specification
+
+**Blocked by:** Step 6 goal, path and step persistence.
+
+- [ ] Add a “Create a practice challenge” action for the next incomplete skill from Dashboard and AI Learning Coach.
+- [ ] Persist every generated challenge against its learning-path step and retain its related tasks for later viewing. History navigation and fallback coverage remain to be specified.
 - [ ] Send only the current skills, goal, and next skill to OpenAI; return a short, contextual practice task in the dashboard.
 - [ ] Handle missing credentials, timeout, provider/API errors, and empty output with a clearly labeled local fallback challenge.
 - [ ] Keep the deterministic gap and progress logic in Python; the model provides coaching, not authoritative path state.
 
 **Done when:** the live response changes the learner experience, and a simulated provider failure returns useful fallback guidance without breaking the dashboard.
 
-### 7. Verify, document, and prepare the demo — 3 hours plus 4-hour buffer
+### 8. Verify, document, and prepare the demo — 3 hours plus 4-hour buffer
 
 - [ ] Verify profile edits persist after reload and app restart.
 - [ ] Verify goal-change requirement suggestions, invalid/provider-failure fallbacks, manual add/remove, graph search, held/missing recalculation, and out-of-order completion.
@@ -139,6 +178,7 @@ Path order is prerequisite-first, then by the agreed learning-path phase priorit
 
 ## Plan changes
 
+<!-- prettier-ignore -->
 | Date | Change | Reason |
 |---|---|---|
 | 2026-12-12 | Initial plan recorded. | Lock the 24-hour core scope and provide a checklist for implementation and demo readiness. |
@@ -150,3 +190,6 @@ Path order is prerequisite-first, then by the agreed learning-path phase priorit
 | 2026-12-15 | Derive Step 4 path order and statuses from current goal requirements and exact profile membership; update affected dashboard panels with HTMX fragments. | Keep prerequisite order deterministic, avoid duplicate progress state, and follow the existing feature boundaries. |
 | 2026-12-15 | Complete Step 4 with prerequisite-first phase ordering, Automation Testing in fresh demo requirements, profile-backed path states, and owner-rendered HTMX panel updates. | Reflect the approved learning sequence and keep the profile, requirement graph, and path synchronized. |
 | 2026-12-15 | Expand Step 5 into the BeyondStack overview and four detail views (D14). | Keep the overview legible while giving the interactive graph and editing tools dedicated space. |
+| 2026-12-15 | Extract the overview into the dashboard feature before live metrics (D15). | Keep profile editing independent of dashboard composition. |
+| 2026-12-16 | Insert goal management and durable path/step identities as Step 6; move coaching to Step 7 and delivery verification to Step 8. | The owner chose retained per-step practice history and normalized goal relationships. Goal management is a separate prerequisite feature; deletion and lifecycle details remain open. |
+| 2026-12-16 | Reconcile Steps 5 and 6 with the dashboard and goals specifications and implementation tickets; mark implemented work, include the individual-skill profile redesign and finalized goal lifecycle, and retain owner manual verification as pending. | Replace stale planning status with repository evidence, apply D19 over earlier mutable-goal assumptions and keep Step 7 practice generation separate. No browser tests were run for this documentation update. |

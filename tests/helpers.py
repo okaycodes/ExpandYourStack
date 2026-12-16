@@ -54,3 +54,31 @@ class FakeGoalSkillSuggestionProvider:
         if isinstance(self.result, Exception):
             raise self.result
         return self.result
+
+
+def dialog_contents(page: str, dialog_id: str) -> str:
+    return page.split(f'id="{dialog_id}"', 1)[1].split("</dialog>", 1)[0]
+
+
+class SkillTableParser(HTMLParser):
+    """Read the visible skill table independently of the dialog forms."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.rows: list[str] = []
+        self._cells: list[str] = []
+        self._in_row = False
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "th" and dict(attrs).get("scope") == "row":
+            self._in_row = True
+            self._cells = []
+
+    def handle_data(self, data):
+        if self._in_row and data.strip():
+            self._cells.append(data.strip())
+
+    def handle_endtag(self, tag):
+        if tag == "tr" and self._in_row:
+            self.rows.append(" ".join(self._cells))
+            self._in_row = False

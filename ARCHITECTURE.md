@@ -38,6 +38,7 @@ app/
 │
 ├── features/
 │   ├── health/
+│   ├── dashboard/
 │   ├── skill_catalog/
 │   │   └── graph.py
 │   ├── skill_profile/
@@ -99,14 +100,26 @@ Each feature owns its business logic and implementation details.
 | Feature          | Responsibility                                                              |
 | ---------------- | --------------------------------------------------------------------------- |
 | `health`         | Expose application and database readiness over HTTP.                        |
-| `skill_catalog`  | Load and validate the skill taxonomy and expose graph prerequisite rules.  |
-| `skill_profile`  | User skills, proficiency levels, experience and learning goals.             |
+| `dashboard`      | Own the home route, overview template and composition of feature views.     |
+| `skill_catalog`  | Load and validate the skill taxonomy and expose graph prerequisite rules.   |
+| `skill_profile`  | User skills, proficiency levels, experience and the active-goal reference.  |
+| `goals`          | Own learner-owned goal records and lifecycle through public services.       |
 | `gap_analysis`   | Identify missing skills by comparing profiles against target requirements.  |
 | `learning_paths` | Generate ordered learning steps based on identified gaps and prerequisites. |
 | `progress`       | Track completed steps, next actions and learning path changes.              |
 | `agent`          | Provide LLM-powered assistance and contextual recommendations.              |
 
 Features communicate through explicit service interfaces. Avoid direct dependencies on another feature's internal repositories or implementation details.
+
+### Step 6 evolution (D19; migration and list slice implemented)
+
+Step 6 introduces `goals` to own goal records, creation, activation and deletion. Skill profile retains learner skills and stores the active-goal foreign key. Gap analysis keeps requirement calculation and persistence, now scoped to a goal. Learning paths owns one persisted path per goal and durable step identities; ordering remains deterministic and progress continues to derive completion from current held skills.
+
+The first slice migrates goal descriptions and direct requirement sets to goal ownership and adds the Goals list. The profile selects an owned goal through a composite foreign key. Initialized empty requirement sets remain persisted. Goal creation from Goals or Dashboard now preserves earlier goals and initializes the new requirements and active selection in one transaction. Unchanged saves preserve identity and manual requirements. Unmatched goals persist initialized empty requirements. Saved-goal activation changes the profile reference through an injected public profile setter, validates ownership through the public Goals service, and reuses saved requirements without provider dependencies. Durable path/step identities are persisted by learning_paths; deletion actions remain pending.
+
+Paths reference goal records rather than goal-text snapshots. Removed requirements retain their step identities for history but are excluded from the current path; reintroduced requirements reuse those identities. Only inactive goals may be deleted, cascading through their requirements, paths and steps, and future agent-owned challenges/tasks. Learner skills and unrelated goals remain intact.
+
+Goals owns HTTP dependency providers in its dependencies module, presentation types in schemas and rendering/error responses in responses. The Goals router only declares routes, receives inputs and delegates. Application composition in `main.py` binds the public profile reader, goal saver and requirement initializer on application state; Goals dependencies consume those bindings without importing skill profile or gap analysis. Dependency implementations do not live in `main.py`, and production wiring does not use dependency overrides. Skill profile coordinates its active selection and optional profile edits with the public goal-creation service and an injected requirement initializer, committing them together. Gap analysis supports staging initialization in that transaction; requirement initialization and individual edits stage effective path/step identities through the public learning_paths service before committing the requirements and identities together. Migration backfills all saved goals using the configured catalog; current views remain derived from requirements and Held skills. Cross-feature orchestration uses public services. Activating a saved goal reuses requirements without invoking the agent. Migration preserves the current goal, direct requirements, derived steps and held skills. Step 7 adds persisted practice challenges against the step identities; Step 6 does not add challenge generation.
 
 ## 5. Feature module conventions
 
@@ -153,7 +166,9 @@ Only introduce modules that the feature actually needs.
 
 `app/shared/templates/` contains reusable layouts and components.
 
-`app/shared/static/` contains global CSS, JavaScript and images.
+`app/shared/static/` contains global CSS, JavaScript and images. Shared CSS covers base styles, reusable components and the application layout.
+
+Under D16, feature-specific styles and their media queries live in the owning feature's `static/css/` directory alongside its templates directory. Register each public static directory explicitly in FastAPI before the general shared static mount. The shared Jinja layout loads shared styles followed by all active feature styles on full page requests. HTMX navigation and fragments reuse those styles.
 
 Feature-specific templates remain within their owning feature. Configure Jinja to discover both shared and feature template directories.
 
@@ -189,7 +204,9 @@ Jinja renders full pages and reusable partials. HTMX handles browser interaction
 
 Step 5 design (D14) gives Dashboard, My Profile, Learning Path, Skill Gap Analysis and AI Learning Coach separate URLs in a shared Jinja layout. Each destination supports direct browser navigation and HTMX navigation. Feature-specific content stays with its owning feature.
 
-Business services should remain independent of HTTP and presentation concerns.
+Dashboard (D15) composes the overview from public skill profile, gap analysis and progress services. It reuses feature-owned panels and has no persistence of its own. Profile actions that return to the overview redirect to the home route.
+
+Business services should remain independent of HTTP and presentation concerns. Feature-specific error response handlers live in their owning feature’s responses module. The application exception-handler module registers those handlers and owns only the generic application-error response.
 
 ## 9. Agent architecture
 

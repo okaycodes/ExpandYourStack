@@ -1,5 +1,8 @@
 from collections.abc import Iterable
 
+from sqlalchemy.orm import Session
+
+from app.features.learning_paths.repository import retain_path_steps
 from app.features.skill_catalog import Skill
 
 _PHASES = {
@@ -42,3 +45,10 @@ def order_learning_path(skills: Iterable[Skill]) -> tuple[Skill, ...]:
         del pending[next_skill.id]
 
     return tuple(ordered)
+
+
+def reconcile_learning_path(
+    session: Session, goal_id: int, required_skill_ids: Iterable[int]
+) -> None:
+    """Stage identities in the caller's transaction, retaining excluded steps."""
+    retain_path_steps(session, goal_id, required_skill_ids)

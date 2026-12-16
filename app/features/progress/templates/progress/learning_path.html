@@ -1,27 +1,109 @@
-<section id="learning-path" class="learning-path-panel" aria-labelledby="learning-path-heading"
-         hx-get="{{ url_for('learning_path_fragment').path }}"
+<section id="learning-path"
+         class="learning-path-panel{% if full_path %} full-path{% endif %}"
+         aria-labelledby="learning-path-heading"
+         hx-get="{{ url_for('learning_path' if full_path else 'learning_path_fragment').path }}"
          hx-trigger="profileChanged from:body, goalRequirementsChanged from:body"
-         hx-swap="outerHTML">
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">Your next steps</p>
-      <h2 id="learning-path-heading">Learning path</h2>
-    </div>
-  </div>
-  {% if learning_path.is_empty %}
-  <p class="learning-path-empty">No goal requirements are selected yet.</p>
-  <a href="#goal-skill-search">Search skills to add a requirement</a>
-  {% else %}
-  {% if learning_path.is_complete %}
-  <p class="learning-path-complete" role="status">All requirements complete.</p>
+         hx-swap="outerHTML"
+         hx-disabled-elt="#learning-path button"
+         hx-on::before-request="this.querySelector('.path-error').hidden = true
+           this.querySelector('.path-success')?.remove()"
+         hx-on::after-request="if (!event.detail.successful) this.querySelector('.path-error').hidden = false">
+  <p class="path-saving message" role="status">Updating learning path…</p>
+  <p class="path-error message-error" role="alert" hidden>
+    Could not confirm your progress. Retry or <a href="{{ url_for('learning_path').path }}">reload the learning path</a>.
+  </p>
+  {% if request.query_params.get("notice") == "stale-step" %}
+    <p class="message-error path-stale"
+       role="alert">This skill is no longer required. Choose another step from the updated path.</p>
   {% endif %}
-  <ol class="learning-path-list">
-    {% for step in learning_path.steps %}
-    <li class="learning-path-step" data-status="{{ step.status.value }}">
-      <h3>{{ step.skill.name }}</h3>
-      <span class="step-status">{{ step.status.value }}</span>
-    </li>
-    {% endfor %}
-  </ol>
+  {% if completed_skill %}
+    <p class="path-success message" role="status">{{ completed_skill }} marked complete.</p>
+  {% endif %}
+  <div class="panel path-steps">
+    <div class="section-heading">
+      <h2 id="learning-path-heading">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17" />
+        </svg>
+        Learning path
+      </h2>
+      <span class="path-count">{{ learning_path.completed_count }} / {{ learning_path.steps|length }} completed</span>
+    </div>
+    {% if learning_path.is_empty %}
+      <p class="learning-path-empty muted">No goal requirements are selected yet.</p>
+      <a href="{% if full_path %}{{ url_for('dashboard').path }}{% endif %}#goal-skill-search">Search skills to add a requirement</a>
+    {% else %}
+      {% if learning_path.is_complete %}
+        <p class="learning-path-complete muted" role="status">All requirements complete.</p>
+      {% endif %}
+      {% set start = 0 if full_path else learning_path.preview_start %}
+      <ol class="learning-path-list" start="{{ start + 1 }}">
+        {% for step in (learning_path.steps if full_path else learning_path.preview_steps) %}
+          <li data-number="{{ start + loop.index }}"
+              class="learning-path-step item-row"
+              data-status="{{ step.status.value }}">
+            <h3>{{ step.skill.name }}</h3>
+            <span class="step-status badge{% if step.status.value in ('Active', 'Completed') %} badge-positive{% endif %}">{{ step.status.value }}</span>
+            {% if step.status.value != "Completed" %}
+              {% set complete_url = url_for('complete_requirement', skill_id=step.skill.id).path %}
+              <form method="post"
+                    action="{{ complete_url }}"
+                    hx-post="{{ complete_url }}"
+                    hx-target="#learning-path"
+                    hx-swap="outerHTML">
+                {% if full_path %}<input type="hidden" name="full_path" value="true" />{% endif %}
+                <button type="submit"
+                        class="button-secondary"
+                        aria-label="Mark complete: {{ step.skill.name }}">Mark complete</button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    {% endif %}
+    {% if not full_path %}
+      <a class="full-path-link"
+         href="{{ url_for('learning_path').path }}"
+         hx-boost="true"
+         hx-target="#workspace"
+         hx-swap="outerHTML show:window:top">View full learning path <span aria-hidden="true">→</span></a>
+    {% endif %}
+  </div>
+  {% if full_path and not learning_path.is_empty %}
+    {% set active = learning_path.active_step %}
+    <div class="path-summary">
+      {% if active %}
+        <div class="panel">
+          <p class="eyebrow">Next recommended skill</p>
+          <h2>{{ active.skill.name }}</h2>
+        </div>
+      {% endif %}
+      <div class="panel">
+        <h2>Path progress</h2>
+        <progress aria-label="Skills completed"
+                  max="{{ learning_path.steps|length }}"
+                  value="{{ learning_path.completed_count }}"></progress>
+        <dl>
+          <div class="item-row">
+            <dt>Completed</dt>
+            <dd>
+              {{ learning_path.completed_count }}
+            </dd>
+          </div>
+          <div class="item-row">
+            <dt>Active</dt>
+            <dd>
+              {{ 1 if active else 0 }}
+            </dd>
+          </div>
+          <div class="item-row">
+            <dt>Pending</dt>
+            <dd>
+              {{ learning_path.pending_count }}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
   {% endif %}
 </section>

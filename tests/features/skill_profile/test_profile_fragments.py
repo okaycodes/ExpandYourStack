@@ -61,6 +61,7 @@ def test_htmx_goal_change_fallback_notice_reaches_requirement_fragment(
         requirements = client.get("/goal/requirements", params={"notice": notice})
 
     assert "No catalog skills matched this goal" in notice
+    assert "No catalog skills matched this goal" in updated.text
     assert "No catalog skills matched this goal" in requirements.text
 
 
@@ -83,3 +84,20 @@ def test_profile_skill_actions_return_profile_fragment_and_notify_siblings(
         assert 'id="profile"' in response.text
         assert 'id="goal-requirements"' not in response.text
         assert 'id="learning-path"' not in response.text
+
+
+def test_profile_forms_return_to_the_editor_with_feedback(tmp_path) -> None:
+    with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
+        added = client.post("/profile/skills", data={"skill_id": "75"})
+        removed = client.post("/profile/skills/75")
+        saved = client.post(
+            "/profile", data={"goal": "Build a task-tracker REST API with Python/FastAPI"}
+        )
+
+    for response in (added, removed, saved):
+        assert [redirect.status_code for redirect in response.history] == [303]
+        assert response.url.path == "/profile"
+        assert 'role="status"' in response.text
+        assert "My Skill Profile" in response.text
+    assert 'action="/profile/skills/75"' in added.text
+    assert "No skills yet" in saved.text

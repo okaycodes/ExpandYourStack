@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% set title = "Learning Path" %}
+{% block content %}
+  <header>
+    <p class="eyebrow">Learning path</p>
+    <h1>Your learning path</h1>
+    <p>Follow the recommended order or complete any skill you already know.</p>
+  </header>
+  {% include "progress/learning_path.html" %}
+{% endblock %}

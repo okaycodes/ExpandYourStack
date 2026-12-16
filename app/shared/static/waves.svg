@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 260" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="mint" x1="1" y1="0" x2=".65" y2="1">
+      <stop stop-color="#cce9e4"/>
+      <stop offset="1" stop-color="#e5f5f0" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#mint)" opacity=".45" d="M120 200C450 100 350 -45 470 20S600 20 700 40V260H120Z"/>
+  <path fill="url(#mint)" d="M0 125C250 80 220 -30 335 40S445 105 535 55 645 -5 700 0V260H0Z"/>
+</svg>

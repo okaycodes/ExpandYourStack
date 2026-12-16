@@ -1,0 +1,7 @@
+{
+  "recommendations": [
+    "monosans.djlint",
+    "esbenp.prettier-vscode",
+    "ms-python.python"
+  ]
+}

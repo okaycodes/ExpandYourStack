@@ -14,9 +14,18 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "djlint>=1.54.8",
     "httpx2>=2.18.1",
     "pytest>=9.2.0",
 ]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+
+[tool.djlint]
+profile = "jinja"
+indent = 2
+max_line_length = 100
+max_attribute_length = 80
+format_css = true
+format_js = true

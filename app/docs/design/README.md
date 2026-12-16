@@ -19,9 +19,13 @@ This guide governs visual design and interaction conventions for BeyondStack. Se
 
 ## Design references
 
-| Reference                      | Scope                                 |
-| ------------------------------ | ------------------------------------- |
-| [dashboard.png](dashboard.png) | Dashboard layout and visual hierarchy |
+| Reference                                        | Scope                                                                               |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| [dashboard.png](dashboard.png)                   | Dashboard layout, goal overview, progress metrics and visual hierarchy              |
+| [profile.png](profile.png)                       | Skill profile management, proficiency levels and years of experience                |
+| [learning-path.png](learning-path.png)           | Prerequisite-first learning roadmap, skill completion states and progress tracking  |
+| [skill-gap-analysis.png](skill-gap-analysis.png) | Interactive skill graph, prerequisite relationships and goal requirement management |
+| [learning-coach.png](learning-coach.png)         | Personalised AI practice challenges, learning guidance and local fallback states    |
 
 ## Dashboard composition
 
@@ -37,7 +41,27 @@ This guide governs visual design and interaction conventions for BeyondStack. Se
 - Omit skill descriptions throughout, including the active learning step and graph details.
 - Draw prerequisite arrows only for relationships in [skills.json](../../../skills.json). For example, Docker has no prerequisite in the catalog.
 - Calculate skill counts and progress from the current profile and goal requirements. The example figures in the mockup illustrate one learner's progress.
-- In Step 5, show the coach preview for the active step. Challenge generation, difficulty, duration and offline fallback belong to Step 6 of the [build plan](../../../BUILD_PLAN.md).
+- In Step 5, show the coach preview for the active step. Challenge generation, difficulty, duration and offline fallback belong to Step 7 of the [build plan](../../../BUILD_PLAN.md).
+
+## My Profile
+
+Follow [profile.png](profile.png) for the My Skill Profile heading, four summary cards and Your Skills table. Keep the shared shell and omit the avatar, notification bell and settings.
+
+- Calculate Total skills, Intermediate+, Basic level and Avg. experience across all held skills. Show average experience in years to one decimal place, including zero-year entries. Keep all four cards visible for an empty profile, with three zero counts, an em dash for the average and a prompt to add the first skill.
+- Use Skill, Proficiency Level, Years of Experience and Actions as the table columns. Keep the existing catalog ID order. Show coloured proficiency badges and pencil and trash actions. Omit individual skill icons, per-skill progress, table search and sorting controls.
+- Add Skill opens a modal with a searchable catalog of unheld skills. Default proficiency to Basic and experience to zero years.
+- Edit opens a prefilled modal with the skill name read-only. Save proficiency and years of experience for that skill independently. Replace the bulk Save profile control.
+- Confirm removal by name. Explain the impact on the path and progress for a direct requirement or derived prerequisite. Use a simple confirmation for an unrelated skill.
+- Follow the Edit goal dialog pattern. Cancel and Escape discard unsaved changes. Show pending and success feedback, preserve input for retry and refresh the summary cards and table together after a successful save.
+- On narrow screens, arrange summary cards in two columns and stack each row's labelled fields and actions without horizontal scrolling.
+- Keep Edit goal exclusively on Dashboard. This supersedes the inline My Profile goal editor from dashboard ticket 01. Goals owns saved goal records; skill profile retains learner skills and the active-goal reference (D19).
+
+## Goals
+
+- Use the shared sidebar and shell for Goals. Show saved goal descriptions and identify the active goal.
+- Add goal opens a dialog with a free-text goal, Save and Cancel. Explain that the new goal becomes active and earlier goals are kept. Retain Dashboard's Edit goal entry point with the same explanation.
+- Unchanged saves preserve the current goal. Invalid or failed submissions keep drafts available for retry. Cancel and Escape discard unsaved input. Use pending, success and error feedback and the existing responsive controls.
+- Unmatched goals start with empty requirements and a notice linking to manual skill search. Inactive saved goals offer Make active with pending, success and retry feedback. Activation restores saved requirements and preserves profile skills. Inactive goals offer Delete with a named confirmation warning that the path and related history will be permanently removed. Cancel and Escape dismiss without changes; the active goal has no Delete control. Show pending, success and recoverable failure feedback.
 
 ## Implementation guidance
 
@@ -48,3 +72,10 @@ Apply the approved exceptions above. Raise any additional conflict with the [dom
 Use the existing Jinja, HTMX and CSS stack. Preserve feature ownership and avoid introducing unnecessary dependencies.
 
 Update this documentation when a design decision is approved or changed.
+
+## CSS ownership
+
+- Keep tokens, resets and typography in shared `base.css`, reusable controls, cards, badges and feedback in `components.css`, and navigation and page layout in `layout.css`.
+- Keep feature selectors and responsive overrides in that feature's `static/css/` directory. Dashboard owns the arrangement of panels. Each panel's feature owns its contents.
+- Use shared component classes for recurring patterns. Scope feature overrides to the component they style.
+- Register new feature assets explicitly and link the stylesheet in the shared page head after shared styles. HTMX swaps reuse the loaded styles. Check both direct visits and navigation at desktop and narrow widths.

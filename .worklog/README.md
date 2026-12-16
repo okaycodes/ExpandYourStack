@@ -10,26 +10,11 @@ Every decision must be traceable in your commits. Follow these three rules:
 
 1. **Give each decision an ID**: `D1`, `D2`, `D3`, and so on, in the order you make them.
 2. **Log it when you make it.** Add the entry to this file in the same commit as the first code that carries the decision out, or in an earlier commit. Don't write the log at the end.
-3. **Tag every commit that carries the decision out** with a trailer on the last line of the commit message:
-
-   ```
-   Add retry wrapper for outbound HTTP calls
-
-   Decision: D4
-   ```
-
-   A commit that carries out more than one decision gets one trailer line per decision.
+3. **Tag every implementation commit** with one trailer per decision at the end of the message, e.g. `Decision: D4`.
 
 Don't squash, rebase or force-push your history, because that removes the link between this log and your code.
 
-Check your links before you submit:
-
-```
-git log --grep="Decision: D4" --oneline
-git log --oneline -- .worklog/README.md
-```
-
-The first command should list the commits for that decision. The second should show this file growing over the five days, not appearing in one commit at the end.
+Before submission, check trailers with `git log --grep="Decision: D4" --oneline` and decision history with `git log --oneline -- .worklog/README.md`.
 
 ## About your build
 
@@ -45,7 +30,7 @@ The first command should list the commits for that decision. The second should s
 
 ### D1. Format the Markdown with VS Code Prettier
 
-- **When:** day 1
+- **When:** 2026-12-12 (day 1)
 - **Area:** documentation and tooling
 - **Context:** I wanted the supplied Markdown files to use consistent table and list formatting.
 - **Options considered:** keep the supplied formatting; run my VS Code Prettier formatter on the Markdown files.
@@ -57,19 +42,19 @@ The first command should list the commits for that decision. The second should s
 
 ### D2. Use a Python-first web stack with OpenAI for the agent feature
 
-- **When:** day 2
+- **When:** 2026-12-13 (day 2)
 - **Area:** architecture, interface, and agent setup
 - **Context:** Python was the assigned build stack, and I wanted a visual UI for the five required capabilities plus an LLM feature, without making TypeScript the main implementation language.
 - **Options considered:** use FastAPI with a separate React Native or Flutter client; use FastAPI with server-rendered Jinja templates, HTMX interactions, and CSS; use a Python UI framework. For the agent, use a local-only helper or call OpenAI.
 - **Choice:** use Python 3.12 and FastAPI for application logic, Jinja for HTML, HTMX for browser interactions, CSS for styling, and OpenAI's API for the agent feature.
 - **Why:** this keeps the application and UI centered on the assigned Python stack while still providing a visual experience; OpenAI enables a contextual LLM feature. The trade-offs are server-rendered UI constraints and requiring an API key/network for live agent responses, so the app also needs a failure fallback.
 - **Agent's role:** the agent compared UI approaches and explained the options. I kept FastAPI, chose Jinja/HTMX/CSS over a TypeScript frontend, and selected OpenAI as the LLM provider.
-- **Commits:** `107576d` (plan records the stack), `71c39b2` (local HTMX asset); both predate this entry and have no decision trailer. The OpenAI integration is not implemented yet.
+- **Commits:** `107576d` (stack plan), `71c39b2` (local HTMX), `7cefe3d` (FastAPI/Jinja shell), `26043ce` (OpenAI Responses API for goal-skill suggestions). None has a `Decision: D2` trailer; `26043ce` has D8 and D10 trailers. Practice challenge generation remains unimplemented.
 - **Looking back:** this is the right scope for the deadline. Keep the deterministic product logic in Python and add the OpenAI call with a tested fallback before considering a Kotlin extension.
 
 ### D3. Plan the build and establish a project-managed Python environment
 
-- **When:** day 2
+- **When:** 2026-12-13 (day 2)
 - **Area:** planning and tooling
 - **Context:** I had a target to complete the project during the weekend and I wanted to turn the requirements into an ordered build and isolate the app's dependencies. The available Python was 3.9.6, below the current OpenAI SDK's supported version.
 - **Options considered:** start coding with the available interpreter and plan as I go; define a timeboxed build plan and use uv-managed Python 3.12 with a project `.venv`.
@@ -81,7 +66,7 @@ The first command should list the commits for that decision. The second should s
 
 ### D4. Use a documented feature workflow with Matt Pocock's skills and TDD
 
-- **When:** day 2
+- **When:** 2026-12-13 (day 2)
 - **Area:** development process and agent guidance
 - **Context:** I wanted to build the application while learning Python and make the AI engineering process visible and repeatable.
 - **Options considered:** implement features directly from the build plan; use a consistent workflow that clarifies each feature, defines test seams, breaks work into vertical slices, and implements behavior test-first.
@@ -93,18 +78,18 @@ The first command should list the commits for that decision. The second should s
 
 ### D5. Use SQLAlchemy and Alembic for SQLite persistence
 
-- **When:** day 2
+- **When:** 2026-12-13 (day 2)
 - **Area:** database architecture
 - **Context:** the build plan called for direct `sqlite3` access, while the architecture specified SQLAlchemy and Alembic. The project needs one consistent persistence approach and a defined local database location.
 - **Options considered:** use Python's built-in `sqlite3` directly with hand-managed schema changes; use SQLAlchemy for database access and Alembic for versioned schema migrations.
 - **Choice:** use SQLAlchemy 2.x and Alembic with SQLite, storing the local database at `instance/app.db` and ignoring the database file in Git.
 - **Why:** SQLAlchemy provides the agreed database access layer, while Alembic provides explicit, repeatable schema migrations. The trade-off is learning and maintaining those tools rather than issuing SQL directly through `sqlite3`.
 - **Agent's role:** the agent explained the distinction and updated the architecture and build plan to match my choice.
-- **Commits:** `35b2fd3` (architecture, build plan, `.gitignore`, and this entry; no `Decision: D5` trailer); `8d4ce1c` (SQLAlchemy models and Alembic migration; no `Decision: D5` trailer).
+- **Commits:** `35b2fd3` (architecture and persistence decision), `1233b15` (SQLAlchemy dependency), `7cefe3d` (SQLite engine), `8d4ce1c` (ORM models and Alembic migration). None has a `Decision: D5` trailer.
 
 ### D6. Make application health depend on SQLite readiness
 
-- **When:** day 2
+- **When:** 2026-12-13 (day 2)
 - **Area:** application behavior and operations
 - **Context:** the initial app shell needs a health endpoint, and a successful response should indicate that the app can use its configured database.
 - **Options considered:** report only that the web process is running; include a SQLite connectivity check in readiness.
@@ -115,7 +100,7 @@ The first command should list the commits for that decision. The second should s
 
 ### D7. Use skill graph relationships as prerequisites
 
-- **When:** day 3
+- **When:** 2026-12-14 (day 3)
 - **Area:** domain model and learning-path behavior
 - **Context:** the project needs a deterministic way to derive prerequisite skills for a goal. The supplied graph connects skills through parent-child relationships, while the build plan previously said not to assume every parent was a prerequisite.
 - **Options considered:** treat graph links as taxonomy only and maintain prerequisite rules separately; use graph parent-child relationships as the prerequisite source.
@@ -126,7 +111,7 @@ The first command should list the commits for that decision. The second should s
 
 ### D8. Keep feature-owned behavior in feature modules
 
-- **When:** 2026-12-14
+- **When:** 2026-12-14 (day 3)
 - **Area:** feature boundaries and application composition
 - **Context:** the `/health` route was declared in `app/main.py`, and the skill graph was placed in a proposed `app/domain/` layer. Both health behavior and skill taxonomy/prerequisite rules have clear feature owners under the feature-first architecture.
 - **Options considered:** keep health routing in `main.py` and graph logic in a generic domain/shared module; move health routing to `health` and graph logic to a named `skill_catalog` feature, while retaining app composition in `main.py`.
@@ -137,7 +122,7 @@ The first command should list the commits for that decision. The second should s
 
 ### D9. Give learner profile actions separate routes and typed skill entries
 
-- **When:** 2026-12-14
+- **When:** 2026-12-14 (day 3)
 - **Area:** profile API and service boundaries
 - **Context:** one profile update handler handled saving, adding, and removing skills. It also kept each skill's ID, proficiency, and experience in parallel lists and converted service validation errors into HTTP responses.
 - **Options considered:** keep the combined form handler and move its branches into helpers; give save, add, and remove separate routes, parse skill entries into a typed schema, and keep catalog checks in the profile service.
@@ -148,7 +133,7 @@ The first command should list the commits for that decision. The second should s
 
 ### D10. Use the agent to suggest editable goal skills
 
-- **When:** 2026-12-14
+- **When:** 2026-12-14 (day 3)
 - **Area:** gap analysis and agent behavior
 - **Context:** the learner's free-text goal can change, while the supplied skill graph contains taxonomy and prerequisites but no goal-to-skill mappings.
 - **Options considered:** maintain only curated goal mappings; infer skills from free text with an LLM and allow edits; let an LLM author both requirements and gap state.
@@ -159,7 +144,7 @@ The first command should list the commits for that decision. The second should s
 
 ### D11. Deliver the completion action with gap analysis
 
-- **When:** 2026-12-14
+- **When:** 2026-12-14 (day 3)
 - **Area:** feature scope and learner progress
 - **Context:** the initial plan placed marking a learning step complete in Step 4, after graph-backed gaps in Step 3.
 - **Options considered:** keep completion in Step 4; move the completion action into Step 3 alongside the requirement graph and held-skill state.
@@ -170,7 +155,7 @@ The first command should list the commits for that decision. The second should s
 
 ### D12. Keep learner-profile identity in skill profile
 
-- **When:** 2026-12-15
+- **When:** 2026-12-15 (day 4)
 - **Area:** feature boundaries and service interfaces
 - **Context:** gap analysis used a hardcoded demo learner profile ID even though skill profile owns the learner record. This duplicated identity and coupled gap analysis to one database value.
 - **Options considered:** keep the ID in gap analysis; move it to a shared constant; expose the persisted profile ID through skill profile's public service and view.
@@ -181,7 +166,7 @@ The first command should list the commits for that decision. The second should s
 
 ### D13. Derive the learning path and next step from current requirements
 
-- **When:** 2026-12-15
+- **When:** 2026-12-15 (day 4)
 - **Area:** learning paths and progress
 - **Context:** Step 4 needs a stable order and visible step states while goal requirements and profile skills can change.
 - **Options considered:** persist a separate progress state for path steps; derive the current path and completion from the existing requirements and learner profile.
@@ -189,11 +174,64 @@ The first command should list the commits for that decision. The second should s
 - **Why:** the skill profile remains the source of held state, while deterministic path generation recalculates naturally when requirements or profile skills change. This avoids a second progress record that could drift from the profile.
 - **Agent's role:** the owner confirmed path ordering, statuses, interaction placement, and partial-update behavior; the agent checked them against `ARCHITECTURE.md` and the current implementation.
 - **Change to D10:** the Step 4 spec added Automation Testing as the eighth direct skill for fresh seeds and exact-demo fallback so the path covers testing. QA comes from the graph. Preserve existing saved requirements. This clarification was added to the log during closeout.
-- **Commits:** `ae99355` (spec and D13), `3d7c0a1` (demo seed and fallback), `690cc33` (ordering and progress), `323ce13` (dashboard updates). The implementation commits lack `Decision: D13` trailers. History is unchanged.
+- **Commits:** `ae99355` (spec and D13), `3d7c0a1` (demo seed and fallback), `690cc33` (ordering and progress), `323ce13` (dashboard updates), `04aab66` (Step 4 integration, regression coverage and closeout). None has a `Decision: D13` trailer.
 
 ### D14. Split BeyondStack into five linked views
-- **When:** 2026-12-15. **Area:** dashboard navigation and scope.
+
+- **When:** 2026-12-15 (day 4)
+- **Area:** dashboard navigation and scope.
 - **Choice:** the owner chose a shared shell with five addressable views over a single editing page. Keep the overview readable and give profile, path, graph and coach room for detail.
 - **Trade-off:** detailed edits take an extra navigation step. Extend D13 by offering completion from both the path and graph through the same profile update. Graph selection is temporary and leaves the active step unchanged. Practice generation stays in Step 6.
-- **Agent's role:** compared the reference with the app and proposed the split. **Commits:** pending implementation.
-D1–D3 were logged after implementation. Existing history is preserved.
+- **Agent's role:** compared the reference with the app and proposed the split.
+- **Commits:** `471874a` (Dashboard/My Profile navigation; includes `Decision: D14`), `0b4af66` (Learning Path view and completion), `e0dd01d` (Skill Gap Analysis view), `0e3217d` (graph selection), `a30ee70` (AI Learning Coach view). The latter four lack `Decision: D14` trailers.
+
+### D15. Give the dashboard ownership of the overview
+
+- **When:** 2026-12-15 (day 4).
+- **Area:** feature boundaries.
+- **Choice:** move the home route, overview template and composition into dashboard. Use public profile, gap analysis and progress services. Keep the shell shared.
+- **Why:** keeping the overview in skill profile couples profile editing to every dashboard panel. A dedicated feature adds a small module and keeps each domain rule with its owner.
+- **Agent's role:** proposed the extraction after the owner identified the missing ticket. The owner approved it before live metrics.
+- **Commits:** `64041bc` (dashboard extraction), `8701ce8` (live metrics through dashboard composition). Neither has a `Decision: D15` trailer.
+
+### D16. Keep feature styles with their templates
+
+- **When:** 2026-12-15 (day 4)
+- **Area:** presentation and static assets.
+- **Choice:** split the global stylesheet into shared foundations, components and layout plus feature-owned CSS. Load them together on each full page.
+- **Why:** the extra initial requests keep HTMX swaps styled without a bundler or client-side stylesheet loading. Feature changes can stay local.
+- **Agent's role:** the owner proposed colocation and approved the split suggested by the agent.
+- **Commits:** `7388452` (specification, architecture and D16), `259e9eb` (shared/feature CSS split and asset loading). Neither has a `Decision: D16` trailer.
+- **Looking back:** Following the feature folder structure, colocating CSS is the better approach even if we expected very little styling
+
+### D17. Format Jinja templates with djLint
+
+- **When:** 2026-12-15 (day 4)
+- **Area:** development tooling.
+- **Choice:** use djLint’s Jinja profile with two-space indentation for HTML on save in VS Code. Keep Prettier for standalone CSS and JavaScript.
+- **Why:** Prettier’s HTML formatter rewrote a Jinja comparison and broke the dashboard. A template-aware formatter adds a development dependency but avoids maintaining individual formatting exceptions.
+- **Agent's role:** the owner added and configured djLint. The agent verified the settings and recorded the decision.
+- **Commits:** `0e74a67` (djLint dependency, Jinja configuration, editor settings and D17). No `Decision: D17` trailer.
+- **Looking back:** Jinja Formatting should have been configured alongside prettier from the start
+
+### D18. Manage profile skills individually
+
+- **When:** 2026-12-16 (day 5)
+- **Area:** My Profile.
+- **Choice:** use a responsive skills table, live profile summaries and individual add, edit and removal dialogs. Keep goal editing on Dashboard. Limit search to the Add Skill catalog picker and omit sorting controls.
+- **Why:** individual saves protect unrelated entries. The mockup’s per-skill percentages have no basis in the held-skill model. Goal progress remains based on exact skill membership.
+- **Agent's role:** compared the mockup with the domain rules. The owner approved the design with table search and sorting excluded.
+- **Commits:** `b6f06cc` (profile specification and design), `b7f52ce` (individual skill editing, summaries, table and dialogs), `c5c6c8c` (D18 worklog entry). None has a `Decision: D18` trailer.
+- **Looking back:** The approach to manage Skill individually in it's own page offers the better user experience.
+
+### D19. Establish persisted goals and learning paths before practice history
+
+- **When:** 2026-12-16 (day 5)
+- **Area:** goal management, persistence and delivery order.
+- **Context:** Retaining generated challenges per step requires durable path context beyond the current mutable profile goal.
+- **Options considered:** Save goal text on each path; introduce owned goals and an active-goal reference on the profile; keep a single mutable goal.
+- **Choice:** Add goal management as Step 6 before coaching in Step 7. Goals own paths; the learner profile selects an active goal. A changed goal creates a new goal and path and preserves the previous goal. Provide a Goals sidebar view to list, add and activate goals. Only inactive goals can be deleted, cascading through requirements, paths, steps and future challenges/tasks. Goals owns lifecycle; learning_paths owns path/step persistence. Saved-goal activation reuses requirements without an LLM call and recalculates completion from current held skills. New goals use existing suggestions/fallbacks, saving an empty set with a notice if no skills match. Retain and reuse removed step identities. Migrate existing data; verify public HTTP/HTMX behavior and migration with isolated SQLite/fake providers; UI checks are manual.
+- **Why:** Stable goal and step identities support retained challenge history and revisiting earlier goals. This expands scope and requires a migration and architecture update; estimate after specification.
+- **Agent's role:** Explained current tables and proposed relationships. The owner requested goal normalization and a separate prerequisite feature. The owner confirmed ownership, inactive-only cascading deletion, saved-goal activation, requirement initialization, step retention, migration and public test seams. This extends D10/D11’s single-goal scope and D13’s derived-only path storage; ordering and profile-backed completion remain unchanged.
+- **Commits:** `210dd89` (ticket 01 migration and list), `0cd0c39` (ticket 02 creation). `4a8f449` (ticket 03 activation). `95f61d5` (ticket 04 path/step identities). All five implementation tickets are complete; ticket 05 deletion is implemented and reviewed, with 178 tests passing before its final CSS-only correction and four deletion tests passing afterward. Ticket 05 remains uncommitted and needs a `Decision: D19` trailer when committed. Manual UI verification remains pending.
+- **Looking back:** Goal Should have been persisted from the get-go

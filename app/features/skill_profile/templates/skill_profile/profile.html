@@ -1,94 +1,81 @@
-<section
-  id="profile"
-  class="profile-panel"
-  aria-labelledby="profile-heading"
-  hx-get="{{ url_for('profile_fragment').path }}"
-  hx-trigger="progressChanged from:body"
-  hx-swap="outerHTML"
->
-  <div class="profile-intro">
-    <p class="eyebrow">Your learning workspace</p>
-    <h1 id="profile-heading">Your profile</h1>
-  </div>
-  <form
-    method="post"
-    action="{{ url_for('update_profile_form').path }}"
-    class="profile-editor"
-    hx-put="{{ url_for('update_profile').path }}"
-    hx-target="#profile"
-    hx-select="#profile"
-    hx-swap="outerHTML"
-  >
-    <label for="goal">Learning goal</label>
-    <textarea id="goal" name="goal" rows="3">{{ profile.goal }}</textarea>
-    <section class="profile-skills" aria-labelledby="skills-heading">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Starting point</p>
-          <h2 id="skills-heading">Your skills</h2>
-        </div>
-        <span class="skill-count">{{ profile.skills | length }} skills</span>
+<section id="profile"
+         aria-labelledby="profile-heading"
+         data-retry="{{ open_dialog or '' }}"
+         hx-get="{{ url_for('my_profile').path }}"
+         hx-replace-url="{{ url_for('my_profile').path }}"
+         hx-trigger="progressChanged from:body"
+         hx-target="#profile"
+         hx-swap="outerHTML">
+  {% if notice %}
+    <p role="status" tabindex="-1" class="message">{{ notice }}</p>
+  {% endif %}
+  {% if error %}
+    <p role="alert" class="message-error">{{ error }}</p>
+  {% endif %}
+  {% include "skill_profile/summary.html" %}
+  <section class="profile-skills panel" aria-labelledby="skills-heading">
+    <div class="section-heading">
+      <div>
+        <h2 id="skills-heading">Your Skills</h2>
+        <p>The technical skills in your current profile.</p>
       </div>
-      <div class="skill-grid">
-        {% for item in profile.skills %}
-        <article class="skill-card">
-          <div class="skill-card-heading">
-            <h3>{{ item.skill.name }}</h3>
-            <button
-              type="button"
-              hx-delete="{{ url_for('remove_skill', skill_id=item.skill.id).path }}"
-              hx-target="#profile"
-              hx-select="#profile"
-              hx-swap="outerHTML"
-            >
-              Remove
-            </button>
-          </div>
-          <input type="hidden" name="skill_ids" value="{{ item.skill.id }}" />
-          <label for="proficiency-{{ item.skill.id }}">Proficiency</label>
-          <select
-            id="proficiency-{{ item.skill.id }}"
-            name="proficiency_levels"
-          >
-            {% for level in proficiency_levels %}
-            <!-- prettier-ignore -->
-            <option value="{{ level.value }}" {% if level.value == item.proficiency_level %}selected{% endif %}>{{ level.value }}</option>
-            {% endfor %}
-          </select>
-          <label for="experience-{{ item.skill.id }}"
-            >Years of experience</label
-          >
-          <input
-            id="experience-{{ item.skill.id }}"
-            type="number"
-            name="years_experience"
-            min="0"
-            step="1"
-            value="{{ item.years_experience }}"
-          />
-        </article>
-        {% endfor %}
-      </div>
-    </section>
-    <button type="submit">Save profile</button>
-  </form>
-  <form
-    method="post"
-    action="{{ url_for('add_skill').path }}"
-    class="add-skill-control"
-    hx-post="{{ url_for('add_skill').path }}"
-    hx-target="#profile"
-    hx-select="#profile"
-    hx-swap="outerHTML"
-  >
-    <label for="add-skill">Add a skill</label>
-    <select id="add-skill" name="skill_id">
-      {% set profile_skill_ids = profile.skills | map(attribute="skill.id") |
-      list %} {% for skill in catalog_skills %} {% if skill.id not in
-      profile_skill_ids %}
-      <option value="{{ skill.id }}">{{ skill.name }}</option>
-      {% endif %} {% endfor %}
-    </select>
-    <button type="submit">Add skill</button>
-  </form>
+      {% if catalog_skills %}
+        <button type="button" aria-haspopup="dialog" aria-controls="add-skill">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+          Add Skill
+        </button>
+      {% else %}
+        <p class="muted">All catalog skills added.</p>
+      {% endif %}
+    </div>
+    {% if profile.skills %}
+      <table aria-labelledby="skills-heading">
+        <thead>
+          <tr>
+            <th scope="col">Skill</th>
+            <th scope="col">Proficiency Level</th>
+            <th scope="col">Years of Experience</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in profile.skills %}
+            <tr>
+              <th scope="row" data-label="Skill">{{ item.skill.name }}</th>
+              <td data-label="Proficiency Level">
+                <span class="badge {{ 'badge-positive' if item.proficiency_level == 'Intermediate' else 'level-' ~ item.proficiency_level | lower }}">{{ item.proficiency_level }}</span>
+              </td>
+              <td data-label="Years of Experience">{{ item.years_experience }} {{ "year" if item.years_experience == 1 else "years" }}</td>
+              <td data-label="Actions">
+                <div class="profile-actions">
+                  <button type="button"
+                          aria-haspopup="dialog"
+                          aria-controls="edit-{{ item.skill.id }}"
+                          aria-label="Edit {{ item.skill.name }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m3 21 5-1L22 6l-4-4L4 16zM15 5l4 4" />
+                    </svg>
+                  </button>
+                  <button type="button"
+                          aria-haspopup="dialog"
+                          aria-controls="remove-{{ item.skill.id }}"
+                          aria-label="Remove {{ item.skill.name }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15m-9 4v7m4-7v7" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No skills yet. Add your first skill from the catalog.</p>
+    {% endif %}
+  </section>
+  {% include "skill_profile/skill_dialogs.html" %}
+  <script src="{{ url_for('skill_profile_static', path='/js/profile.js').path }}"></script>
 </section>

@@ -1,0 +1,88 @@
+{% macro fields(key, item=none) %}
+  {% set retry = open_dialog == ("edit-" ~ key if item else "add-skill") %}
+  {% set level_value = item.proficiency_level if item else "Basic" %}
+  {% if retry and draft.proficiency in proficiency_levels %}
+    {% set level_value = draft.proficiency %}
+  {% endif %}
+  {% set years = item.years_experience if item else 0 %}
+  <label for="proficiency-{{ key }}">Proficiency Level</label>
+  <select id="proficiency-{{ key }}" name="proficiency" required>
+    {% for level in proficiency_levels %}
+      <option value="{{ level.value }}"
+              {% if level.value == level_value %}selected{% endif %}>{{ level.value }}</option>
+    {% endfor %}
+  </select>
+  <label for="experience-{{ key }}">Years of Experience</label>
+  <input id="experience-{{ key }}"
+         name="years_experience"
+         type="number"
+         min="0"
+         step="1"
+         required
+         value="{{ draft.years_experience if retry else years }}">
+{% endmacro %}
+{% macro actions(removing=false) %}
+  <p role="alert" class="message-error" hidden></p>
+  <p class="pending message"
+     role="status">{{ "Removing skill…" if removing else "Saving changes…" }}</p>
+  <div class="item-row">
+    <button type="button"
+            class="button-secondary"
+            onclick="this.closest('dialog').close()">Cancel</button>
+    <button type="submit">{{ "Remove" if removing else "Save" }}</button>
+  </div>
+{% endmacro %}
+{% if catalog_skills %}
+  <dialog id="add-skill" class="panel" aria-labelledby="add-title">
+    <form method="post"
+          action="{{ url_for('add_skill').path }}"
+          hx-post="{{ url_for('add_skill').path }}"
+          hx-disabled-elt="find fieldset">
+      <fieldset class="form-stack">
+        <h2 id="add-title">Add Skill</h2>
+        <label for="catalog-search">Search skills</label>
+        <input id="catalog-search" type="search" aria-controls="catalog-picker" autofocus>
+        <label for="catalog-picker">Skill</label>
+        <select id="catalog-picker" name="skill_id" required>
+          <option value="">Choose a catalog skill</option>
+          {% for skill in catalog_skills %}
+            <option value="{{ skill.id }}"{% if open_dialog == "add-skill" and draft.skill_id | string == skill.id | string %} selected{% endif %}>{{ skill.name }}</option>
+          {% endfor %}
+        </select>
+        {{ fields("new") }}
+        {{ actions() }}
+      </fieldset>
+    </form>
+  </dialog>
+{% endif %}
+{% for item in profile.skills %}
+  {% set key = item.skill.id %}
+  <dialog id="edit-{{ key }}" class="panel" aria-labelledby="edit-title-{{ key }}">
+    <form method="post"
+          action="{{ url_for('edit_skill_form', skill_id=key).path }}"
+          hx-put="{{ url_for('edit_skill', skill_id=key).path }}"
+          hx-disabled-elt="find fieldset">
+      <fieldset class="form-stack">
+        <h2 id="edit-title-{{ key }}">Edit Skill</h2>
+        <label for="skill-{{ key }}">Skill</label>
+        <input id="skill-{{ key }}" value="{{ item.skill.name }}" readonly>
+        {{ fields(key, item) }}
+        {{ actions() }}
+      </fieldset>
+    </form>
+  </dialog>
+  <dialog id="remove-{{ key }}" class="panel" aria-labelledby="remove-title-{{ key }}">
+    <form method="post"
+          action="{{ url_for('remove_skill_form', skill_id=key).path }}"
+          hx-delete="{{ url_for('remove_skill', skill_id=key).path }}"
+          hx-disabled-elt="find fieldset">
+      <fieldset class="form-stack">
+        <h2 id="remove-title-{{ key }}">Remove {{ item.skill.name }} from your profile?</h2>
+        {% if key in required_ids %}
+          <p>Your goal still requires this skill. Removing it will reduce your progress and reopen this step in your learning path.</p>
+        {% endif %}
+        {{ actions(true) }}
+      </fieldset>
+    </form>
+  </dialog>
+{% endfor %}

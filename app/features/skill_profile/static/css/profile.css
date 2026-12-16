@@ -1,0 +1,186 @@
+:is(#goal-dialog, #profile dialog) {
+  width: min(32rem, 94vw);
+  color: inherit;
+  background: white;
+}
+:is(#goal-dialog, #profile dialog)::backdrop {
+  background: #10244766;
+}
+:is(#goal-dialog, #profile dialog) .item-row {
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+}
+:is(#goal-dialog, #profile dialog)
+  form:not(.htmx-request, [aria-busy="true"])
+  .pending {
+  display: none;
+}
+
+.profile-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.625rem, 1.4vw, 1.25rem);
+  margin: 0 0 1.75rem;
+}
+
+.profile-summary .panel {
+  display: flex;
+  flex-direction: column-reverse;
+  position: relative;
+  justify-content: end;
+  padding: 4rem clamp(1rem, 2.5vw, 2.25rem) 1.25rem;
+  background: linear-gradient(135deg, #fffe, #f3fcf9e6);
+  border-color: #daeee9;
+}
+
+.profile-summary dd {
+  margin: 0 0 0.2rem;
+  font-size: clamp(1.65rem, 2.4vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+.profile-summary svg {
+  position: absolute;
+  top: 1.25rem;
+  width: 1.95rem;
+  height: 1.95rem;
+  color: var(--primary);
+}
+
+@media (max-width: 1000px) {
+  .profile-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .profile-summary .panel {
+    padding-inline: 0.75rem;
+    font-size: 0.9rem;
+  }
+}
+
+.profile-skills .section-heading {
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.profile-skills h2 {
+  font-size: 1.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.profile-skills .section-heading button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.profile-skills table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: left;
+}
+
+.profile-skills :is(th, td) {
+  padding: 0.65rem clamp(0.5rem, 1.35vw, 1.5rem);
+  border-bottom: 1px solid var(--border);
+}
+
+.profile-skills thead th {
+  background: #f1f4f8;
+  font-size: 0.86rem;
+  border: 0;
+}
+
+.profile-skills thead th:first-child {
+  border-top-left-radius: 0.65rem;
+}
+
+.profile-skills thead th:last-child {
+  border-top-right-radius: 0.65rem;
+  text-align: center;
+  width: 8rem;
+}
+
+.profile-skills .badge {
+  font-size: 0.85rem;
+  padding-inline: 0.85rem;
+}
+
+.profile-skills .level-advanced {
+  color: #174580;
+  background: #dfeeff;
+}
+
+.profile-skills .level-expert {
+  color: #583485;
+  background: #efe5ff;
+}
+
+.profile-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.profile-actions button {
+  color: #243b56;
+  background: transparent;
+  padding: 0.5rem;
+}
+
+.profile-actions button:hover {
+  background: var(--mint);
+}
+
+#profile fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#profile dialog [readonly] {
+  background: #f1f4f8;
+}
+
+#profile dialog[id^="remove-"] [type="submit"] {
+  background: #992e20;
+}
+
+@media (max-width: 900px) {
+  .profile-skills thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .profile-skills :is(table, tbody, tr) {
+    display: block;
+  }
+
+  .profile-skills tr {
+    padding-block: 0.65rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .profile-skills :is(th, td) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.45rem 0;
+    border: 0;
+  }
+
+  .profile-skills [data-label]::before {
+    content: attr(data-label);
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+}

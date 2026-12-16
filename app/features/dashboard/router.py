@@ -1,0 +1,42 @@
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import RedirectResponse, Response
+from sqlalchemy.orm import Session
+
+from app.core.database import get_database_session
+from app.core.htmx import is_htmx_request
+from app.core.templates import templates
+from app.features.dashboard.service import get_dashboard_view
+from app.features.dashboard.responses import render_dashboard
+from app.features.skill_catalog import SkillGraph, get_skill_graph
+
+router = APIRouter()
+
+
+@router.get("/", name="dashboard")
+def dashboard(
+    request: Request,
+    notice: str | None = None,
+    selected: int | None = None,
+    session: Session = Depends(get_database_session),
+    graph: SkillGraph = Depends(get_skill_graph),
+) -> Response:
+    return render_dashboard(request, session, graph, notice=notice, selected=selected)
+
+
+@router.get("/dashboard/overview", name="dashboard_overview")
+def dashboard_overview(
+    request: Request,
+    session: Session = Depends(get_database_session),
+    graph: SkillGraph = Depends(get_skill_graph),
+) -> Response:
+    headers = {"Vary": "HX-Request"}
+    if not is_htmx_request(request):
+        return RedirectResponse(url="/", status_code=303, headers=headers)
+
+    view = get_dashboard_view(session, graph)
+    return templates.TemplateResponse(
+        request=request,
+        name="dashboard/overview.html",
+        headers=headers,
+        context={"profile": view.profile, "metrics": view.metrics},
+    )

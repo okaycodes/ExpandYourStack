@@ -10,19 +10,22 @@ from app.core.database import (
     create_database_engine,
     create_session_factory,
 )
-from app.core.exceptions import register_exception_handlers
 from app.core.migrations import upgrade_database
+from app.exception_handlers import register_exception_handlers
 from app.features.agent import (
     GoalSkillSuggestionProvider,
     OpenAIGoalSkillSuggestionProvider,
 )
+from app.features.agent.router import router as agent_router
+from app.features.dashboard.router import router as dashboard_router
 from app.features.gap_analysis.router import router as gap_analysis_router
-from app.features.gap_analysis.service import ensure_demo_goal_requirements
+from app.features.gap_analysis.service import ensure_demo_goal_requirements, refresh_goal_skills_on_goal_change
+from app.features.goals.router import router as goals_router
 from app.features.health.router import router as health_router
 from app.features.progress.router import router as progress_router
 from app.features.skill_catalog import SkillGraph
 from app.features.skill_profile.router import router as skill_profile_router
-from app.features.skill_profile.service import ensure_demo_profile
+from app.features.skill_profile.service import activate_goal, ensure_demo_profile, get_learner_profile_view, save_goal_change
 
 APP_DIRECTORY = Path(__file__).parent
 DEFAULT_SKILL_CATALOG_PATH = Path(__file__).resolve().parents[1] / "skills.json"
@@ -39,10 +42,11 @@ def create_app(
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncGenerator[None, None]:
         try:
-            upgrade_database(engine)
+            upgrade_database(engine, skill_catalog_path)
             with application.state.session_factory() as session:
-                learner_profile_id = ensure_demo_profile(session, graph)
-                ensure_demo_goal_requirements(session, graph, learner_profile_id)
+                ensure_demo_profile(session, graph)
+                profile = get_learner_profile_view(session, graph)
+                ensure_demo_goal_requirements(session, graph, profile.active_goal_id)
             yield
         finally:
             engine.dispose()
@@ -57,14 +61,28 @@ def create_app(
         else goal_skill_suggestion_provider
     )
 
+    application.state.goal_profile_activator = activate_goal
+    application.state.goal_profile_reader = get_learner_profile_view
+    application.state.goal_profile_saver = save_goal_change
+    application.state.goal_requirements_initializer = refresh_goal_skills_on_goal_change
+
     register_exception_handlers(application)
 
+    for feature in ("dashboard", "skill_profile", "gap_analysis", "progress", "agent", "goals"):
+        application.mount(
+            f"/static/{feature}",
+            StaticFiles(directory=APP_DIRECTORY / "features" / feature / "static"),
+            name=f"{feature}_static",
+        )
     application.mount(
         "/static",
         StaticFiles(directory=APP_DIRECTORY / "shared" / "static"),
         name="static",
     )
+    application.include_router(goals_router)
     application.include_router(health_router)
+    application.include_router(agent_router)
+    application.include_router(dashboard_router)
     application.include_router(progress_router)
     application.include_router(gap_analysis_router)
     application.include_router(skill_profile_router)

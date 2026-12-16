@@ -1,3 +1,4 @@
+from app.features.goals.service import create_goal
 import json
 from html.parser import HTMLParser
 from pathlib import Path
@@ -9,7 +10,7 @@ from app.core.database import create_database_engine, create_session_factory
 from app.core.migrations import upgrade_database
 from app.features.skill_profile.models import LearnerProfile
 from app.main import create_app
-from tests.helpers import FakeGoalSkillSuggestionProvider
+from tests.helpers import FakeGoalSkillSuggestionProvider, SkillTableParser
 
 
 class GoalRequirementParser(HTMLParser):
@@ -46,7 +47,7 @@ class GoalRequirementParser(HTMLParser):
             return
         value = self._current_requirement[self._capturing]
         if isinstance(value, list):
-            value.append(data)
+            value.append(data.strip())
         else:
             self._current_requirement[self._capturing] = value + data
 
@@ -55,53 +56,10 @@ class GoalRequirementParser(HTMLParser):
             self._capturing = None
         elif tag == "article" and self._current_requirement is not None:
             name = str(self._current_requirement["name"]).strip()
+            kind = str(self._current_requirement["kind"])
+            self._current_requirement["kind"] = kind.strip()
             self.requirements[name] = self._current_requirement
             self._current_requirement = None
-
-
-class ProfileSkillCardParser(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__()
-        self.cards: list[tuple[str, str, str]] = []
-        self._current_card: dict[str, list[str] | str] | None = None
-        self._capturing: str | None = None
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        attributes = dict(attrs)
-        classes = set((attributes.get("class") or "").split())
-        if tag == "article" and "skill-card" in classes:
-            self._current_card = {"name": [], "proficiency": [], "years": ""}
-        elif self._current_card is not None and tag == "h3":
-            self._capturing = "name"
-        elif (
-            self._current_card is not None
-            and tag == "option"
-            and "selected" in attributes
-        ):
-            self._capturing = "proficiency"
-        elif (
-            self._current_card is not None
-            and tag == "input"
-            and attributes.get("name") == "years_experience"
-        ):
-            self._current_card["years"] = attributes.get("value") or ""
-
-    def handle_data(self, data: str) -> None:
-        if self._current_card is not None and self._capturing is not None:
-            value = self._current_card[self._capturing]
-            assert isinstance(value, list)
-            value.append(data)
-
-    def handle_endtag(self, tag: str) -> None:
-        if tag in {"h3", "option"}:
-            self._capturing = None
-        elif tag == "article" and self._current_card is not None:
-            name = " ".join(self._current_card["name"])
-            proficiency = " ".join(self._current_card["proficiency"])
-            years = self._current_card["years"]
-            assert isinstance(years, str)
-            self.cards.append((name, proficiency, years))
-            self._current_card = None
 
 
 def test_dashboard_shows_seeded_goal_requirement_graph_and_missing_skills(
@@ -261,7 +219,10 @@ def test_gap_analysis_uses_the_profile_identity_exposed_by_skill_profile(
     upgrade_database(engine)
     session_factory = create_session_factory(engine)
     with session_factory() as session:
-        session.add(LearnerProfile(id=42, goal="My existing goal"))
+        profile = LearnerProfile(id=42)
+        session.add(profile)
+        session.flush()
+        profile.active_goal_id = create_goal(session, 42, "My existing goal")
         session.commit()
     engine.dispose()
 
@@ -362,11 +323,12 @@ def test_removing_goal_skill_keeps_held_skill_in_learner_profile(tmp_path) -> No
         added = client.post("/goal/skills", data={"skill_id": "7"})
         removed = client.request("DELETE", "/goal/skills/7", data={"q": ""})
         dashboard = client.get("/")
+        profile = client.get("/profile")
 
     assert added.status_code == 200
     assert removed.status_code == 200
     assert dashboard.status_code == 200
-    assert 'hx-delete="/profile/skills/7"' in dashboard.text
+    assert 'hx-delete="/profile/skills/7"' in profile.text
     parser = GoalRequirementParser()
     parser.feed(dashboard.text)
     assert "JavaScript" not in parser.requirements
@@ -403,9 +365,9 @@ def test_learner_can_complete_a_missing_skill_out_of_order_and_remove_it_again(
     requirement_parser.feed(after_completion.text)
     assert requirement_parser.requirements["FastAPI"]["status"] == "Held"
     assert requirement_parser.requirements["Python"]["status"] == "Missing"
-    profile_parser = ProfileSkillCardParser()
-    profile_parser.feed(after_completion.text)
-    assert ("FastAPI", "Basic", "0") in profile_parser.cards
+    profile_parser = SkillTableParser()
+    profile_parser.feed(profile_after_completion.text)
+    assert "FastAPI Basic 0 years" in profile_parser.rows
     assert removed.status_code == 200
     assert after_removal.status_code == 200
     requirement_parser = GoalRequirementParser()
@@ -662,7 +624,7 @@ def test_provider_failure_for_exact_demo_goal_restores_the_eight_demo_skills(
 
 
 @pytest.mark.parametrize("method", ["PUT", "POST"])
-def test_unmatched_goal_keeps_existing_requirements_and_shows_notice(
+def test_unmatched_new_goal_starts_empty_and_shows_notice(
     tmp_path, method: str
 ) -> None:
     provider = FakeGoalSkillSuggestionProvider(RuntimeError("provider unavailable"))
@@ -684,14 +646,15 @@ def test_unmatched_goal_keeps_existing_requirements_and_shows_notice(
             },
         )
 
+        dashboard = client.get("/")
+
     if method == "POST":
         assert [redirect.status_code for redirect in response.history] == [303]
     assert response.status_code == 200
     assert "No catalog skills matched this goal" in response.text
     parser = GoalRequirementParser()
-    parser.feed(response.text)
-    assert parser.requirements["Node.js"]["kind"] == "Goal skill"
-    assert parser.requirements["Python"]["kind"] == "Goal skill"
+    parser.feed(dashboard.text)
+    assert parser.requirements == {}
 
 
 def test_suggested_requirements_survive_restart_without_another_agent_call(

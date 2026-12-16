@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% set title = "Skill Gap Analysis" %}
+{% block content %}
+  <header>
+    <p class="eyebrow">Skill gap analysis</p>
+    <h1>Analyse and close your skill gaps</h1>
+    <p>Explore the skills and prerequisites required for your goal.</p>
+  </header>
+  <div class="gap-analysis"
+       hx-on::before-request="this.querySelector('.gap-error').hidden = true"
+       hx-on::after-request="if (!event.detail.successful) this.querySelector('.gap-error').hidden = false">
+    <p class="gap-error message-error" role="alert" hidden>
+      Could not update requirements. Retry or <a href="{{ url_for('skill_gap_analysis').path }}">reload Skill Gap Analysis</a>.
+    </p>
+    <p class="gap-loading message" role="status">Updating requirements…</p>
+    {% include "gap_analysis/goal_requirements.html" %}
+  </div>
+{% endblock %}

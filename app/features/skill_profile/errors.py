@@ -9,3 +9,7 @@ class ProfileError(ApplicationError):
 
 class UnknownSkillError(ProfileError):
     """Raised when a profile action refers to a skill outside the catalog."""
+
+
+class ProfileSaveError(ProfileError):
+    status_code = 503

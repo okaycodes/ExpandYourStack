@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
 from app.main import create_app
-from tests.helpers import LearningPathParser
+from tests.helpers import LearningPathParser, SkillTableParser
 
 
 def test_completing_out_of_order_updates_only_the_held_path_step(tmp_path) -> None:
@@ -9,9 +9,9 @@ def test_completing_out_of_order_updates_only_the_held_path_step(tmp_path) -> No
         create_app(database_path=tmp_path / "learner.db"), follow_redirects=False
     ) as client:
         completed = client.post("/progress/13")
-        first_response = client.get("/")
+        first_response = client.get("/learning-path")
         next_completed = client.post("/progress/75")
-        response = client.get("/")
+        response = client.get("/learning-path")
 
     parser = LearningPathParser()
     parser.feed(response.text)
@@ -36,7 +36,7 @@ def test_learning_path_statuses_rederive_from_profile_after_restart(tmp_path) ->
         completed = client.post("/progress/13")
 
     with TestClient(create_app(database_path=database_path)) as restarted_client:
-        response = restarted_client.get("/")
+        response = restarted_client.get("/learning-path")
 
     parser = LearningPathParser()
     parser.feed(response.text)
@@ -56,6 +56,10 @@ def test_path_shows_all_complete_when_every_requirement_is_held(tmp_path) -> Non
             response = client.post(f"/progress/{skill_id}")
             assert response.status_code == 303
         dashboard = client.get("/")
+        full = client.get("/learning-path")
+        assert "All requirements complete." in full.text
+        assert "9 / 9 completed" in full.text
+        assert 'data-status="Active"' not in full.text
 
     parser = LearningPathParser()
     parser.feed(dashboard.text)
@@ -73,6 +77,9 @@ def test_path_empty_state_links_to_requirement_skill_search(tmp_path) -> None:
             removed = client.request("DELETE", f"/goal/skills/{skill_id}", data={"q": ""})
             assert removed.status_code == 200
         response = client.get("/")
+        full = client.get("/learning-path")
+        assert 'href="/#goal-skill-search"' in full.text
+        assert 'data-status="Active"' not in full.text
 
     parser = LearningPathParser()
     parser.feed(response.text)
@@ -91,9 +98,9 @@ def test_requirement_removal_and_readdition_derive_path_from_profile_state(
     ) as client:
         client.post("/progress/13")
         client.request("DELETE", "/goal/skills/13", data={"q": ""})
-        without_docker = client.get("/")
+        without_docker = client.get("/learning-path")
         client.post("/goal/skills", data={"skill_id": "13", "q": ""})
-        with_docker_again = client.get("/")
+        with_docker_again = client.get("/learning-path")
 
     removed_parser = LearningPathParser()
     removed_parser.feed(without_docker.text)
@@ -108,7 +115,7 @@ def test_profile_skill_addition_and_removal_recalculate_path_statuses(tmp_path) 
     with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
         added = client.post("/profile/skills", data={"skill_id": "75"})
         with_python = LearningPathParser()
-        with_python.feed(added.text)
+        with_python.feed(client.get("/").text)
         removed = client.request("DELETE", "/profile/skills/75")
         without_python = LearningPathParser()
         without_python.feed(removed.text)
@@ -116,6 +123,42 @@ def test_profile_skill_addition_and_removal_recalculate_path_statuses(tmp_path) 
     assert added.status_code == 200
     assert dict(with_python.steps)["Python"] == "Completed"
     assert dict(with_python.steps)["API"] == "Active"
+    assert [redirect.status_code for redirect in removed.history] == [303]
+    assert removed.url.path == "/"
     assert removed.status_code == 200
     assert dict(without_python.steps)["Python"] == "Active"
     assert dict(without_python.steps)["API"] == "Pending"
+
+
+def test_repeated_completion_keeps_the_learners_edited_skill(tmp_path):
+    with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
+        client.post("/progress/75")
+        client.post(
+            "/profile",
+            data={
+                "goal": "Build a task-tracker REST API with Python/FastAPI",
+                "skill_ids": ["75"],
+                "proficiency_levels": ["Expert"],
+                "years_experience": ["6"],
+            },
+        )
+        for data in ({"full_path": "true"}, {}):
+            result = client.post("/progress/75", data=data, headers={"HX-Request": "true"})
+            assert "1 / 9 completed" in result.text
+        cards = SkillTableParser()
+        cards.feed(client.get("/profile").text)
+        assert list(cards.rows) == ["Python Expert 6 years"]
+
+
+def test_stale_completion_offers_recovery_without_recording_progress(tmp_path):
+    with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
+        client.request("DELETE", "/goal/skills/13", data={"q": ""})
+        htmx = client.post("/progress/13", headers={"HX-Request": "true"})
+        assert htmx.status_code == 422
+        assert "HX-Trigger-After-Swap" not in htmx.headers
+        for data, destination in (({}, "/"), ({"full_path": "true"}, "/learning-path")):
+            page = client.post("/progress/13", data=data, headers={"Accept": "text/html"})
+            assert page.url.path == destination
+            assert "This skill is no longer required" in page.text
+            assert "0 / 8 completed" in page.text
+            assert "marked complete." not in page.text
