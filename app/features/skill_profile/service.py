@@ -46,6 +46,21 @@ class LearnerProfileView:
     skills: tuple[ProfileSkillView, ...]
 
 
+@dataclass(frozen=True)
+class ProfileSummary:
+    total: int
+    intermediate_plus: int
+    basic: int
+    average: float | None
+
+
+def summarize_profile(profile: LearnerProfileView) -> ProfileSummary:
+    total = len(profile.skills)
+    basic = sum(item.proficiency_level == Proficiency.BASIC for item in profile.skills)
+    years = sum(item.years_experience for item in profile.skills)
+    return ProfileSummary(total, total - basic, basic, years / total if total else None)
+
+
 def ensure_demo_profile(session: Session, graph: SkillGraph) -> int:
     profile = get_learner_profile(session)
     if profile is None:
@@ -150,22 +165,43 @@ def _replace_skills(
 
 
 def add_skill(
-    session: Session, graph: SkillGraph, skill_id: int
+    session: Session,
+    graph: SkillGraph,
+    skill_id: int,
 ) -> LearnerProfileView:
-    _require_catalog_skill(graph, skill_id)
+    return add_skill_entry(session, graph, SkillEntry(skill_id=skill_id))
+
+
+def add_skill_entry(
+    session: Session, graph: SkillGraph, entry: SkillEntry
+) -> LearnerProfileView:
+    _require_catalog_skill(graph, entry.skill_id)
     profile = _require_profile(session)
-    if any(skill.skill_id == skill_id for skill in profile.skills):
-        raise ProfileError(f"Skill {skill_id} is already in the profile")
+    if any(skill.skill_id == entry.skill_id for skill in profile.skills):
+        raise ProfileError(f"Skill {entry.skill_id} is already in the profile")
 
     profile.skills.append(
         ProfileSkill(
-            skill_id=skill_id,
-            proficiency_level=Proficiency.BASIC.value,
-            years_experience=0,
+            skill_id=entry.skill_id,
+            proficiency_level=entry.proficiency.value,
+            years_experience=entry.years_experience,
         )
     )
     save_learner_profile(session, profile)
     return get_learner_profile_view(session, graph)
+
+
+def edit_skill(
+    session: Session, graph: SkillGraph, entry: SkillEntry
+) -> LearnerProfileView:
+    profile = _require_profile(session)
+    for item in profile.skills:
+        if item.skill_id == entry.skill_id:
+            item.proficiency_level = entry.proficiency.value
+            item.years_experience = entry.years_experience
+            save_learner_profile(session, profile)
+            return get_learner_profile_view(session, graph)
+    raise ProfileError("This skill is no longer in your profile.")
 
 
 def remove_skill(

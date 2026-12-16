@@ -9,7 +9,7 @@ from app.core.database import create_database_engine, create_session_factory
 from app.core.migrations import upgrade_database
 from app.features.skill_profile.models import LearnerProfile
 from app.main import create_app
-from tests.helpers import FakeGoalSkillSuggestionProvider
+from tests.helpers import FakeGoalSkillSuggestionProvider, SkillTableParser
 
 
 class GoalRequirementParser(HTMLParser):
@@ -59,51 +59,6 @@ class GoalRequirementParser(HTMLParser):
             self._current_requirement["kind"] = kind.strip()
             self.requirements[name] = self._current_requirement
             self._current_requirement = None
-
-
-class ProfileSkillCardParser(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__()
-        self.cards: list[tuple[str, str, str]] = []
-        self._current_card: dict[str, list[str] | str] | None = None
-        self._capturing: str | None = None
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        attributes = dict(attrs)
-        classes = set((attributes.get("class") or "").split())
-        if tag == "article" and "skill-card" in classes:
-            self._current_card = {"name": [], "proficiency": [], "years": ""}
-        elif self._current_card is not None and tag == "h3":
-            self._capturing = "name"
-        elif (
-            self._current_card is not None
-            and tag == "option"
-            and "selected" in attributes
-        ):
-            self._capturing = "proficiency"
-        elif (
-            self._current_card is not None
-            and tag == "input"
-            and attributes.get("name") == "years_experience"
-        ):
-            self._current_card["years"] = attributes.get("value") or ""
-
-    def handle_data(self, data: str) -> None:
-        if self._current_card is not None and self._capturing is not None:
-            value = self._current_card[self._capturing]
-            assert isinstance(value, list)
-            value.append(data)
-
-    def handle_endtag(self, tag: str) -> None:
-        if tag in {"h3", "option"}:
-            self._capturing = None
-        elif tag == "article" and self._current_card is not None:
-            name = " ".join(self._current_card["name"])
-            proficiency = " ".join(self._current_card["proficiency"])
-            years = self._current_card["years"]
-            assert isinstance(years, str)
-            self.cards.append((name, proficiency, years))
-            self._current_card = None
 
 
 def test_dashboard_shows_seeded_goal_requirement_graph_and_missing_skills(
@@ -406,9 +361,9 @@ def test_learner_can_complete_a_missing_skill_out_of_order_and_remove_it_again(
     requirement_parser.feed(after_completion.text)
     assert requirement_parser.requirements["FastAPI"]["status"] == "Held"
     assert requirement_parser.requirements["Python"]["status"] == "Missing"
-    profile_parser = ProfileSkillCardParser()
+    profile_parser = SkillTableParser()
     profile_parser.feed(profile_after_completion.text)
-    assert ("FastAPI", "Basic", "0") in profile_parser.cards
+    assert "FastAPI Basic 0 years" in profile_parser.rows
     assert removed.status_code == 200
     assert after_removal.status_code == 200
     requirement_parser = GoalRequirementParser()

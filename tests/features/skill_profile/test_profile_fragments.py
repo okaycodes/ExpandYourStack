@@ -98,6 +98,6 @@ def test_profile_forms_return_to_the_editor_with_feedback(tmp_path) -> None:
         assert [redirect.status_code for redirect in response.history] == [303]
         assert response.url.path == "/profile"
         assert 'role="status"' in response.text
-        assert "Save profile" in response.text
+        assert "My Skill Profile" in response.text
     assert 'action="/profile/skills/75"' in added.text
     assert "No skills yet" in saved.text

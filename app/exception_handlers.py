@@ -7,7 +7,7 @@ from app.features.gap_analysis.responses import unknown_goal_skill_response
 from app.features.progress.errors import SkillNotRequiredError
 from app.features.progress.responses import skill_not_required_response
 from app.features.skill_profile.errors import ProfileError
-from app.features.skill_profile.router import profile_error_response
+from app.features.skill_profile.responses import profile_error_response
 
 
 def register_exception_handlers(application: FastAPI) -> None:

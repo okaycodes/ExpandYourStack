@@ -20,9 +20,9 @@ def test_direct_navigation_keeps_the_editor_on_my_profile(tmp_path) -> None:
         assert 'href="/"' in response.text
         assert f'href="{current}" aria-current="page"' in response.text
         assert response.text.count('aria-current="page"') == 1
-        assert "Build a task-tracker REST API with Python/FastAPI" in response.text
+    assert "Build a task-tracker REST API with Python/FastAPI" in dashboard.text
 
-    assert "Save profile" in profile.text
+    assert "My Skill Profile" in profile.text
     assert "Save profile" not in dashboard.text
     assert 'id="learning-path"' in dashboard.text
     assert 'id="goal-requirements"' in dashboard.text

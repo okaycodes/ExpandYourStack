@@ -2,8 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
-from tests.features.skill_profile.test_skill_profile import SkillCardParser
-from tests.helpers import FakeGoalSkillSuggestionProvider
+from tests.helpers import FakeGoalSkillSuggestionProvider, SkillTableParser
 
 DEMO = "Build a task-tracker REST API with Python/FastAPI"
 HTMX = {"HX-Request": "true"}
@@ -36,12 +35,12 @@ def test_goal_only_save_keeps_skills_and_refreshes_requirements(tmp_path, header
         dashboard = client.get("/").text
         assert "Build a service" in dashboard
         assert "1 of 2 skills (50%)" in dashboard
-        cards = SkillCardParser()
+        cards = SkillTableParser()
         cards.feed(client.get("/profile").text)
-        assert set(cards.cards) == {
-            "JavaScript Intermediate 2 years of experience",
-            "TypeScript Expert 8 years of experience",
-            "React.js Advanced 4 years of experience",
+        assert set(cards.rows) == {
+            "JavaScript Intermediate 2 years",
+            "TypeScript Expert 8 years",
+            "React.js Advanced 4 years",
         }
 
 
@@ -74,7 +73,7 @@ def test_trimmed_same_goal_keeps_manual_requirements(tmp_path, url):
         assert response.status_code == 200
         assert provider.calls == []
         assert "Node.js" in client.get("/goal/requirements").text
-        assert f">{DEMO}</textarea>" in client.get("/profile").text
+        assert f">{DEMO}</textarea>" in client.get("/").text
 
 
 @pytest.mark.parametrize("url", ["/profile", "/profile/goal"])

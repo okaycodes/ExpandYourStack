@@ -1,94 +1,81 @@
 <section id="profile"
-         class="profile-panel panel"
          aria-labelledby="profile-heading"
+         data-retry="{{ open_dialog or '' }}"
          hx-get="{{ url_for('my_profile').path }}"
+         hx-replace-url="{{ url_for('my_profile').path }}"
          hx-trigger="progressChanged from:body"
          hx-target="#profile"
-         hx-swap="outerHTML"
-         hx-disabled-elt="#profile button"
-         hx-on::before-request="this.querySelector('.notice')?.remove()"
-         hx-on::after-request="if (!event.detail.successful) {
-           const notice = this.querySelector('#feedback')
-           notice.setAttribute('role', 'alert')
-           notice.textContent = event.detail.xhr.status === 422
-             ? 'Could not save. Check the goal, skills and whole years of experience, then retry.'
-             : 'Could not confirm the change. Check your connection and try again.'
-         }">
-  <!-- prettier-ignore -->
-  <p id="feedback" class="message-error"{% if error %} role="alert"{% endif %}>{{ error or '' }}</p>
-  <p class="pending message" aria-live="polite">Saving changes…</p>
+         hx-swap="outerHTML">
   {% if notice %}
-    <p class="notice message" role="status">{{ notice }}</p>
+    <p role="status" tabindex="-1" class="message">{{ notice }}</p>
   {% endif %}
-  <form method="post"
-        action="{{ url_for('update_profile_form').path }}"
-        class="profile-editor form-stack"
-        hx-put="{{ url_for('update_profile').path }}">
-    <label for="goal">Learning goal</label>
-    <textarea id="goal" name="goal" rows="2" required>{{ goal }}</textarea>
-    <small class="muted">Changing your goal generates a new set of requirements.</small>
-    <section class="profile-skills" aria-labelledby="skills-heading">
-      <div class="section-heading">
-        <h2 id="skills-heading">Your skills</h2>
-        <span class="skill-count badge badge-positive">{{ profile.skills | length }} {{ "skill" if profile.skills | length
-        == 1 else "skills" }}</span>
+  {% if error %}
+    <p role="alert" class="message-error">{{ error }}</p>
+  {% endif %}
+  {% include "skill_profile/summary.html" %}
+  <section class="profile-skills panel" aria-labelledby="skills-heading">
+    <div class="section-heading">
+      <div>
+        <h2 id="skills-heading">Your Skills</h2>
+        <p>The technical skills in your current profile.</p>
       </div>
-      <div class="skill-grid card-grid">
-        {% for item in profile.skills %} {% set fields = 
-          draft_skills.get(item.skill.id | string, item) %} {% set selected_level = fields.proficiency_level if fields.proficiency_level in
-            proficiency_levels else item.proficiency_level %}
-          <article class="skill-card card form-stack">
-            <div class="skill-card-heading item-row">
-              <h3>{{ item.skill.name }}</h3>
-              <button class="button-secondary"
-                      type="submit"
-                      form="remove-{{ item.skill.id }}"
-                      aria-label="Remove {{ item.skill.name }}">Remove</button>
-            </div>
-            <input type="hidden" name="skill_ids" value="{{ item.skill.id }}" />
-            <label for="proficiency-{{ item.skill.id }}">Proficiency</label>
-            <select id="proficiency-{{ item.skill.id }}" name="proficiency_levels">
-              {% for level in proficiency_levels %}
-                <!-- prettier-ignore -->
-                <option value="{{ level.value }}"
-                        {% if level.value == selected_level %}selected{% endif %}>{{ level.value }}</option>
-              {% endfor %}
-            </select>
-            <label for="experience-{{ item.skill.id }}">Years of experience</label>
-            <input id="experience-{{ item.skill.id }}"
-                   type="number"
-                   name="years_experience"
-                   min="0"
-                   step="1"
-                   required
-                   value="{{ fields.years_experience }}" />
-          </article>
-        {% else %}
-          <p>No skills yet. Add your first skill from the catalog below.</p>
-        {% endfor %}
-      </div>
-    </section>
-    <button type="submit">Save profile</button>
-  </form>
-  {% for item in profile.skills %}
-    <form id="remove-{{ item.skill.id }}"
-          method="post"
-          action="{{ url_for('remove_skill_form', skill_id=item.skill.id).path }}"
-          hx-delete="{{ url_for('remove_skill', skill_id=item.skill.id).path }}">
-    </form>
-  {% endfor %}
-  <form method="post"
-        action="{{ url_for('add_skill').path }}"
-        class="add-skill-control"
-        hx-post="{{ url_for('add_skill').path }}">
-    <label for="add-skill">Add a skill</label>
-    <select id="add-skill" name="skill_id" required>
-      <option value="">Choose a catalog skill</option>
-      {% set held = profile.skills | map(attribute="skill.id") | list %} {% for
-        skill in catalog_skills if skill.id not in held %}
-        <option value="{{ skill.id }}">{{ skill.name }}</option>
-      {% endfor %}
-    </select>
-    <button type="submit">Add skill</button>
-  </form>
+      {% if catalog_skills %}
+        <button type="button" aria-haspopup="dialog" aria-controls="add-skill">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+          Add Skill
+        </button>
+      {% else %}
+        <p class="muted">All catalog skills added.</p>
+      {% endif %}
+    </div>
+    {% if profile.skills %}
+      <table aria-labelledby="skills-heading">
+        <thead>
+          <tr>
+            <th scope="col">Skill</th>
+            <th scope="col">Proficiency Level</th>
+            <th scope="col">Years of Experience</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in profile.skills %}
+            <tr>
+              <th scope="row" data-label="Skill">{{ item.skill.name }}</th>
+              <td data-label="Proficiency Level">
+                <span class="badge {{ 'badge-positive' if item.proficiency_level == 'Intermediate' else 'level-' ~ item.proficiency_level | lower }}">{{ item.proficiency_level }}</span>
+              </td>
+              <td data-label="Years of Experience">{{ item.years_experience }} {{ "year" if item.years_experience == 1 else "years" }}</td>
+              <td data-label="Actions">
+                <div class="profile-actions">
+                  <button type="button"
+                          aria-haspopup="dialog"
+                          aria-controls="edit-{{ item.skill.id }}"
+                          aria-label="Edit {{ item.skill.name }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m3 21 5-1L22 6l-4-4L4 16zM15 5l4 4" />
+                    </svg>
+                  </button>
+                  <button type="button"
+                          aria-haspopup="dialog"
+                          aria-controls="remove-{{ item.skill.id }}"
+                          aria-label="Remove {{ item.skill.name }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15m-9 4v7m4-7v7" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No skills yet. Add your first skill from the catalog.</p>
+    {% endif %}
+  </section>
+  {% include "skill_profile/skill_dialogs.html" %}
+  <script src="{{ url_for('skill_profile_static', path='/js/profile.js').path }}"></script>
 </section>

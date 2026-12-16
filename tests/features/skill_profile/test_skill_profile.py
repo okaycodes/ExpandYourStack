@@ -1,5 +1,3 @@
-from html.parser import HTMLParser
-
 from fastapi.testclient import TestClient
 
 from app.core.database import create_database_engine, create_session_factory
@@ -7,6 +5,7 @@ from app.core.migrations import upgrade_database
 from app.features.skill_catalog import Skill
 from app.features.skill_profile.models import LearnerProfile, ProfileSkill
 from app.main import create_app
+from tests.helpers import SkillTableParser, dialog_contents
 
 
 class FakeGoalSkillSuggestionProvider:
@@ -16,64 +15,14 @@ class FakeGoalSkillSuggestionProvider:
         return [75]
 
 
-class SkillCardParser(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__()
-        self.cards: list[str] = []
-        self._current_card: dict[str, list[str] | str] | None = None
-        self._captured_field: str | None = None
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        attributes = dict(attrs)
-        if tag == "article" and "skill-card" in (attributes.get("class") or "").split():
-            self._current_card = {"name": [], "level": [], "years": ""}
-        elif tag == "h3" and self._current_card is not None:
-            self._captured_field = "name"
-        elif (
-            tag == "option"
-            and self._current_card is not None
-            and "selected" in attributes
-        ):
-            self._captured_field = "level"
-        elif (
-            tag == "input"
-            and self._current_card is not None
-            and attributes.get("name") == "years_experience"
-        ):
-            self._current_card["years"] = attributes["value"] or ""
-
-    def handle_data(self, data: str) -> None:
-        if self._current_card is not None and self._captured_field is not None:
-            field_content = self._current_card[self._captured_field]
-            assert isinstance(field_content, list)
-            field_content.append(data)
-
-    def handle_endtag(self, tag: str) -> None:
-        if tag in {"h3", "option"}:
-            self._captured_field = None
-        elif tag == "article" and self._current_card is not None:
-            name = " ".join(self._current_card["name"])
-            level = " ".join(self._current_card["level"])
-            years = self._current_card["years"]
-            assert isinstance(name, str)
-            assert isinstance(level, str)
-            assert isinstance(years, str)
-            experience_unit = "year" if years == "1" else "years"
-            self.cards.append(
-                f"{name} {level} {years} {experience_unit} of experience"
-            )
-            self._current_card = None
-
-
 def assert_seeded_profile(response) -> None:
     assert response.status_code == 200
-    assert "Build a task-tracker REST API with Python/FastAPI" in response.text
-    parser = SkillCardParser()
+    parser = SkillTableParser()
     parser.feed(response.text)
-    assert set(parser.cards) == {
-        "JavaScript Intermediate 2 years of experience",
-        "TypeScript Basic 0 years of experience",
-        "React.js Basic 0 years of experience",
+    assert set(parser.rows) == {
+        "JavaScript Intermediate 2 years",
+        "TypeScript Basic 0 years",
+        "React.js Basic 0 years",
     }
 
 
@@ -82,7 +31,7 @@ def test_my_profile_shows_the_seeded_learner_profile(tmp_path) -> None:
         assert_seeded_profile(client.get("/profile"))
 
 
-def test_invalid_years_leave_the_unsaved_draft_available_for_retry(tmp_path) -> None:
+def test_invalid_bulk_years_return_html_feedback_and_preserve_saved_profile(tmp_path) -> None:
     with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
         invalid = client.post(
             "/profile",
@@ -99,48 +48,22 @@ def test_invalid_years_leave_the_unsaved_draft_available_for_retry(tmp_path) -> 
     assert invalid.status_code == 422
     assert 'role="alert"' in invalid.text
     assert "whole years" in invalid.text
-    assert "Save profile" in invalid.text
-    assert "Learn &lt;HTML&gt; &amp; CSS" in invalid.text
-    parser = SkillCardParser()
-    parser.feed(invalid.text)
-    assert set(parser.cards) == {
-        "JavaScript Expert 1.5 years of experience",
-        "TypeScript Advanced 4 years of experience",
-        "React.js Basic 0 years of experience",
-    }
+    assert "Save profile" not in invalid.text
 
 
 def test_unknown_proficiency_keeps_the_saved_selection_for_retry(tmp_path) -> None:
     with TestClient(create_app(database_path=tmp_path / "learner.db")) as client:
         invalid = client.post(
-            "/profile",
-            data={
-                "goal": "Learn CSS",
-                "skill_ids": ["7"],
-                "proficiency_levels": ["Wizard"],
-                "years_experience": ["6"],
-            },
+            "/profile/skills/7/edit",
+            data={"proficiency": "Wizard", "years_experience": "6"},
             headers={"Accept": "text/html"},
         )
+        assert_seeded_profile(client.get("/profile"))
 
     assert invalid.status_code == 422
-    parser = SkillCardParser()
-    parser.feed(invalid.text)
-    assert "JavaScript Intermediate 6 years of experience" in parser.cards
-
-
-def test_my_profile_provides_a_prefilled_goal_edit_form(tmp_path) -> None:
-    test_app = create_app(database_path=tmp_path / "learner.db")
-
-    with TestClient(test_app) as client:
-        response = client.get("/profile")
-
-    assert response.status_code == 200
-    assert 'Saving changes' in response.text
-    assert 'hx-put="/profile"' in response.text
-    assert 'name="goal"' in response.text
-    assert "Build a task-tracker REST API with Python/FastAPI" in response.text
-    assert "Save profile" in response.text
+    dialog = dialog_contents(invalid.text, "edit-7")
+    assert 'value="Intermediate" selected' in " ".join(dialog.split())
+    assert 'value="6"' in dialog
 
 
 def test_my_profile_provides_editable_controls_for_profile_skills(tmp_path) -> None:
@@ -150,8 +73,9 @@ def test_my_profile_provides_editable_controls_for_profile_skills(tmp_path) -> N
         response = client.get("/profile")
 
     assert response.status_code == 200
-    assert 'name="skill_ids" value="7"' in response.text
-    assert 'name="proficiency_levels"' in response.text
+    assert 'aria-label="Edit JavaScript"' in response.text
+    assert 'aria-label="Remove JavaScript"' in response.text
+    assert 'name="proficiency"' in response.text
     assert 'value="Intermediate" selected' in " ".join(response.text.split())
     assert 'name="years_experience"' in response.text
     assert 'value="2"' in response.text
@@ -176,9 +100,9 @@ def test_learner_can_add_a_skill_from_the_catalog_selector(tmp_path) -> None:
         response = client.post("/profile/skills", data={"skill_id": "33"})
 
     assert response.status_code == 200
-    parser = SkillCardParser()
+    parser = SkillTableParser()
     parser.feed(response.text)
-    assert "Node.js Basic 0 years of experience" in parser.cards
+    assert "Node.js Basic 0 years" in parser.rows
 
 
 def test_existing_profile_is_not_reseeded_on_application_startup(tmp_path) -> None:
@@ -201,14 +125,14 @@ def test_existing_profile_is_not_reseeded_on_application_startup(tmp_path) -> No
 
     with TestClient(create_app(database_path=database_path)) as client:
         response = client.get("/profile")
+        assert "My saved learning goal" in client.get("/").text
 
     assert response.status_code == 200
-    assert "My saved learning goal" in response.text
     assert "JavaScript" in response.text
     assert "Expert" in response.text
-    parser = SkillCardParser()
+    parser = SkillTableParser()
     parser.feed(response.text)
-    assert parser.cards == ["JavaScript Expert 4 years of experience"]
+    assert parser.rows == ["JavaScript Expert 4 years"]
 
 
 def test_learner_can_update_goal_and_see_it_after_reload(tmp_path) -> None:
@@ -263,13 +187,13 @@ def test_profile_edits_survive_application_restart(tmp_path) -> None:
     ) as restarted_client:
         profile = restarted_client.get("/profile")
 
-    assert updated_goal in profile.text
-    parser = SkillCardParser()
+        assert updated_goal in restarted_client.get("/").text
+    parser = SkillTableParser()
     parser.feed(profile.text)
-    assert set(parser.cards) == {
-        "JavaScript Advanced 5 years of experience",
-        "TypeScript Basic 0 years of experience",
-        "React.js Basic 0 years of experience",
+    assert set(parser.rows) == {
+        "JavaScript Advanced 5 years",
+        "TypeScript Basic 0 years",
+        "React.js Basic 0 years",
     }
 
 
@@ -287,12 +211,12 @@ def test_learner_can_change_skill_proficiency_and_experience(tmp_path) -> None:
         profile = client.get("/profile")
 
     assert response.status_code == 200
-    parser = SkillCardParser()
+    parser = SkillTableParser()
     parser.feed(profile.text)
-    assert set(parser.cards) == {
-        "JavaScript Advanced 5 years of experience",
-        "TypeScript Basic 0 years of experience",
-        "React.js Basic 0 years of experience",
+    assert set(parser.rows) == {
+        "JavaScript Advanced 5 years",
+        "TypeScript Basic 0 years",
+        "React.js Basic 0 years",
     }
 
 
@@ -312,13 +236,13 @@ def test_learner_can_add_a_skill_from_the_catalog(tmp_path) -> None:
         profile = client.get("/profile")
 
     assert response.status_code == 200
-    parser = SkillCardParser()
+    parser = SkillTableParser()
     parser.feed(profile.text)
-    assert set(parser.cards) == {
-        "JavaScript Intermediate 2 years of experience",
-        "TypeScript Basic 0 years of experience",
-        "React.js Basic 0 years of experience",
-        "Node.js Advanced 3 years of experience",
+    assert set(parser.rows) == {
+        "JavaScript Intermediate 2 years",
+        "TypeScript Basic 0 years",
+        "React.js Basic 0 years",
+        "Node.js Advanced 3 years",
     }
 
 
@@ -358,11 +282,11 @@ def test_learner_can_remove_a_skill_from_the_profile(tmp_path) -> None:
         profile = client.get("/profile")
 
     assert response.status_code == 200
-    parser = SkillCardParser()
+    parser = SkillTableParser()
     parser.feed(profile.text)
-    assert set(parser.cards) == {
-        "JavaScript Intermediate 2 years of experience",
-        "TypeScript Basic 0 years of experience",
+    assert set(parser.rows) == {
+        "JavaScript Intermediate 2 years",
+        "TypeScript Basic 0 years",
     }
 
 
@@ -383,9 +307,9 @@ def test_learner_can_remove_the_last_skill_from_the_profile(tmp_path) -> None:
         profile = client.get("/profile")
 
     assert response.status_code == 200
-    parser = SkillCardParser()
+    parser = SkillTableParser()
     parser.feed(profile.text)
-    assert parser.cards == []
+    assert parser.rows == []
 
 
 def test_invalid_proficiency_is_rejected_without_changing_saved_profile(

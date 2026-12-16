@@ -1,8 +1,7 @@
 from fastapi.testclient import TestClient
 
 from app.main import create_app
-from tests.features.skill_profile.test_skill_profile import SkillCardParser
-from tests.helpers import LearningPathParser
+from tests.helpers import LearningPathParser, SkillTableParser
 
 
 def test_completing_out_of_order_updates_only_the_held_path_step(tmp_path) -> None:
@@ -146,9 +145,9 @@ def test_repeated_completion_keeps_the_learners_edited_skill(tmp_path):
         for data in ({"full_path": "true"}, {}):
             result = client.post("/progress/75", data=data, headers={"HX-Request": "true"})
             assert "1 / 9 completed" in result.text
-        cards = SkillCardParser()
+        cards = SkillTableParser()
         cards.feed(client.get("/profile").text)
-        assert list(cards.cards) == ["Python Expert 6 years of experience"]
+        assert list(cards.rows) == ["Python Expert 6 years"]
 
 
 def test_stale_completion_offers_recovery_without_recording_progress(tmp_path):
