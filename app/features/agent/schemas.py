@@ -8,7 +8,7 @@ class GoalSkillSuggestion(BaseModel):
 
 
 class PracticeContent(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(strict=True, extra="forbid")
     title: str
     introduction: str
     tasks: list[str] = Field(min_length=3, max_length=5)
@@ -28,3 +28,15 @@ class PracticeContent(BaseModel):
         if any(not item.strip() for item in value):
             raise ValueError("Task instructions must not be blank")
         return value
+
+
+class PracticeSkillContext(BaseModel):
+    name: str
+    proficiency: str
+    years_experience: int
+
+
+class PracticeContext(BaseModel):
+    goal: str
+    active_skill: str
+    held_skills: list[PracticeSkillContext]

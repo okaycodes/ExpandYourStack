@@ -22,7 +22,7 @@ def render_dashboard(
         status_code=status_code,
         context={
             "profile": view.profile,
-            "practice": get_latest_practice(session, view.profile.active_goal_id, graph),
+            "practice": None if request.query_params.get("practice_changed") else get_latest_practice(session, view.profile.active_goal_id, graph),
             "practice_error": request.query_params.get("practice_error"),
             "goal_draft": goal_draft,
             "goal_error": goal_error,

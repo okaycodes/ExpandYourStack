@@ -18,6 +18,7 @@ class PracticeChallenge(Base):
     introduction: Mapped[str]
     expected_outcome: Mapped[str]
     estimated_minutes: Mapped[int]
+    fallback_reason: Mapped[str | None]
     source: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc))
 

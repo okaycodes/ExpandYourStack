@@ -87,6 +87,12 @@ Submit using the challenge page in the Proxify Hackathons app, **before Wed 9 De
 - Build in one of the stacks that was assigned based on your distance tier. Solutions built in a different stack are discarded.
 - Deadline: Wed 9 Dec, 09:00 CET.
 
-## Local practice coverage
+## Practice challenges
 
-Dashboard and AI Learning Coach offer explicit practice creation for the current Active step. Exercises are saved locally and survive restart; Regenerate retains earlier records. Initial reviewed local coverage includes Python, API, REST API, FastAPI, SQL, SQLite, QA, Automation Testing and Docker. Other skills show a recoverable coverage notice. AI practice generation and browsing earlier exercises are planned follow-up slices; this initial flow uses local content without credentials.
+Dashboard and AI Learning Coach offer explicit practice creation for the current Active step. The OpenAI Responses API receives held skill names, proficiency and experience, the current goal and active skill. Exercises and ordered tasks are saved locally and survive restart; Regenerate and Retry AI create new records while retaining earlier ones. Browsing earlier exercises remains a follow-up slice.
+
+Set `OPENAI_API_KEY` in the environment before starting the server to enable contextual AI practice. Optional `OPENAI_MODEL` selects the model (default `gpt-6-luna`). Without credentials, generation immediately uses reviewed local practice. Timeouts, API/network errors, refusal and invalid output also use local content with a concise reason and Retry AI action. Initial reviewed local coverage includes Python, API, REST API, FastAPI, SQL, SQLite, QA, Automation Testing and Docker; other skills show a recoverable coverage notice when fallback is needed.
+
+The overall provider attempt is limited to 60 seconds with SDK retries disabled. Forms provide pending feedback and a delayed message after ten seconds. Results remain attached to the originating saved step when context changes during generation, and are discarded if its goal was deleted. Storage failures show a recoverable error and preserve earlier exercises.
+
+Automated HTTP/HTMX tests use fake providers and isolated SQLite without live OpenAI calls. Actual timing, disabled/retry controls, responsive layout and navigation require owner manual verification; these tests do not establish a live AI demonstration.

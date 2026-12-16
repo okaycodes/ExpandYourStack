@@ -5,10 +5,10 @@ from app.features.agent.schemas import PracticeContent
 from app.features.learning_paths.schemas import SavedStepContext
 
 
-def save_challenge(session: Session, origin: SavedStepContext, content: PracticeContent) -> None:
+def save_challenge(session: Session, origin: SavedStepContext, content: PracticeContent, *, source: str = "Local challenge", fallback_reason: str | None = None) -> None:
     challenge = PracticeChallenge(step_id=origin.step_id, step_incarnation=origin.incarnation, title=content.title,
         introduction=content.introduction, expected_outcome=content.expected_outcome,
-        estimated_minutes=content.estimated_minutes, source="Local challenge")
+        estimated_minutes=content.estimated_minutes, source=source, fallback_reason=fallback_reason)
     session.add(challenge)
     session.flush()
     session.add_all(ChallengeTask(challenge_id=challenge.id, position=i, instruction=task)

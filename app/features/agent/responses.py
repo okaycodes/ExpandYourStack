@@ -11,7 +11,7 @@ from app.features.skill_profile.service import get_learner_profile_view
 
 
 def learning_coach_response(
-    request: Request, session: Session, graph: SkillGraph, *, practice_error: str | None = None, dedicated: bool = False
+    request: Request, session: Session, graph: SkillGraph, *, practice_error: str | None = None, dedicated: bool = False, hide_practice: bool = False
 ) -> Response:
     preview = is_htmx_request(request) and (request.headers.get("HX-Target") == "coach-preview" or request.method == "POST")
     profile = get_learner_profile_view(session, graph)
@@ -23,25 +23,28 @@ def learning_coach_response(
             "learning_path": get_current_learning_path(session, graph, profile=profile),
             "goal": profile.goal,
             "dedicated": dedicated,
-            "practice": get_latest_practice(session, profile.active_goal_id, graph),
+            "practice": None if hide_practice or request.query_params.get("practice_changed") else get_latest_practice(session, profile.active_goal_id, graph),
             "practice_error": practice_error or request.query_params.get("practice_error"),
         },
     )
 
 
-def practice_response(request: Request, session: Session, graph: SkillGraph, return_to: str) -> Response:
+async def practice_response(request: Request, session: Session, graph: SkillGraph, return_to: str, provider) -> Response:
     from fastapi.responses import RedirectResponse
-    from app.features.agent.practice import create_local_practice
+    from app.features.agent.practice import create_practice
     from app.features.agent.errors import PracticeError
     error = None
+    changed = False
     try:
-        create_local_practice(session, graph)
+        changed = await create_practice(session, graph, provider)
     except PracticeError as failure:
         error = str(failure)
     if is_htmx_request(request):
-        return learning_coach_response(request, session, graph, practice_error=error, dedicated=return_to != "/")
+        return learning_coach_response(request, session, graph, practice_error=error, dedicated=return_to != "/", hide_practice=changed)
     from urllib.parse import urlencode
     destination = "/" if return_to == "/" else "/ai-learning-coach"
+    if changed:
+        destination += "?practice_changed=1"
     if error:
         destination += "?" + urlencode({"practice_error": error})
     return RedirectResponse(destination, status_code=303)
