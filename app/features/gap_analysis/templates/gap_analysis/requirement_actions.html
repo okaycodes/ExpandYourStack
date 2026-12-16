@@ -1,0 +1,28 @@
+<!-- prettier-ignore -->
+{% if requirement.status.value == "Missing" %}
+  <form method="post"
+        action="{{ url_for('complete_requirement', skill_id=requirement.skill.id).path }}"
+        hx-post="{{ url_for('complete_requirement', skill_id=requirement.skill.id).path }}"
+        hx-target="{{ '#gap-feedback' if expanded else '#learning-path' }}"
+        hx-swap="{{ 'innerHTML' if expanded else 'outerHTML' }}">
+    {% if expanded %}
+      <input type="hidden" name="expanded" value="true" />
+      <input type="hidden" name="q" value="{{ search_query }}" />
+    {% endif %}
+    <button type="submit">Mark complete</button>
+  </form>
+{% endif %}
+<!-- prettier-ignore -->
+{% if requirement.is_goal_skill %}
+  <form method="post"
+        class="remove-goal-skill"
+        action="{{ url_for('remove_goal_skill_form', skill_id=requirement.skill.id).path }}"
+        hx-post="{{ url_for('remove_goal_skill_form', skill_id=requirement.skill.id).path }}"
+        hx-target="#goal-requirements"
+        hx-select="#goal-requirements"
+        hx-swap="outerHTML">
+    {% if expanded %}<input type="hidden" name="expanded" value="true" />{% endif %}
+    <input type="hidden" name="q" value="{{ search_query }}" />
+    <button class="button-secondary" type="submit">Remove goal skill</button>
+  </form>
+{% endif %}

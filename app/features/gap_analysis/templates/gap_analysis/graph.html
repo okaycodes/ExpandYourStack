@@ -1,0 +1,70 @@
+{% set active = learning_path.active_step %}
+{% set requirement = goal_requirements.selection(selected|default(none), active.skill.id if active else none) %}
+{% set destination = url_for('skill_gap_analysis' if expanded else 'dashboard').path %}
+{% set inspect_url = url_for('skill_gap_analysis' if expanded else 'goal_requirements_fragment').path %}
+{% set branches = goal_requirements.children_by_parent %}
+<div id="requirement-graph">
+  <ul class="skill-forest" aria-label="Skill prerequisite graph">
+    {% for item in branches.get(none, []) recursive %}
+      <li>
+        <article class="goal-requirement"
+                 data-role="{{ 'goal' if item.is_goal_skill else 'prerequisite' }}"
+                 data-status="{{ item.status.value }}">
+          <a id="inspect-{{ item.skill.id }}"
+             href="{{ destination }}?selected={{ item.skill.id }}{% if search_query %}&amp;q={{ search_query|urlencode }}{% endif %}#requirement-graph"
+             hx-get="{{ inspect_url }}?selected={{ item.skill.id }}"
+             hx-target="#requirement-graph"
+             hx-swap="outerHTML"
+             hx-sync="#requirement-graph:replace"
+             aria-current="{{ 'true' if item == requirement else 'false' }}"
+             aria-label="Inspect {{ item.skill.name }}"
+             aria-describedby="role-{{ item.skill.id }} status-{{ item.skill.id }}{% if item.prerequisite %} parent-{{ item.skill.id }}{% endif %}">
+            <h3>{{ item.skill.name }}</h3>
+            <span id="role-{{ item.skill.id }}"
+                  class="requirement-kind">{{ 'Goal skill' if item.is_goal_skill else 'Prerequisite' }}</span>
+            <span id="status-{{ item.skill.id }}"
+                  class="requirement-status">{{ item.status.value }}</span>
+          </a>
+          {% if item.prerequisite %}
+            <p id="parent-{{ item.skill.id }}"
+               hidden
+               class="requirement-prerequisite">Prerequisite: {{ item.prerequisite.name }}</p>
+          {% endif %}
+        </article>
+        {% if branches.get(item.skill.id) %}
+          <ul aria-label="Skills requiring {{ item.skill.name }}">
+            {{ loop(branches[item.skill.id]) }}
+          </ul>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  {% if learning_path.is_complete %}
+    <p class="message"
+       role="status">All goal skills held. Select a skill to inspect its relationships.</p>
+  {% endif %}
+  {% if requirement %}
+    <div class="skill-inspector"
+         role="region"
+         aria-live="polite"
+         aria-label="Selected skill: {{ requirement.skill.name }}">
+      <h4>{{ requirement.skill.name }}</h4>
+      <p>{{ requirement.status.value }} · {{ 'Direct goal skill' if requirement.is_goal_skill else 'Derived prerequisite' }}</p>
+      <dl>
+        <div>
+          <dt>Prerequisite</dt>
+          <dd>
+            {{ requirement.prerequisite.name if requirement.prerequisite else 'No prerequisite' }}
+          </dd>
+        </div>
+        <div>
+          <dt>Required by</dt>
+          <dd>
+            {{ branches.get(requirement.skill.id, [])|map(attribute='skill.name')|join(', ') or 'No dependent skills' }}
+          </dd>
+        </div>
+      </dl>
+      <div class="skill-actions">{% include "gap_analysis/requirement_actions.html" %}</div>
+    </div>
+  {% endif %}
+</div>

@@ -16,6 +16,7 @@ router = APIRouter()
 def dashboard(
     request: Request,
     notice: str | None = None,
+    selected: int | None = None,
     session: Session = Depends(get_database_session),
     graph: SkillGraph = Depends(get_skill_graph),
 ) -> Response:
@@ -28,6 +29,7 @@ def dashboard(
             "metrics": view.metrics,
             "goal_requirements": view.goal_requirements,
             "learning_path": view.learning_path,
+            "selected": selected,
             "goal_skill_ids": view.goal_requirements.goal_skill_ids,
             "search_query": "",
             "search_results": (),

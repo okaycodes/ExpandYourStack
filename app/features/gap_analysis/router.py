@@ -3,7 +3,6 @@ from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from app.core.database import get_database_session
-from app.core.htmx import is_htmx_request
 from app.features.gap_analysis.responses import (
     NOTICES,
     render_goal_requirements,
@@ -22,13 +21,13 @@ router = APIRouter()
 def skill_gap_analysis(
     request: Request,
     notice: str = "",
+    selected: int | None = None,
     query: str = Query(default="", alias="q"),
     session: Session = Depends(get_database_session),
     graph: SkillGraph = Depends(get_skill_graph),
 ) -> Response:
-    panel = is_htmx_request(request) and request.headers.get("HX-Target") == "goal-requirements"
     return render_goal_requirements(
-        request, session, graph, query, NOTICES.get(notice), expanded=True, page=not panel
+        request, session, graph, query, NOTICES.get(notice), expanded=True, selected=selected
     )
 
 
@@ -46,12 +45,13 @@ def search_goal_skills(
 def goal_requirements_fragment(
     request: Request,
     query: str = Query(default="", alias="q"),
+    selected: int | None = None,
     requirement_notice: str | None = Query(default=None, alias="notice"),
     session: Session = Depends(get_database_session),
     graph: SkillGraph = Depends(get_skill_graph),
 ) -> Response:
     return render_goal_requirements(
-        request, session, graph, query, requirement_notice
+        request, session, graph, query, requirement_notice, selected=selected
     )
 
 

@@ -56,6 +56,23 @@ class GoalRequirementItem:
 class GoalRequirementGraph:
     skills: tuple[GoalRequirementItem, ...]
 
+    def selection(
+        self, selected_id: int | None, active_id: int | None
+    ) -> GoalRequirementItem | None:
+        by_id = {item.skill.id: item for item in self.skills}
+        if selected_id is not None and selected_id in by_id:
+            return by_id[selected_id]
+        return by_id.get(active_id) if active_id is not None else None
+
+    @property
+    def children_by_parent(self) -> dict[int | None, list[GoalRequirementItem]]:
+        """Group requirements by immediate prerequisite, with roots under None."""
+        children: dict[int | None, list[GoalRequirementItem]] = {}
+        for item in self.skills:
+            parent = item.prerequisite.id if item.prerequisite else None
+            children.setdefault(parent, []).append(item)
+        return children
+
     @property
     def held_count(self) -> int:
         return sum(item.status is GoalRequirementStatus.HELD for item in self.skills)
@@ -182,7 +199,7 @@ def get_goal_requirement_graph_for_profile(
 
 @dataclass(frozen=True)
 class GapAnalysisView:
-    goal: str
+    profile: LearnerProfileView
     requirements: GoalRequirementGraph
     search_results: tuple[Skill, ...]
 
@@ -192,7 +209,7 @@ def get_gap_analysis_view(
 ) -> GapAnalysisView:
     profile = get_learner_profile_view(session, graph)
     return GapAnalysisView(
-        goal=profile.goal,
+        profile=profile,
         requirements=get_goal_requirement_graph_for_profile(session, graph, profile),
         search_results=graph.search(query),
     )

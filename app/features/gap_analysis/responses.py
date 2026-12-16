@@ -8,6 +8,7 @@ from app.core.htmx import is_htmx_request, trigger_after_swap
 from app.core.templates import templates
 from app.features.gap_analysis.errors import UnknownGoalSkillError
 from app.features.gap_analysis.service import get_gap_analysis_view
+from app.features.progress import build_learning_path_view
 from app.features.skill_catalog import SkillGraph
 
 NOTICES = {
@@ -27,16 +28,26 @@ def render_goal_requirements(
     requirement_notice: str | None = None,
     *,
     expanded: bool = False,
-    page: bool = False,
+    selected: int | None = None,
 ) -> Response:
     view = get_gap_analysis_view(session, graph, query)
+    path = build_learning_path_view(view.profile, view.requirements)
+    target = request.headers.get("HX-Target") if is_htmx_request(request) else None
+    if target == "requirement-graph":
+        template = "gap_analysis/graph.html"
+    elif expanded and request.method == "GET" and target != "goal-requirements":
+        template = "gap_analysis/analysis.html"
+    else:
+        template = "gap_analysis/goal_requirements.html"
     return templates.TemplateResponse(
         request=request,
-        name="gap_analysis/analysis.html" if page else "gap_analysis/goal_requirements.html",
+        name=template,
         headers={"Vary": "HX-Request, HX-Target"},
         context={
             "expanded": expanded,
-            "goal": view.goal,
+            "goal": view.profile.goal,
+            "learning_path": path,
+            "selected": selected,
             "goal_requirements": view.requirements,
             "search_query": query,
             "search_results": view.search_results,

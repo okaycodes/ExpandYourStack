@@ -36,7 +36,7 @@
   {% endif %}
   <div class="section-heading">
     <div>
-      <p class="eyebrow">Skills for your goal</p>
+      <p class="eyebrow">Skill gap analysis</p>
       <h2 id="requirements-heading">Goal requirements</h2>
     </div>
     {% if not expanded %}
@@ -54,6 +54,19 @@
       </a>
     {% endif %}
   </div>
+  {% if expanded %}<div id="gap-feedback" role="status"></div>{% endif %}
+  {% if requirement_notice %}
+    {% if request.query_params.get("notice") in ("invalid", "stale-step") %}
+      <p class="requirement-notice message-error" role="alert">{{ requirement_notice }}</p>
+    {% else %}
+      <p class="requirement-notice message" role="status">{{ requirement_notice }}</p>
+    {% endif %}
+  {% endif %}
+  {% if goal_requirements.skills %}
+    {% include "gap_analysis/graph.html" %}
+  {% else %}
+    <p class="muted">No goal requirements yet. Search the catalog below to add a goal skill.</p>
+  {% endif %}
   <div class="goal-skill-editor form-stack">
     <label for="goal-skill-search">Search the skill catalog</label>
     {% set search_url = url_for('skill_gap_analysis' if expanded else 'search_goal_skills').path %}
@@ -104,61 +117,4 @@
       </ul>
     {% endif %}
   </div>
-  {% if expanded %}<div id="gap-feedback" role="status"></div>{% endif %}
-  {% if requirement_notice %}
-    {% if request.query_params.get("notice") in ("invalid", "stale-step") %}
-      <p class="requirement-notice message-error" role="alert">{{ requirement_notice }}</p>
-    {% else %}
-      <p class="requirement-notice message" role="status">{{ requirement_notice }}</p>
-    {% endif %}
-  {% endif %}
-  <ul class="goal-requirement-grid card-grid">
-    {% for requirement in goal_requirements.skills %}
-      <li>
-        <article class="goal-requirement card">
-          <h3>{{ requirement.skill.name }}</h3>
-          <p class="requirement-kind muted">
-            {% if requirement.is_goal_skill %} Goal skill {% else %} Prerequisite
-            {% endif %}
-          </p>
-          <span class="requirement-status badge">{{ requirement.status.value }}</span>
-          {% if requirement.prerequisite %}
-            <p class="requirement-prerequisite muted">
-              Prerequisite: {{ requirement.prerequisite.name }}
-            </p>
-          {% endif %}
-          <!-- prettier-ignore -->
-          {% if requirement.status.value == "Missing" %}
-            <form method="post"
-                  action="{{ url_for('complete_requirement', skill_id=requirement.skill.id).path }}"
-                  hx-post="{{ url_for('complete_requirement', skill_id=requirement.skill.id).path }}"
-                  hx-target="{{ '#gap-feedback' if expanded else '#learning-path' }}"
-                  hx-swap="{{ 'innerHTML' if expanded else 'outerHTML' }}">
-              {% if expanded %}
-                <input type="hidden" name="expanded" value="true" />
-                <input type="hidden" name="q" value="{{ search_query }}" />
-              {% endif %}
-              <button class="button-secondary" type="submit">Mark complete</button>
-            </form>
-          {% endif %}
-          <!-- prettier-ignore -->
-          {% if requirement.is_goal_skill %}
-            <form method="post"
-                  class="remove-goal-skill"
-                  action="{{ url_for('remove_goal_skill_form', skill_id=requirement.skill.id).path }}"
-                  hx-post="{{ url_for('remove_goal_skill_form', skill_id=requirement.skill.id).path }}"
-                  hx-target="#goal-requirements"
-                  hx-select="#goal-requirements"
-                  hx-swap="outerHTML">
-              {% if expanded %}<input type="hidden" name="expanded" value="true" />{% endif %}
-              <input type="hidden" name="q" value="{{ search_query }}" />
-              <button class="button-secondary" type="submit">Remove goal skill</button>
-            </form>
-          {% endif %}
-        </article>
-      </li>
-    {% else %}
-      <li class="muted">No goal requirements yet. Search the catalog above to add a goal skill.</li>
-    {% endfor %}
-  </ul>
 </section>
