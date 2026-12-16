@@ -1,4 +1,32 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, TypedDict
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+if TYPE_CHECKING:
+    from app.features.agent.models import PracticeChallenge
+    from app.features.goals.service import GoalView
+
+
+class HistoryEntry(TypedDict):
+    challenge: PracticeChallenge
+    skill: str
+    skill_id: int
+    status: str
+
+
+class HistoryDetail(HistoryEntry):
+    tasks: tuple[str, ...]
+    goal: str
+
+
+class HistoryContext(TypedDict, total=False):
+    history: list[HistoryEntry]
+    history_goal: GoalView
+    history_skill: int | None
+    practice: HistoryDetail | None
 
 
 class GoalSkillSuggestion(BaseModel):

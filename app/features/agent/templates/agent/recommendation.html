@@ -51,7 +51,9 @@
     {% endif %}
     {% if practice_error %}<p role="alert">{{ practice_error }}</p>{% endif %}
     {% if practice %}
-      <article aria-label="Saved practice challenge">
+      <article aria-label="Saved practice challenge"
+               data-challenge-id="{{ practice.challenge.id }}">
+        {% if practice.goal %}<p>Goal: {{ practice.goal }} · {{ practice.status }}</p>{% endif %}
         <p class="eyebrow">{{ practice.challenge.source }}</p>
         {% if practice.challenge.fallback_reason %}<p>{{ practice.challenge.fallback_reason }}</p>{% endif %}
         <h3>{{ practice.challenge.title }}</h3>
@@ -61,6 +63,24 @@
         <h4>Expected outcome</h4>
         <p>{{ practice.challenge.expected_outcome }}</p>
       </article>
+    {% endif %}
+    {% if history is defined %}
+      <nav aria-label="Practice history">
+        <h3>Practice history</h3>
+        {% if history_goal %}<p>{{ history_goal.description }}</p>{% endif %}
+        {% for item in history %}
+          <p><a href="{{ url_for('learning_coach').path }}?goal_id={{ history_goal.id }}&amp;skill_id={{ item.skill_id }}&amp;challenge_id={{ item.challenge.id }}"
+                hx-boost="true"
+                hx-target="#workspace"
+                hx-swap="outerHTML show:window:top">{{ item.challenge.title }} · {{ item.skill }} · {{ item.status }} · {{ item.challenge.source }} · {{ item.challenge.created_at }}</a></p>
+        {% else %}
+          <p>No saved practice challenges for this selection.</p>
+        {% endfor %}
+        <a href="{{ url_for('learning_coach').path }}"
+           hx-boost="true"
+           hx-target="#workspace"
+           hx-swap="outerHTML show:window:top">Return to current practice</a>
+      </nav>
     {% endif %}
   </div>
 </section>

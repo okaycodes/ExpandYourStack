@@ -43,6 +43,11 @@
               class="learning-path-step item-row"
               data-status="{{ step.status.value }}">
             <h3>{{ step.skill.name }}</h3>
+            <a href="{{ url_for('learning_coach').path }}?goal_id={{ profile.active_goal_id }}&amp;skill_id={{ step.skill.id }}"
+               hx-boost="true"
+               hx-target="#workspace"
+               hx-swap="outerHTML show:window:top"
+               aria-label="Practice history: {{ step.skill.name }}">Practice history</a>
             <span class="step-status badge{% if step.status.value in ('Active', 'Completed') %} badge-positive{% endif %}">{{ step.status.value }}</span>
             {% if step.status.value != "Completed" %}
               {% set complete_url = url_for('complete_requirement', skill_id=step.skill.id).path %}

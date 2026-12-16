@@ -39,12 +39,15 @@ def _render_learning_path(
     page: bool = False,
     completed_skill: str | None = None,
 ) -> Response:
+    from app.features.skill_profile.service import get_learner_profile_view
+    profile = get_learner_profile_view(session, graph)
     return templates.TemplateResponse(
         request=request,
         name="progress/full_path.html" if page else "progress/learning_path.html",
         headers={"Vary": "HX-Request, HX-Target"},
         context={
-            "learning_path": get_current_learning_path(session, graph),
+            "learning_path": get_current_learning_path(session, graph, profile=profile),
+            "profile": profile,
             "full_path": full_path,
             "completed_skill": completed_skill,
         },
