@@ -86,3 +86,7 @@ Submit using the challenge page in the Proxify Hackathons app, **before Wed 9 De
 - Your first commit comes after kick-off. Public templates, generators, libraries, plugins, and skills are fine; your own earlier code isn't, unless it's a public plugin or skill you wrote that other people already use.
 - Build in one of the stacks that was assigned based on your distance tier. Solutions built in a different stack are discarded.
 - Deadline: Wed 9 Dec, 09:00 CET.
+
+## Local practice coverage
+
+Dashboard and AI Learning Coach offer explicit practice creation for the current Active step. Exercises are saved locally and survive restart; Regenerate retains earlier records. Initial reviewed local coverage includes Python, API, REST API, FastAPI, SQL, SQLite, QA, Automation Testing and Docker. Other skills show a recoverable coverage notice. AI practice generation and browsing earlier exercises are planned follow-up slices; this initial flow uses local content without credentials.

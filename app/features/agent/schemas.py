@@ -1,7 +1,30 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class GoalSkillSuggestion(BaseModel):
     model_config = ConfigDict(strict=True)
 
     skill_ids: list[int]
+
+
+class PracticeContent(BaseModel):
+    model_config = ConfigDict(strict=True)
+    title: str
+    introduction: str
+    tasks: list[str] = Field(min_length=3, max_length=5)
+    expected_outcome: str
+    estimated_minutes: int = Field(gt=0)
+
+    @field_validator("title", "introduction", "expected_outcome")
+    @classmethod
+    def meaningful_text(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Practice text must not be blank")
+        return value
+
+    @field_validator("tasks")
+    @classmethod
+    def meaningful_tasks(cls, value: list[str]) -> list[str]:
+        if any(not item.strip() for item in value):
+            raise ValueError("Task instructions must not be blank")
+        return value

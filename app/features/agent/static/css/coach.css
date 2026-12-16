@@ -96,3 +96,6 @@
     font-size: 0.72rem;
   }
 }
+
+.practice-pending { display: none; }
+.htmx-request .practice-pending { display: inline; }

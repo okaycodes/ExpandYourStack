@@ -221,6 +221,8 @@ Handle API failures, unavailable credentials, network errors and invalid respons
 
 Core functionality must remain usable when the LLM is unavailable.
 
+Practice (D20) is owned by agent, including its separate skill-ID local catalog, challenge/task models, atomic repository saves and shared Dashboard/Coach presentation. Practice orchestration lives separately from goal-suggestion services so progress and gap analysis can continue importing goal suggestions without cycles. Learning paths exposes retained step identity/context through public services; agent never looks up another feature's ORM records. Dashboard composes the agent's latest saved exercise for the active goal. Challenges reference the saved step ID and its durable incarnation, preventing attachment after integer ID reuse. Learning paths exposes the captured goal/path/step relationship for a fresh check before persistence; the capture transaction ends before external generation. Challenges cascade from saved steps; ordered tasks cascade from challenges. Initial coverage is the nine demo skills; AI generation and history browsing remain later slices.
+
 ## 10. Testing
 
 Use pytest and organise tests by feature.

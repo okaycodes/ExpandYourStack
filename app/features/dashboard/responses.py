@@ -3,6 +3,7 @@ from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from app.core.templates import templates
+from app.features.agent.practice import get_latest_practice
 from app.features.dashboard.service import get_dashboard_view
 from app.features.gap_analysis.service import NO_MATCH_NOTICE
 from app.features.skill_catalog import SkillGraph
@@ -21,6 +22,8 @@ def render_dashboard(
         status_code=status_code,
         context={
             "profile": view.profile,
+            "practice": get_latest_practice(session, view.profile.active_goal_id, graph),
+            "practice_error": request.query_params.get("practice_error"),
             "goal_draft": goal_draft,
             "goal_error": goal_error,
             "metrics": view.metrics,
