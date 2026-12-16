@@ -71,6 +71,7 @@ Follow [profile.png](profile.png) for the My Skill Profile heading, four summary
 - Show persisted checkboxes alongside ordered task instructions. Existing tasks start unchecked when this feature is introduced. Historical task checks remain editable, including for completed and excluded steps; changing checks does not change held skills.
 - Reveal Mark skill complete only when every task is saved as checked and the challenge belongs to the current Active step. An older challenge for that same step can qualify. Enforce this rule on the server and reject stale goal/step submissions. Path and graph completion remain available independently.
 - After explicit completion, remain in Coach and display the next Active step's saved challenge or Create action, or the existing all-complete guidance. Do not automatically generate another exercise.
+- Keep practice history in a native accordion, collapsed by default. Inside, show Challenge, Skill, Step status, Source, Created and a compact View action, with the displayed exercise highlighted. Keep the table's horizontal scrolling within its container on narrow screens. Show Return to current practice only for a selected history view.
 - These decisions supersede the earlier instruction-only scope, the previous bottom regeneration placement and the mockup's challenge-completion label. Difficulty, solution submission and bookmarks remain outside scope.
 
 ## Implementation guidance

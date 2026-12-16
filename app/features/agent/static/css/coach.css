@@ -186,3 +186,66 @@
 .practice-complete:not(.htmx-request) .completion-pending {
   display: none;
 }
+
+.practice-history {
+  display: block;
+  position: static;
+  inset: auto;
+  margin-top: 1.5rem;
+  min-width: 0;
+}
+.practice-history > summary {
+  background: #f5faf8;
+  border: 1px solid var(--border);
+  color: var(--primary);
+  padding: 0.75rem 1rem;
+}
+.practice-history-scroll {
+  overflow-x: auto;
+  margin-top: 0.75rem;
+}
+.practice-history table {
+  width: 100%;
+  min-width: 42rem;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+}
+.practice-history caption {
+  text-align: left;
+  color: var(--muted);
+  padding-bottom: 0.75rem;
+}
+.practice-history th,
+.practice-history td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.practice-history thead {
+  background: #f5faf8;
+}
+.practice-history tbody th {
+  font-weight: 600;
+}
+.practice-history .is-viewing {
+  background: #edf8f3;
+}
+.practice-history time {
+  white-space: nowrap;
+}
+.practice-history .history-view {
+  margin: 0;
+  padding: 0.35rem 0.7rem;
+  background: white;
+  border: 1px solid var(--border);
+  color: var(--primary);
+}
+.practice-history .history-view::after {
+  content: none;
+}
+.coach-card .practice-history-return {
+  padding: 0;
+  background: transparent;
+  color: var(--primary);
+}

@@ -47,22 +47,55 @@
         {% include "agent/practice_generation.html" %}
       {% endif %}
       {% if history is defined %}
-        <nav aria-label="Practice history">
-          <h3>Practice history</h3>
-          {% if history_goal %}<p>{{ history_goal.description }}</p>{% endif %}
-          {% for item in history %}
-            <p><a href="{{ url_for('learning_coach').path }}?goal_id={{ history_goal.id }}&amp;skill_id={{ item.skill_id }}&amp;challenge_id={{ item.challenge.id }}"
-                  hx-boost="true"
-                  hx-target="#workspace"
-                  hx-swap="outerHTML show:window:top">{{ item.challenge.title }} · {{ item.skill }} · {{ item.status }} · {{ item.challenge.source }} · {{ item.challenge.created_at }}</a></p>
-          {% else %}
-            <p>No saved practice challenges for this selection.</p>
-          {% endfor %}
+        {% if practice and (history_skill is not none or request.query_params.get("challenge_id") or request.query_params.get("goal_id")) %}
           <a href="{{ url_for('learning_coach').path }}"
+             class="practice-history-return"
              hx-boost="true"
              hx-target="#workspace"
              hx-swap="outerHTML show:window:top">Return to current practice</a>
-        </nav>
+        {% endif %}
+        <details class="practice-history">
+          <summary>Practice history ({{ history|length }})</summary>
+          {% if history %}
+            <div class="practice-history-scroll">
+              <table>
+                {% if history_goal %}<caption>Saved practice for {{ history_goal.description }}</caption>{% endif %}
+                <thead>
+                  <tr>
+                    <th scope="col">Challenge</th>
+                    <th scope="col">Skill</th>
+                    <th scope="col">Step status</th>
+                    <th scope="col">Source</th>
+                    <th scope="col">Created (UTC)</th>
+                    <th scope="col">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for item in history %}
+                    <tr{% if practice and item.challenge.id == practice.challenge.id %} class="is-viewing"{% endif %}>
+                      <th scope="row">{{ item.challenge.title }}</th>
+                      <td>{{ item.skill }}</td>
+                      <td>{{ item.status }}</td>
+                      <td>{{ item.challenge.source }}</td>
+                      <td><time datetime="{{ item.challenge.created_at.isoformat() }}">{{ item.challenge.created_at.strftime("%Y-%m-%d %H:%M") }}</time></td>
+                      <td>
+                        <a href="{{ url_for('learning_coach').path }}?goal_id={{ history_goal.id }}&amp;skill_id={{ item.skill_id }}&amp;challenge_id={{ item.challenge.id }}"
+                           class="history-view"
+                           aria-label="View {{ item.challenge.title }} for {{ item.skill }}"
+                           {% if practice and item.challenge.id == practice.challenge.id %}aria-current="true"{% endif %}
+                           hx-boost="true"
+                           hx-target="#workspace"
+                           hx-swap="outerHTML show:window:top">View</a>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p>No saved practice challenges for this selection.</p>
+          {% endif %}
+        </details>
       {% endif %}
     {% endif %}
   </div>

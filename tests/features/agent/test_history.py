@@ -147,3 +147,27 @@ def test_history_read_failure_is_recoverable_and_preserves_saved_exercises(tmp_p
         finally:
             event.remove(app.state.database_engine, 'before_cursor_execute', fail_history)
         assert 'data-challenge-id="1"' in client.get('/ai-learning-coach?challenge_id=1').text
+
+
+def test_history_table_is_in_a_closed_accordion_with_return_only_on_selected_history(tmp_path):
+    import re
+    from tests.features.agent.test_ai_practice import FakePracticeProvider
+    provider = FakePracticeProvider()
+    with TestClient(create_app(database_path=tmp_path / 'accordion.db', practice_provider=provider)) as client:
+        client.post('/agent/practice')
+        client.post('/agent/practice')
+        page = client.get('/ai-learning-coach').text
+        accordion = re.search(r'<details\b([^>]*)>\s*<summary>Practice history \(2\)</summary>', page)
+        assert accordion is not None
+        assert not re.search(r'\bopen\b', accordion.group(1))
+        for column in ('Challenge', 'Skill', 'Step status', 'Source', 'Created (UTC)', 'Action'):
+            assert f'<th scope="col">{column}</th>' in page
+        assert '>View</a>' in page
+        assert 'Return to current practice' not in page
+        for headers in ({}, {'HX-Request': 'true', 'HX-Target': 'workspace'}):
+            selected = client.get('/ai-learning-coach?challenge_id=1', headers=headers)
+            assert selected.status_code == 200
+            assert 'Return to current practice' in selected.text
+            assert 'aria-current="true"' in selected.text
+            assert 'data-challenge-id="1"' in selected.text
+        assert len(provider.contexts) == 2
