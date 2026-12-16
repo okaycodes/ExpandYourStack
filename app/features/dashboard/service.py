@@ -7,7 +7,6 @@ from app.features.gap_analysis.service import (
     get_goal_requirement_graph_for_profile,
 )
 from app.features.progress import (
-    LearningPathStatus,
     LearningPathView,
     build_learning_path_view,
 )
@@ -45,7 +44,7 @@ class DashboardView:
         return GoalMetrics(
             current=len(self.profile.skills),
             total=len(steps),
-            completed=sum(step.status is LearningPathStatus.COMPLETED for step in steps),
+            completed=self.learning_path.completed_count,
         )
 
 

@@ -21,5 +21,11 @@
       </svg>
       My Profile
     </a>
+    <a href="{{ url_for('learning_path').path }}"{% if title == "Learning Path" %} aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17" />
+      </svg>
+      Learning Path
+    </a>
   </nav>
 </div>

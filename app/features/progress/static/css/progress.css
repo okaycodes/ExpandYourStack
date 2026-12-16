@@ -1,6 +1,38 @@
+.learning-path-panel,
+.path-summary,
 .learning-path-list {
   display: grid;
-  gap: 0.6rem;
+  gap: 1rem;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.learning-path-panel > .message,
+.learning-path-panel > .message-error[role] {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.learning-path-panel:not(:has(.htmx-request)):not(.htmx-request) .path-saving {
+  display: none;
+}
+
+.path-steps {
+  container-type: inline-size;
+}
+.path-steps .section-heading {
+  flex-wrap: wrap;
+}
+#learning-path-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+#learning-path-heading svg {
+  color: var(--primary);
+}
+.path-count {
+  font-size: 0.85rem;
+  font-weight: 650;
 }
 
 .learning-path-list,
@@ -9,26 +41,29 @@
   margin-top: 1.2rem;
 }
 .learning-path-list {
-  counter-reset: step;
+  gap: 0.55rem;
 }
 .learning-path-step {
-  padding: 0.65rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  padding: 0.6rem;
   border-radius: 0.65rem;
   background: #f3f6fa;
 }
 .learning-path-step::before {
-  counter-increment: step;
-  content: counter(step);
+  content: attr(data-number);
   display: grid;
   place-items: center;
   width: 1.9rem;
   height: 1.9rem;
-  flex: none;
   border-radius: 50%;
   background: white;
   border: 1px solid var(--border);
   font-size: 0.9rem;
   font-weight: 700;
+}
+.learning-path-step[data-status="Completed"] {
+  grid-template-columns: auto minmax(0, 1fr) auto;
 }
 .learning-path-step[data-status="Completed"]::before {
   content: "✓";
@@ -38,13 +73,45 @@
 .learning-path-step[data-status="Active"] {
   background: var(--mint);
 }
-.learning-path-step[data-status="Active"]::before {
+.learning-path-step[data-status="Active"]::before,
+.learning-path-step[data-status="Active"] button {
   background: var(--primary);
   color: white;
 }
+.learning-path-step button {
+  border-color: var(--primary);
+  background: white;
+}
+.full-path-link {
+  display: inline-block;
+  margin: 1.1rem 0 0 0.6rem;
+  font-size: 0.9rem;
+}
 
-@media (max-width: 480px) {
+.path-summary progress {
+  width: 100%;
+  accent-color: var(--primary);
+  margin-top: 1rem;
+}
+.path-summary dl {
+  display: grid;
+  gap: 0.65rem;
+  margin-bottom: 0;
+}
+.path-summary dd {
+  font-weight: 700;
+}
+@media (min-width: 1100px) {
+  .full-path:has(.path-summary) {
+    grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr);
+  }
+}
+@container (max-width: 29rem) {
   .learning-path-step {
-    gap: 0.4rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.5rem;
+  }
+  .learning-path-step form {
+    grid-column: 2 / -1;
   }
 }

@@ -23,6 +23,33 @@ class LearningPathView:
     is_empty: bool
     is_complete: bool
 
+    @property
+    def completed_count(self) -> int:
+        return sum(step.status is LearningPathStatus.COMPLETED for step in self.steps)
+
+    @property
+    def pending_count(self) -> int:
+        return sum(step.status is LearningPathStatus.PENDING for step in self.steps)
+
+    @property
+    def active_step(self) -> LearningPathStep | None:
+        return next(
+            (step for step in self.steps if step.status is LearningPathStatus.ACTIVE),
+            None,
+        )
+
+    @property
+    def preview_start(self) -> int:
+        for index, step in enumerate(self.steps):
+            if step.status is LearningPathStatus.ACTIVE:
+                return max(0, index - 2)
+        return max(0, len(self.steps) - 5)
+
+    @property
+    def preview_steps(self) -> tuple[LearningPathStep, ...]:
+        start = self.preview_start
+        return self.steps[start : start + 5]
+
 
 def derive_learning_path(
     ordered_skills: Iterable[Skill], held_skill_ids: set[int]
