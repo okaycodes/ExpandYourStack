@@ -46,7 +46,7 @@ async def create_practice(session: Session, graph: SkillGraph, provider: Practic
         content = LOCAL_PRACTICE.get(active.skill.id)
         source = "Local challenge"
     if content is None:
-        raise PracticeError("Local practice is not yet available for this skill. Initial coverage supports the demo skills. Please try another step later.")
+        raise PracticeError("Local practice is unavailable for this skill. Reload Coach and try again.")
     if origin is None:
         raise PracticeError("This saved step is unavailable. Reload and try again.")
     # End the capture transaction before any future external generation call.

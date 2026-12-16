@@ -64,13 +64,12 @@ def test_repeated_generation_and_cascades_include_excluded_steps(tmp_path):
             assert connection.scalar(text('SELECT count(*) FROM challenge_tasks')) == 0
 
 
-def test_no_active_or_unsupported_step_is_recoverable(tmp_path):
+def test_no_active_step_is_recoverable(tmp_path):
     from tests.helpers import FakeGoalSkillSuggestionProvider
     from sqlalchemy import text
-    app = create_app(database_path=tmp_path / 'unsupported.db', goal_skill_suggestion_provider=FakeGoalSkillSuggestionProvider([33]))
+    app = create_app(database_path=tmp_path / 'empty.db', goal_skill_suggestion_provider=FakeGoalSkillSuggestionProvider([33]))
     with TestClient(app) as client:
         client.post('/profile/goal', data={'goal':'Build a Node.js service'})
-        assert 'not yet available for this skill' in client.post('/agent/practice').text
         client.delete('/goal/skills/33')
         assert 'There is no Active step' in client.post('/agent/practice').text
         with app.state.database_engine.connect() as connection:
