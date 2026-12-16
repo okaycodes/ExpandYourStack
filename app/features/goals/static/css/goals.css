@@ -1,19 +1,19 @@
-#add-goal-dialog {
+:is(#add-goal-dialog, dialog[id^="delete-goal-"]) {
   width: min(32rem, 94vw);
   color: inherit;
   background: white;
 }
 
-#add-goal-dialog::backdrop {
+:is(#add-goal-dialog, dialog[id^="delete-goal-"])::backdrop {
   background: #10244766;
 }
 
-#add-goal-dialog .item-row {
+:is(#add-goal-dialog, dialog[id^="delete-goal-"]) .item-row {
   justify-content: flex-end;
   margin-top: 0.75rem;
 }
 
-#add-goal-dialog form:not(.htmx-request, [aria-busy="true"]) .pending {
+:is(#add-goal-dialog, dialog[id^="delete-goal-"]) form:not(.htmx-request, [aria-busy="true"]) .pending {
   display: none;
 }
 

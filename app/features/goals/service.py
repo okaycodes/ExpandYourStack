@@ -1,9 +1,11 @@
 from dataclasses import dataclass
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.features.goals.models import Goal
+from app.features.goals.schemas import GoalDeletionError, GoalDeletionUnavailable
 
 
 @dataclass(frozen=True)
@@ -46,3 +48,19 @@ def update_goal_description(
     if goal is None:
         raise ValueError("Goal does not belong to this learner")
     goal.description = description
+
+
+def delete_goal(session: Session, learner_id: int, goal_id: int, active_goal_id: int) -> None:
+    """Remove an inactive owned goal and its FK-owned records atomically."""
+    try:
+        get_goal(session, learner_id, goal_id)
+        if goal_id == active_goal_id:
+            raise GoalDeletionError("Make another goal active before deleting this goal.")
+        session.execute(delete(Goal).where(Goal.id == goal_id, Goal.learner_profile_id == learner_id))
+        session.commit()
+    except ValueError as error:
+        session.rollback()
+        raise GoalDeletionError("This saved goal is unavailable. Choose another goal.") from error
+    except SQLAlchemyError as error:
+        session.rollback()
+        raise GoalDeletionUnavailable("Could not delete your goal. Please try again.") from error

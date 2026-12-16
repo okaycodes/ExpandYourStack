@@ -27,3 +27,11 @@ def parse_goal_reference(value: str) -> int:
         return goal_id
     except ValueError as error:
         raise InvalidGoalReference("This saved goal is unavailable. Choose another goal.") from error
+
+
+class GoalDeletionError(ApplicationError):
+    status_code = 422
+
+
+class GoalDeletionUnavailable(GoalDeletionError):
+    status_code = 503
