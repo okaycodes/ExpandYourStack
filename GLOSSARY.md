@@ -64,5 +64,8 @@ A contextual exercise created for the **Active step** that connects the learner'
 **Challenge task**:
 An ordered instruction within a **Practice challenge**.
 
+**Task completion**:
+The learner's recorded done or not-done state for an individual **Challenge task**. It belongs to that task's **Practice challenge** and does not by itself make its **Learning path step** a **Completed step**.
+
 **Local challenge**:
 A **Practice challenge** based on a pre-authored exercise for a catalog **Skill**, available when AI coaching cannot produce a usable response.

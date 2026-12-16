@@ -126,10 +126,11 @@ Use this as the working plan. Check off items as they are completed. If the scop
 
 **Blocked by:** Step 6 goal, path and step persistence.
 
-- [ ] Add a “Create a practice challenge” action for the next incomplete skill from Dashboard and AI Learning Coach.
+- [ ] Keep Dashboard's compact next-step card linking to AI Learning Coach, without exercise details or generation controls. Offer explicit initial generation in Coach and a regeneration icon below the challenge (D21).
 - [ ] Persist every AI or local challenge and its ordered tasks against the originating learning-path step. Link path steps to newest-first history in AI Learning Coach, including completed/excluded steps; changing the active goal selects its history. Preserve historical content when the profile changes.
-- [ ] Include a title, contextual introduction, 3–5 tasks, expected outcome and estimated duration. Omit difficulty grading and separate challenge/task completion tracking.
-- [ ] Send only the current skills, goal, and next skill to OpenAI; return a short, contextual practice task in the dashboard.
+- [ ] Include a title, contextual introduction, 3–5 tasks, expected outcome and estimated duration. Omit difficulty grading. Persist editable task checkboxes per challenge; new and existing tasks start unchecked, and regeneration preserves earlier task states (D21).
+- [ ] Show Coach's explicit Mark skill complete action only for a fully checked challenge belonging to the current Active step; enforce eligibility on the server and reject stale actions. Keep Path/graph completion independent of checkboxes. Editing historical checks never reverses held skills. After completion remain in Coach with the next Active step's latest saved challenge or Create action, without automatic generation (D21).
+- [ ] Send only held skill names, proficiency, experience, goal and active skill to OpenAI; display contextual practice in AI Learning Coach.
 - [ ] Handle missing credentials, timeout, provider/API errors, and empty output with a clearly labeled local fallback challenge.
 - [ ] Author and review one local exercise for each catalog skill in a separate agent-owned catalog keyed by skill ID. Use the same persisted challenge/task structure for local and AI output.
 - [ ] Allow 60 seconds for generation, with delayed feedback after 10 seconds. Keep in-flight results linked to the original step if the learner switches goals or completes it; discard results if its goal was deleted.

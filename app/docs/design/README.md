@@ -63,6 +63,16 @@ Follow [profile.png](profile.png) for the My Skill Profile heading, four summary
 - Unchanged saves preserve the current goal. Invalid or failed submissions keep drafts available for retry. Cancel and Escape discard unsaved input. Use pending, success and error feedback and the existing responsive controls.
 - Unmatched goals start with empty requirements and a notice linking to manual skill search. Inactive saved goals offer Make active with pending, success and retry feedback. Activation restores saved requirements and preserves profile skills. Inactive goals offer Delete with a named confirmation warning that the path and related history will be permanently removed. Cancel and Escape dismiss without changes; the active goal has no Delete control. Show pending, success and recoverable failure feedback.
 
+## AI Learning Coach (D21; agreed follow-up)
+
+- Dashboard shows the compact next-step card linking to AI Learning Coach. Keep generation controls and challenge details in Coach.
+- Coach defaults to the latest saved challenge for the Active step, or an explicit Create practice challenge action. Opening the page does not generate an exercise.
+- Place the regeneration icon button below the challenge, with an accessible label. Regeneration retains earlier challenges and their checkbox states; the new challenge starts unchecked.
+- Show persisted checkboxes alongside ordered task instructions. Existing tasks start unchecked when this feature is introduced. Historical task checks remain editable, including for completed and excluded steps; changing checks does not change held skills.
+- Reveal Mark skill complete only when every task is saved as checked and the challenge belongs to the current Active step. An older challenge for that same step can qualify. Enforce this rule on the server and reject stale goal/step submissions. Path and graph completion remain available independently.
+- After explicit completion, remain in Coach and display the next Active step's saved challenge or Create action, or the existing all-complete guidance. Do not automatically generate another exercise.
+- These decisions supersede the earlier instruction-only scope and the mockup's regeneration placement and challenge-completion label. Difficulty, solution submission and bookmarks remain outside scope.
+
 ## Implementation guidance
 
 The mockups communicate visual intent, layout and interaction hierarchy. They are not authoritative sources for domain logic, skill relationships, progress calculations or application state.
