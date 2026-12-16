@@ -39,8 +39,9 @@ def test_workspace_assets_are_served_locally(tmp_path) -> None:
             "/static/skill_profile/css/profile.css",
             "/static/gap_analysis/css/gap-analysis.css",
             "/static/progress/css/progress.css",
+            "/static/agent/css/coach.css",
         ]
-        for url in ("/", "/profile"):
+        for url in ("/", "/profile", "/ai-learning-coach"):
             page = client.get(url)
             assert re.findall(r'href="([^"]+\.css)"', page.text) == stylesheets
             assert "/static/vendor/htmx.min.js" in page.text
@@ -65,6 +66,8 @@ def test_htmx_navigation_and_panel_updates_reuse_the_shell_styles(tmp_path) -> N
             ("/dashboard/overview", "goal-overview"),
             ("/goal/requirements", "goal-requirements"),
             ("/progress/path", "learning-path"),
+            ("/ai-learning-coach", "workspace"),
+            ("/ai-learning-coach", "coach-preview"),
         ]:
             response = client.get(url, headers={"HX-Request": "true", "HX-Target": target})
             assert response.status_code == 200

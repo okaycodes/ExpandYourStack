@@ -17,9 +17,10 @@ from app.features.skill_profile.service import (
 
 
 def get_current_learning_path(
-    session: Session, graph: SkillGraph
+    session: Session, graph: SkillGraph, *, profile: LearnerProfileView | None = None
 ) -> LearningPathView:
-    profile = get_learner_profile_view(session, graph)
+    if profile is None:
+        profile = get_learner_profile_view(session, graph)
     requirements = get_goal_requirement_graph_for_profile(session, graph, profile)
     return build_learning_path_view(profile, requirements)
 

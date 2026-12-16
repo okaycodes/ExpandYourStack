@@ -16,6 +16,7 @@ from app.features.agent import (
     GoalSkillSuggestionProvider,
     OpenAIGoalSkillSuggestionProvider,
 )
+from app.features.agent.router import router as agent_router
 from app.features.dashboard.router import router as dashboard_router
 from app.features.gap_analysis.router import router as gap_analysis_router
 from app.features.gap_analysis.service import ensure_demo_goal_requirements
@@ -60,7 +61,7 @@ def create_app(
 
     register_exception_handlers(application)
 
-    for feature in ("dashboard", "skill_profile", "gap_analysis", "progress"):
+    for feature in ("dashboard", "skill_profile", "gap_analysis", "progress", "agent"):
         application.mount(
             f"/static/{feature}",
             StaticFiles(directory=APP_DIRECTORY / "features" / feature / "static"),
@@ -72,6 +73,7 @@ def create_app(
         name="static",
     )
     application.include_router(health_router)
+    application.include_router(agent_router)
     application.include_router(dashboard_router)
     application.include_router(progress_router)
     application.include_router(gap_analysis_router)

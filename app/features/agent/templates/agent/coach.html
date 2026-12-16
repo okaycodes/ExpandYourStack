@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% set title = "AI Learning Coach" %}
+{% block content %}
+  <header>
+    <p class="eyebrow">AI Learning Coach</p>
+    <h1>Your next learning step</h1>
+    <p>Follow your learning path one skill at a time.</p>
+  </header>
+  <section class="coach-summary panel" aria-label="Learning goal and progress">
+    <div>
+      <h2>Current learning goal</h2>
+      <p>{{ goal }}</p>
+    </div>
+    <div>
+      <h2>Goal progress</h2>
+      <p>{{ learning_path.completed_count }} of {{ learning_path.steps|length }} completed</p>
+      <progress aria-label="Completed skills"
+                max="{{ learning_path.steps|length or 1 }}"
+                value="{{ learning_path.completed_count }}"></progress>
+    </div>
+  </section>
+  {% set dedicated = true %}
+  {% include "agent/recommendation.html" %}
+{% endblock %}

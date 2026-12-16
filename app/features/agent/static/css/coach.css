@@ -1,0 +1,98 @@
+.coach-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  padding-right: clamp(14rem, 25%, 22rem);
+  background:
+    url("../coach.svg") right 5% center / min(28%, 15rem) auto no-repeat,
+    linear-gradient(110deg, white 34%, #e9f8f4);
+  border-color: #d1e8e0;
+}
+.coach-icon {
+  width: 3.75rem;
+  height: 3.75rem;
+  padding: 0.8rem;
+  color: white;
+  fill: white;
+  stroke-width: 1.4;
+  background: linear-gradient(150deg, #0a9469, #095944);
+  border-radius: 0.9rem;
+}
+.coach-card h2 {
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
+}
+.coach-card h2 + p {
+  color: var(--muted);
+  margin-top: 0.45rem;
+}
+.coach-card a {
+  display: inline-block;
+  margin-top: 0.85rem;
+  padding: 0.65rem 1rem;
+  background: var(--primary);
+  border-radius: 0.55rem;
+  color: white;
+  font-size: 0.9rem;
+}
+.coach-card a::after {
+  content: " →";
+}
+.coach-card a.htmx-request::after {
+  content: " …";
+}
+.coach-card [role="alert"] {
+  margin-top: 0.5rem;
+  color: #942e16;
+}
+.coach-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(12rem, 1fr);
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+.coach-summary div + div {
+  border-left: 1px solid var(--border);
+  padding-left: 1.25rem;
+}
+.coach-summary h2 {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.coach-summary p {
+  margin-top: 0.3rem;
+  font-weight: 700;
+}
+.coach-summary progress {
+  display: block;
+  margin-top: 0.35rem;
+  width: 100%;
+  accent-color: var(--primary);
+}
+@media (max-width: 960px) {
+  .coach-card {
+    background: linear-gradient(110deg, white, #e9f8f4);
+    padding-right: 1rem;
+  }
+}
+@media (max-width: 580px) {
+  .coach-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .coach-summary div + div {
+    border: none;
+    padding: 0;
+  }
+  .coach-card {
+    gap: 0.7rem;
+  }
+  .coach-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0.5rem;
+  }
+  .coach-card .eyebrow {
+    font-size: 0.72rem;
+  }
+}

@@ -36,5 +36,11 @@
       </svg>
       Skill Gap Analysis
     </a>
+    <a href="{{ url_for('learning_coach').path }}"{% if title == "AI Learning Coach" %} aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9zM19 2v6m-3-3h6m-2 12v4m-2-2h4" />
+      </svg>
+      AI Learning Coach
+    </a>
   </nav>
 </div>
