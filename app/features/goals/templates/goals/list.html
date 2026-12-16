@@ -29,7 +29,7 @@
   <section class="card" aria-label="Saved goals">
     <ul class="saved-goals">
       {% for goal in saved_goals %}
-        <li class="panel">
+        <li class="panel saved-goal-row">
           <h2>{{ goal.description }}</h2>
           {% if goal.id == active_goal_id %}
             <span class="badge">Active goal</span>
@@ -42,46 +42,46 @@
                   hx-disabled-elt="button"
                   hx-on::before-request="this.querySelector('[role=alert]').hidden = true"
                   hx-on::after-request="if (!event.detail.successful) { const alert = this.querySelector('[role=alert]'); alert.textContent = event.detail.xhr.getResponseHeader('Content-Type')?.includes('application/json') ? JSON.parse(event.detail.xhr.responseText).detail : 'Could not activate your goal. Please try again.'; alert.hidden = false }">
-              <button type="submit">Make active</button>
+              <button type="submit">Activate</button>
+              <button type="button"
+                      class="button-secondary"
+                      aria-haspopup="dialog"
+                      onclick="document.getElementById('delete-goal-{{ goal.id }}').showModal()">Delete</button>
               <p class="pending message" role="status">Activating goal…</p>
               <p class="message-error"
                  role="alert"
                  hidden>Could not activate your goal. Please try again.</p>
             </form>
-            <button type="button"
-                    class="button-secondary"
-                    aria-haspopup="dialog"
-                    onclick="document.getElementById('delete-goal-{{ goal.id }}').showModal()">Delete</button>
-            <dialog id="delete-goal-{{ goal.id }}"
-                    class="panel"
-                    aria-labelledby="delete-goal-title-{{ goal.id }}"
-                    oncancel="if (this.querySelector('.htmx-request, [aria-busy=true]')) event.preventDefault()"
-                    onclose="this.querySelector('[role=alert]').hidden = true">
-              <form method="post"
-                    action="{{ url_for('delete_learning_goal', goal_id=goal.id).path }}"
-                    class="form-stack"
-                    hx-post="{{ url_for('delete_learning_goal', goal_id=goal.id).path }}"
-                    hx-target="#workspace"
-                    hx-swap="outerHTML"
-                    hx-disabled-elt="#delete-goal-{{ goal.id }} button"
-                    hx-on::before-request="this.querySelector('[role=alert]').hidden = true"
-                    hx-on::after-request="if (!event.detail.successful) { const alert = this.querySelector('[role=alert]'); alert.textContent = event.detail.xhr.getResponseHeader('Content-Type')?.includes('application/json') ? JSON.parse(event.detail.xhr.responseText).detail : 'Could not delete your goal. Please try again.'; alert.hidden = false }">
-                <h2 id="delete-goal-title-{{ goal.id }}">Delete goal “{{ goal.description }}”?</h2>
-                <p>This goal, its path and related history will be permanently removed.</p>
-                <p class="message-error"
-                   role="alert"
-                   hidden>Could not delete your goal. Please try again.</p>
-                <p class="pending message" role="status">Deleting goal…</p>
-                <div class="item-row">
-                  <button type="button"
-                          class="button-secondary"
-                          autofocus
-                          onclick="this.closest('dialog').close()">Cancel</button>
-                  <button type="submit">Delete goal</button>
-                </div>
-              </form>
-            </dialog>
           {% endif %}
+          <dialog id="delete-goal-{{ goal.id }}"
+                  class="panel"
+                  aria-labelledby="delete-goal-title-{{ goal.id }}"
+                  oncancel="if (this.querySelector('.htmx-request, [aria-busy=true]')) event.preventDefault()"
+                  onclose="this.querySelector('[role=alert]').hidden = true">
+            <form method="post"
+                  action="{{ url_for('delete_learning_goal', goal_id=goal.id).path }}"
+                  class="form-stack"
+                  hx-post="{{ url_for('delete_learning_goal', goal_id=goal.id).path }}"
+                  hx-target="#workspace"
+                  hx-swap="outerHTML"
+                  hx-disabled-elt="#delete-goal-{{ goal.id }} button"
+                  hx-on::before-request="this.querySelector('[role=alert]').hidden = true"
+                  hx-on::after-request="if (!event.detail.successful) { const alert = this.querySelector('[role=alert]'); alert.textContent = event.detail.xhr.getResponseHeader('Content-Type')?.includes('application/json') ? JSON.parse(event.detail.xhr.responseText).detail : 'Could not delete your goal. Please try again.'; alert.hidden = false }">
+              <h2 id="delete-goal-title-{{ goal.id }}">Delete goal “{{ goal.description }}”?</h2>
+              <p>This goal, its path and related history will be permanently removed.</p>
+              <p class="message-error"
+                 role="alert"
+                 hidden>Could not delete your goal. Please try again.</p>
+              <p class="pending message" role="status">Deleting goal…</p>
+              <div class="item-row">
+                <button type="button"
+                        class="button-secondary"
+                        autofocus
+                        onclick="this.closest('dialog').close()">Cancel</button>
+                <button type="submit">Delete goal</button>
+              </div>
+            </form>
+          </dialog>
         </li>
       {% endfor %}
     </ul>
