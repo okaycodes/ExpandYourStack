@@ -1,3 +1,22 @@
+.goal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.goal-header button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  color: white;
+  background: var(--primary);
+  border-radius: 0.65rem;
+}
+
 :is(#add-goal-dialog, dialog[id^="delete-goal-"]) {
   width: min(32rem, 94vw);
   color: inherit;
@@ -13,7 +32,9 @@
   margin-top: 0.75rem;
 }
 
-:is(#add-goal-dialog, dialog[id^="delete-goal-"]) form:not(.htmx-request, [aria-busy="true"]) .pending {
+:is(#add-goal-dialog, dialog[id^="delete-goal-"])
+  form:not(.htmx-request, [aria-busy="true"])
+  .pending {
   display: none;
 }
 

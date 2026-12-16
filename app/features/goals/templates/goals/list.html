@@ -1,13 +1,20 @@
 {% extends "base.html" %}
 {% set title = "Goals" %}
 {% block content %}
-  <header>
-    <p class="eyebrow">Your learning workspace</p>
-    <h1>Goals</h1>
-    <p>Your saved learning goals.</p>
+  <header class="goal-header">
+    <div>
+      <p class="eyebrow">Your learning workspace</p>
+      <h1>Goals</h1>
+      <p>Your saved learning goals.</p>
+    </div>
     <button type="button"
             aria-haspopup="dialog"
-            onclick="document.getElementById('add-goal-dialog').showModal()">Add goal</button>
+            onclick="document.getElementById('add-goal-dialog').showModal()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 4v16M4 12h16" />
+      </svg>
+      Add goal
+    </button>
   </header>
   {% if saved %}<p class="message" role="status">Goal saved.</p>{% endif %}
   {% if deleted %}<p class="message" role="status">Goal deleted.</p>{% endif %}
