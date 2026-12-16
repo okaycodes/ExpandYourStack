@@ -49,7 +49,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 - **Choice:** use Python 3.12 and FastAPI for application logic, Jinja for HTML, HTMX for browser interactions, CSS for styling, and OpenAI's API for the agent feature.
 - **Why:** this keeps the application and UI centered on the assigned Python stack while still providing a visual experience; OpenAI enables a contextual LLM feature. The trade-offs are server-rendered UI constraints and requiring an API key/network for live agent responses, so the app also needs a failure fallback.
 - **Agent's role:** the agent compared UI approaches and explained the options. I kept FastAPI, chose Jinja/HTMX/CSS over a TypeScript frontend, and selected OpenAI as the LLM provider.
-- **Commits:** `107576d` (plan records the stack), `71c39b2` (local HTMX asset); both predate this entry and have no decision trailer. The OpenAI integration is not implemented yet.
+- **Commits:** `107576d` (stack plan), `71c39b2` (local HTMX), `7cefe3d` (FastAPI/Jinja shell), `26043ce` (OpenAI Responses API for goal-skill suggestions). None has a `Decision: D2` trailer; `26043ce` has D8 and D10 trailers. Practice challenge generation remains unimplemented.
 - **Looking back:** this is the right scope for the deadline. Keep the deterministic product logic in Python and add the OpenAI call with a tested fallback before considering a Kotlin extension.
 
 ### D3. Plan the build and establish a project-managed Python environment
@@ -85,7 +85,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 - **Choice:** use SQLAlchemy 2.x and Alembic with SQLite, storing the local database at `instance/app.db` and ignoring the database file in Git.
 - **Why:** SQLAlchemy provides the agreed database access layer, while Alembic provides explicit, repeatable schema migrations. The trade-off is learning and maintaining those tools rather than issuing SQL directly through `sqlite3`.
 - **Agent's role:** the agent explained the distinction and updated the architecture and build plan to match my choice.
-- **Commits:** `35b2fd3` (architecture, build plan, `.gitignore`, and this entry; no `Decision: D5` trailer); `8d4ce1c` (SQLAlchemy models and Alembic migration; no `Decision: D5` trailer).
+- **Commits:** `35b2fd3` (architecture and persistence decision), `1233b15` (SQLAlchemy dependency), `7cefe3d` (SQLite engine), `8d4ce1c` (ORM models and Alembic migration). None has a `Decision: D5` trailer.
 
 ### D6. Make application health depend on SQLite readiness
 
@@ -174,7 +174,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 - **Why:** the skill profile remains the source of held state, while deterministic path generation recalculates naturally when requirements or profile skills change. This avoids a second progress record that could drift from the profile.
 - **Agent's role:** the owner confirmed path ordering, statuses, interaction placement, and partial-update behavior; the agent checked them against `ARCHITECTURE.md` and the current implementation.
 - **Change to D10:** the Step 4 spec added Automation Testing as the eighth direct skill for fresh seeds and exact-demo fallback so the path covers testing. QA comes from the graph. Preserve existing saved requirements. This clarification was added to the log during closeout.
-- **Commits:** `ae99355` (spec and D13), `3d7c0a1` (demo seed and fallback), `690cc33` (ordering and progress), `323ce13` (dashboard updates). The implementation commits lack `Decision: D13` trailers. History is unchanged.
+- **Commits:** `ae99355` (spec and D13), `3d7c0a1` (demo seed and fallback), `690cc33` (ordering and progress), `323ce13` (dashboard updates), `04aab66` (Step 4 integration, regression coverage and closeout). None has a `Decision: D13` trailer.
 
 ### D14. Split BeyondStack into five linked views
 
@@ -182,7 +182,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 - **Area:** dashboard navigation and scope.
 - **Choice:** the owner chose a shared shell with five addressable views over a single editing page. Keep the overview readable and give profile, path, graph and coach room for detail.
 - **Trade-off:** detailed edits take an extra navigation step. Extend D13 by offering completion from both the path and graph through the same profile update. Graph selection is temporary and leaves the active step unchanged. Practice generation stays in Step 6.
-- **Agent's role:** compared the reference with the app and proposed the split. **Commits:** `471874a` (Dashboard and My Profile navigation).
+- **Agent's role:** compared the reference with the app and proposed the split. **Commits:** `471874a` (Dashboard/My Profile navigation; includes `Decision: D14`), `0b4af66` (Learning Path view and completion), `e0dd01d` (Skill Gap Analysis view), `0e3217d` (graph selection), `a30ee70` (AI Learning Coach view). The latter four lack `Decision: D14` trailers.
 
 ### D15. Give the dashboard ownership of the overview
 
@@ -190,7 +190,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 - **Area:** feature boundaries.
 - **Choice:** move the home route, overview template and composition into dashboard. Use public profile, gap analysis and progress services. Keep the shell shared.
 - **Why:** keeping the overview in skill profile couples profile editing to every dashboard panel. A dedicated feature adds a small module and keeps each domain rule with its owner.
-- **Agent's role:** proposed the extraction after the owner identified the missing ticket. The owner approved it before live metrics. **Commits:** `64041bc` (extraction, missing D15 trailer).
+- **Agent's role:** proposed the extraction after the owner identified the missing ticket. The owner approved it before live metrics. **Commits:** `64041bc` (dashboard extraction), `8701ce8` (live metrics through dashboard composition). Neither has a `Decision: D15` trailer.
 
 ### D16. Keep feature styles with their templates
 
@@ -198,7 +198,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 - **Area:** presentation and static assets.
 - **Choice:** split the global stylesheet into shared foundations, components and layout plus feature-owned CSS. Load them together on each full page.
 - **Why:** the extra initial requests keep HTMX swaps styled without a bundler or client-side stylesheet loading. Feature changes can stay local.
-- **Agent's role:** the owner proposed colocation and approved the split suggested by the agent. **Commits:** pending implementation.
+- **Agent's role:** the owner proposed colocation and approved the split suggested by the agent. **Commits:** `7388452` (specification, architecture and D16), `259e9eb` (shared/feature CSS split and asset loading). Neither has a `Decision: D16` trailer.
 
 ### D17. Format Jinja templates with djLint
 
@@ -206,7 +206,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 - **Area:** development tooling.
 - **Choice:** use djLint’s Jinja profile with two-space indentation for HTML on save in VS Code. Keep Prettier for standalone CSS and JavaScript.
 - **Why:** Prettier’s HTML formatter rewrote a Jinja comparison and broke the dashboard. A template-aware formatter adds a development dependency but avoids maintaining individual formatting exceptions.
-- **Agent's role:** the owner added and configured djLint. The agent verified the settings and recorded the decision. **Commits:** pending.
+- **Agent's role:** the owner added and configured djLint. The agent verified the settings and recorded the decision. **Commits:** `0e74a67` (djLint dependency, Jinja configuration, editor settings and D17). No `Decision: D17` trailer.
 
 ### D18. Manage profile skills individually
 
@@ -214,4 +214,16 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 - **Area:** My Profile.
 - **Choice:** use a responsive skills table, live profile summaries and individual add, edit and removal dialogs. Keep goal editing on Dashboard. Limit search to the Add Skill catalog picker and omit sorting controls.
 - **Why:** individual saves protect unrelated entries. The mockup’s per-skill percentages have no basis in the held-skill model. Goal progress remains based on exact skill membership.
-- **Agent's role:** compared the mockup with the domain rules. The owner approved the design with table search and sorting excluded. **Commits:** pending.
+- **Agent's role:** compared the mockup with the domain rules. The owner approved the design with table search and sorting excluded. **Commits:** `b6f06cc` (profile specification and design), `b7f52ce` (individual skill editing, summaries, table and dialogs), `c5c6c8c` (D18 worklog entry). None has a `Decision: D18` trailer.
+
+### D19. Establish persisted goals and learning paths before practice history
+
+- **When:** 2026-12-16 (day 5)
+- **Area:** goal management, persistence and delivery order.
+- **Context:** Retaining generated challenges per step requires durable path context beyond the current mutable profile goal.
+- **Options considered:** Save goal text on each path; introduce owned goals and an active-goal reference on the profile; keep a single mutable goal.
+- **Choice:** Add goal management as Step 6 before coaching in Step 7. Goals own paths; the learner profile selects an active goal. A changed goal creates a new goal and path and preserves the previous goal. Provide a Goals sidebar view to list, add and activate goals. Deletion and detailed lifecycle rules remain open.
+- **Why:** Stable goal and step identities support retained challenge history and revisiting earlier goals. This expands scope and requires a migration and architecture update; estimate after specification.
+- **Agent's role:** Explained current tables and proposed relationships. The owner requested goal normalization and a separate prerequisite feature. Feature ownership remains to be agreed.
+- **Commits:** Pending; planning only.
+- **Looking back:** Owner reflection not yet recorded.
