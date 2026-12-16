@@ -1,3 +1,4 @@
+from app.features.goals.service import create_goal
 from fastapi.testclient import TestClient
 
 from app.core.database import create_database_engine, create_session_factory
@@ -111,7 +112,7 @@ def test_existing_profile_is_not_reseeded_on_application_startup(tmp_path) -> No
     upgrade_database(engine)
     session_factory = create_session_factory(engine)
     with session_factory() as session:
-        profile = LearnerProfile(id=1, goal="My saved learning goal")
+        profile = LearnerProfile(id=1)
         profile.skills = [
             ProfileSkill(
                 skill_id=7,
@@ -120,6 +121,8 @@ def test_existing_profile_is_not_reseeded_on_application_startup(tmp_path) -> No
             )
         ]
         session.add(profile)
+        session.flush()
+        profile.active_goal_id = create_goal(session, 1, "My saved learning goal")
         session.commit()
     engine.dispose()
 

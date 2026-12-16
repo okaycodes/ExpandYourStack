@@ -7,8 +7,8 @@ from app.core.database import Base
 class GoalRequirementSet(Base):
     __tablename__ = "goal_requirement_sets"
 
-    learner_profile_id: Mapped[int] = mapped_column(
-        ForeignKey("learner_profiles.id", ondelete="CASCADE"), primary_key=True
+    goal_id: Mapped[int] = mapped_column(
+        ForeignKey("goals.id", ondelete="CASCADE"), primary_key=True
     )
     goal_skills: Mapped[list["GoalSkill"]] = relationship(
         back_populates="requirement_set",
@@ -20,8 +20,8 @@ class GoalRequirementSet(Base):
 class GoalSkill(Base):
     __tablename__ = "goal_skills"
 
-    learner_profile_id: Mapped[int] = mapped_column(
-        ForeignKey("goal_requirement_sets.learner_profile_id", ondelete="CASCADE"),
+    goal_id: Mapped[int] = mapped_column(
+        ForeignKey("goal_requirement_sets.goal_id", ondelete="CASCADE"),
         primary_key=True,
     )
     skill_id: Mapped[int] = mapped_column(Integer, primary_key=True)

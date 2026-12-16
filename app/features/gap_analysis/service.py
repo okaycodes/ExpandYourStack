@@ -85,16 +85,16 @@ class GoalRequirementGraph:
 
 
 def ensure_demo_goal_requirements(
-    session: Session, graph: SkillGraph, learner_profile_id: int
+    session: Session, graph: SkillGraph, goal_id: int
 ) -> None:
-    if get_goal_requirement_set(session, learner_profile_id) is not None:
+    if get_goal_requirement_set(session, goal_id) is not None:
         return
 
     requirement_set = GoalRequirementSet(
-        learner_profile_id=learner_profile_id,
+        goal_id=goal_id,
         goal_skills=[
             GoalSkill(
-                learner_profile_id=learner_profile_id,
+                goal_id=goal_id,
                 skill_id=graph.get_skill_by_name(name).id,
             )
             for name in DEMO_GOAL_SKILLS
@@ -106,7 +106,7 @@ def ensure_demo_goal_requirements(
 def refresh_goal_skills_on_goal_change(
     session: Session,
     graph: SkillGraph,
-    learner_profile_id: int,
+    goal_id: int,
     previous_goal: str,
     goal: str,
     provider: GoalSkillSuggestionProvider,
@@ -127,9 +127,9 @@ def refresh_goal_skills_on_goal_change(
         if not skill_ids:
             return NO_MATCH_NOTICE
 
-    requirement_set = _get_requirement_set(session, learner_profile_id)
+    requirement_set = _get_requirement_set(session, goal_id)
     requirement_set.goal_skills = [
-        GoalSkill(learner_profile_id=learner_profile_id, skill_id=skill_id)
+        GoalSkill(goal_id=goal_id, skill_id=skill_id)
         for skill_id in skill_ids
     ]
     save_goal_requirement_set(session, requirement_set)
@@ -153,10 +153,10 @@ def _fallback_goal_skill_ids(goal: str, graph: SkillGraph) -> list[int]:
 def get_goal_requirement_graph(
     session: Session,
     graph: SkillGraph,
-    learner_profile_id: int,
+    goal_id: int,
     held_skill_ids: set[int],
 ) -> GoalRequirementGraph:
-    requirement_set = _get_requirement_set(session, learner_profile_id)
+    requirement_set = _get_requirement_set(session, goal_id)
     goal_skill_ids = {goal_skill.skill_id for goal_skill in requirement_set.goal_skills}
     required_skills: dict[int, Skill] = {}
     for skill_id in goal_skill_ids:
@@ -193,7 +193,7 @@ def get_goal_requirement_graph_for_profile(
 ) -> GoalRequirementGraph:
     held_skill_ids = {item.skill.id for item in profile.skills}
     return get_goal_requirement_graph(
-        session, graph, profile.id, held_skill_ids
+        session, graph, profile.active_goal_id, held_skill_ids
     )
 
 
@@ -222,14 +222,14 @@ def add_goal_skill(
 ) -> None:
     _require_goal_skill(graph, skill_id)
     profile = get_learner_profile_view(session, graph)
-    requirement_set = _get_requirement_set(session, profile.id)
+    requirement_set = _get_requirement_set(session, profile.active_goal_id)
     if any(
         goal_skill.skill_id == skill_id
         for goal_skill in requirement_set.goal_skills
     ):
         return
     requirement_set.goal_skills.append(
-        GoalSkill(learner_profile_id=profile.id, skill_id=skill_id)
+        GoalSkill(goal_id=profile.active_goal_id, skill_id=skill_id)
     )
     save_goal_requirement_set(session, requirement_set)
 
@@ -241,7 +241,7 @@ def remove_goal_skill(
 ) -> None:
     _require_goal_skill(graph, skill_id)
     profile = get_learner_profile_view(session, graph)
-    requirement_set = _get_requirement_set(session, profile.id)
+    requirement_set = _get_requirement_set(session, profile.active_goal_id)
     requirement_set.goal_skills = [
         goal_skill
         for goal_skill in requirement_set.goal_skills
@@ -260,9 +260,9 @@ def _require_goal_skill(graph: SkillGraph, skill_id: int) -> Skill:
 
 
 def _get_requirement_set(
-    session: Session, learner_profile_id: int
+    session: Session, goal_id: int
 ) -> GoalRequirementSet:
-    requirement_set = get_goal_requirement_set(session, learner_profile_id)
+    requirement_set = get_goal_requirement_set(session, goal_id)
     if requirement_set is None:
         raise RuntimeError("The demo goal requirements have not been initialized")
     return requirement_set

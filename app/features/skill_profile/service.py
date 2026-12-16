@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
 
+from app.features.goals.service import create_goal, get_goal, update_goal_description
 from app.features.skill_catalog import Skill, SkillGraph
 from app.features.skill_profile.errors import ProfileError, UnknownSkillError
 from app.features.skill_profile.models import LearnerProfile, ProfileSkill
@@ -43,6 +44,7 @@ class ProfileSkillView:
 class LearnerProfileView:
     id: int
     goal: str
+    active_goal_id: int
     skills: tuple[ProfileSkillView, ...]
 
 
@@ -64,7 +66,7 @@ def summarize_profile(profile: LearnerProfileView) -> ProfileSummary:
 def ensure_demo_profile(session: Session, graph: SkillGraph) -> int:
     profile = get_learner_profile(session)
     if profile is None:
-        profile = LearnerProfile(goal=DEMO_GOAL)
+        profile = LearnerProfile()
         profile.skills = [
             ProfileSkill(
                 skill_id=graph.get_skill_by_name(demo_skill.catalog_name).id,
@@ -73,6 +75,9 @@ def ensure_demo_profile(session: Session, graph: SkillGraph) -> int:
             )
             for demo_skill in DEMO_SKILLS
         ]
+        session.add(profile)
+        session.flush()
+        profile.active_goal_id = create_goal(session, profile.id, DEMO_GOAL)
         save_learner_profile(session, profile)
     return profile.id
 
@@ -88,16 +93,20 @@ def get_learner_profile_view(
     session: Session, graph: SkillGraph
 ) -> LearnerProfileView:
     profile = _require_profile(session)
+    active_goal_id = profile.active_goal_id
+    if active_goal_id is None:
+        raise RuntimeError("The learner profile has no active goal")
     return LearnerProfileView(
         id=profile.id,
-        goal=_normalize_goal(profile.goal),
+        goal=_normalize_goal(get_goal(session, profile.id, active_goal_id).description),
+        active_goal_id=active_goal_id,
         skills=tuple(
             ProfileSkillView(
                 skill=graph.get_skill(profile_skill.skill_id),
                 proficiency_level=profile_skill.proficiency_level,
                 years_experience=profile_skill.years_experience,
             )
-            for profile_skill in profile.skills
+            for profile_skill in sorted(profile.skills, key=lambda item: item.skill_id)
         ),
     )
 
@@ -134,9 +143,12 @@ def _save_profile(
 ) -> LearnerProfileView:
     goal = _validated_goal(goal)
     profile = _require_profile(session)
+    active_goal_id = profile.active_goal_id
+    if active_goal_id is None:
+        raise RuntimeError("The learner profile has no active goal")
     if skills is not None:
         _replace_skills(profile, graph, skills)
-    profile.goal = goal
+    update_goal_description(session, profile.id, active_goal_id, goal)
     save_learner_profile(session, profile)
     return get_learner_profile_view(session, graph)
 

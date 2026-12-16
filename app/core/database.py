@@ -3,7 +3,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from fastapi import Request
-from sqlalchemy import Engine, URL, create_engine, text
+from sqlalchemy import Engine, URL, create_engine, event, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -19,10 +19,15 @@ def create_database_engine(database_path: Path = DEFAULT_DATABASE_PATH) -> Engin
     resolved_path = database_path.resolve()
     resolved_path.parent.mkdir(parents=True, exist_ok=True)
     database_url = URL.create("sqlite", database=str(resolved_path))
-    return create_engine(
+    engine = create_engine(
         database_url,
         connect_args={"check_same_thread": False},
     )
+    @event.listens_for(engine, "connect")
+    def enable_foreign_keys(connection, _):
+        connection.execute("PRAGMA foreign_keys=ON")
+
+    return engine
 
 
 def create_session_factory(engine: Engine) -> sessionmaker[Session]:

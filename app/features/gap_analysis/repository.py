@@ -5,11 +5,11 @@ from app.features.gap_analysis.models import GoalRequirementSet
 
 
 def get_goal_requirement_set(
-    session: Session, learner_profile_id: int
+    session: Session, goal_id: int
 ) -> GoalRequirementSet | None:
     return session.scalar(
         select(GoalRequirementSet).where(
-            GoalRequirementSet.learner_profile_id == learner_profile_id
+            GoalRequirementSet.goal_id == goal_id
         )
     )
 

@@ -1,3 +1,4 @@
+from app.features.goals.service import create_goal
 import json
 from html.parser import HTMLParser
 from pathlib import Path
@@ -218,7 +219,10 @@ def test_gap_analysis_uses_the_profile_identity_exposed_by_skill_profile(
     upgrade_database(engine)
     session_factory = create_session_factory(engine)
     with session_factory() as session:
-        session.add(LearnerProfile(id=42, goal="My existing goal"))
+        profile = LearnerProfile(id=42)
+        session.add(profile)
+        session.flush()
+        profile.active_goal_id = create_goal(session, 42, "My existing goal")
         session.commit()
     engine.dispose()
 

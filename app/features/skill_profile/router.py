@@ -60,7 +60,7 @@ def update_profile(
     previous_goal = get_learner_profile_view(session, graph).goal
     profile = save_profile(session, graph, goal, skills)
     requirement_notice = refresh_goal_skills_on_goal_change(
-        session, graph, profile.id, previous_goal, profile.goal, suggestion_provider
+        session, graph, profile.active_goal_id, previous_goal, profile.goal, suggestion_provider
     )
     notice = "no-match" if requirement_notice else "saved"
     return profile_changed_response(request, session, profile, graph, notice, requirement_notice)
@@ -79,7 +79,7 @@ def update_goal(
     previous_goal = get_learner_profile_view(session, graph).goal
     profile = save_goal(session, graph, goal)
     requirement_notice = refresh_goal_skills_on_goal_change(
-        session, graph, profile.id, previous_goal, profile.goal, suggestion_provider
+        session, graph, profile.active_goal_id, previous_goal, profile.goal, suggestion_provider
     )
     return goal_changed_response(request, requirement_notice)
 

@@ -100,9 +100,10 @@ Each feature owns its business logic and implementation details.
 | Feature          | Responsibility                                                              |
 | ---------------- | --------------------------------------------------------------------------- |
 | `health`         | Expose application and database readiness over HTTP.                        |
-| `dashboard`      | Own the home route, overview template and composition of feature views.      |
-| `skill_catalog`  | Load and validate the skill taxonomy and expose graph prerequisite rules.  |
-| `skill_profile`  | User skills, proficiency levels, experience and learning goals.             |
+| `dashboard`      | Own the home route, overview template and composition of feature views.     |
+| `skill_catalog`  | Load and validate the skill taxonomy and expose graph prerequisite rules.   |
+| `skill_profile`  | User skills, proficiency levels, experience and the active-goal reference.  |
+| `goals`          | Own learner-owned goal records and lifecycle through public services.       |
 | `gap_analysis`   | Identify missing skills by comparing profiles against target requirements.  |
 | `learning_paths` | Generate ordered learning steps based on identified gaps and prerequisites. |
 | `progress`       | Track completed steps, next actions and learning path changes.              |
@@ -110,13 +111,15 @@ Each feature owns its business logic and implementation details.
 
 Features communicate through explicit service interfaces. Avoid direct dependencies on another feature's internal repositories or implementation details.
 
-### Agreed Step 6 evolution (D19; not yet implemented)
+### Step 6 evolution (D19; migration and list slice implemented)
 
-The existing ownership table above describes the current implementation. Step 6 introduces `goals` to own goal records, creation, activation and deletion. Skill profile retains learner skills and stores the active-goal foreign key. Gap analysis keeps requirement calculation and persistence, now scoped to a goal. Learning paths owns one persisted path per goal and durable step identities; ordering remains deterministic and progress continues to derive completion from current held skills.
+Step 6 introduces `goals` to own goal records, creation, activation and deletion. Skill profile retains learner skills and stores the active-goal foreign key. Gap analysis keeps requirement calculation and persistence, now scoped to a goal. Learning paths owns one persisted path per goal and durable step identities; ordering remains deterministic and progress continues to derive completion from current held skills.
+
+The first slice migrates goal descriptions and direct requirement sets to goal ownership and adds the Goals list. The profile selects an owned goal through a composite foreign key. Initialized empty requirement sets remain persisted. Existing goal saves temporarily update the active goal description until the creation slice lands. Durable path/step identities and activation/deletion actions remain pending.
 
 Paths reference goal records rather than goal-text snapshots. Removed requirements retain their step identities for history but are excluded from the current path; reintroduced requirements reuse those identities. Only inactive goals may be deleted, cascading through their requirements, paths and steps, and future agent-owned challenges/tasks. Learner skills and unrelated goals remain intact.
 
-Cross-feature orchestration uses public services. Activating a saved goal reuses requirements without invoking the agent. Migration preserves the current goal, direct requirements, derived steps and held skills. Step 7 adds persisted practice challenges against the step identities; Step 6 does not add challenge generation.
+Application composition in `main.py` binds the profile selection into Goals presentation through a FastAPI dependency; Goals does not depend on skill profile. Cross-feature orchestration uses public services. Activating a saved goal reuses requirements without invoking the agent. Migration preserves the current goal, direct requirements, derived steps and held skills. Step 7 adds persisted practice challenges against the step identities; Step 6 does not add challenge generation.
 
 ## 5. Feature module conventions
 
