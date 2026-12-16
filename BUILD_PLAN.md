@@ -18,7 +18,7 @@ Use this as the working plan. Check off items as they are completed. If the scop
 - **Core path order:** Always place prerequisites before dependent skills. Among eligible skills, order by learning-path phase: Foundations (Python before API), API design (REST API), Framework (FastAPI), Persistence (SQL and SQLite), Testing (QA and Automation Testing), then Packaging/deployment (Docker). Alphabetize other ties within a phase and place unclassified skills after mapped skills, alphabetically. Phases order the path; they are separate from graph prerequisites.
 - **Goal requirements:** one current goal has an editable set of direct goal skills. On an actual goal-text change, the agent suggests replacement skills from `skills.json`; the learner can manually edit the saved set until the next text change. Goal requirements include the full graph ancestor chains, and held status comes from exact skill membership in the learner profile.
 - **Requirement suggestion fallback:** seed the initial demo goal with Python, API, REST API, FastAPI, SQL, SQLite, Docker, and Automation Testing without an LLM call; QA is a graph-derived prerequisite. On later goal-text changes, reject malformed suggestions or any unknown skill ID as a whole. Fall back to those same eight direct skills for the exact demo goal, otherwise match catalog skill names and derive ancestors; if there are no matches, keep the current requirement set and show a notice.
-- **Goal scope:** Step 6 introduces persisted goals for the single learner, with one active goal selected by the profile. Creating a different goal preserves the previous goal and its path. Goal management precedes persisted practice challenges in Step 7; detailed lifecycle and feature ownership remain to be specified.
+- **Goal scope:** Step 6 introduces persisted goals for the single learner, with one active goal selected by the profile. Creating a different goal preserves the previous goal and its path. Goal management precedes persisted practice challenges in Step 7. Goals owns goal lifecycle, and learning paths owns durable path and step identities (D19).
 - **Deferred extension:** A Kotlin Android client is out of the 24-hour core. If pursued later, place it in `android/`, keep the existing repo, and first confirm it fits the assigned-stack rules. A mobile client will need a JSON API in addition to the v1 server-rendered interface.
 
 ## Build steps
@@ -97,8 +97,12 @@ Use this as the working plan. Check off items as they are completed. If the scop
 - [ ] Scope direct goal skills to their owning goal.
 - [ ] Add a Goals sidebar destination listing saved goals, with actions to create a goal or activate a previous goal.
 - [ ] Saving different goal text creates a new goal and path, makes the new goal active, and preserves the previous goal.
-- [ ] Specify requirement initialization, path updates, historical step retention and active-goal switching across the dashboard, graph, path and coach. Decide deletion or archiving before adding either action.
-- [ ] Agree feature ownership and public interfaces, then update architecture, specifications and tickets before implementation.
+- [ ] Initialize new goals through existing requirement suggestions and deterministic fallbacks. If no suggestion or fallback matches, save an empty set with a notice; do not copy another goal’s requirements.
+- [ ] Activate saved goals without an LLM call, reuse their saved requirements and recalculate completion from current held skills across all views.
+- [ ] Retain removed steps for history, exclude them from the current path and reuse their identities when required again.
+- [ ] Allow confirmed deletion of inactive goals only, cascading through direct requirements, paths and steps, and future challenges/tasks. Preserve learner skills and other goals. Defer archive/restore.
+- [ ] Verify through public HTTP/HTMX routes with isolated SQLite and fake providers, plus a migration test against the existing schema. The owner performs manual UI verification.
+- [ ] Use goals for goal records and lifecycle, learning_paths for paths and steps, and skill_profile for learner skills and the active-goal reference. Specify public interfaces and tickets before implementation.
 
 **Done when:** the learner can create and switch between saved goals without losing their requirements or path identities, existing learner data survives migration, and persisted steps can serve as parents for Step 7 challenge history. Detailed acceptance criteria await the feature specification.
 
