@@ -31,7 +31,7 @@ def test_dashboard_and_refreshed_preview_stay_compact_after_generation(tmp_path)
 
 
 @pytest.mark.parametrize('headers', [{}, {'HX-Request': 'true'}])
-def test_generation_stays_in_coach_with_accessible_icon_after_the_exercise(tmp_path, headers):
+def test_generation_stays_in_coach_with_accessible_icon_before_learning_path(tmp_path, headers):
     provider = FakePracticeProvider()
     with TestClient(create_app(database_path=tmp_path / 'icon.db', practice_provider=provider)) as client:
         initial = client.get('/ai-learning-coach')
@@ -41,7 +41,7 @@ def test_generation_stays_in_coach_with_accessible_icon_after_the_exercise(tmp_p
         assert response.status_code == 200
         if not headers:
             assert response.url.path == '/ai-learning-coach'
-        assert response.text.index('</article>') < response.text.index('action="/agent/practice"')
+        assert response.text.index('action="/agent/practice"') < response.text.index('View learning path</a>')
         button = re.search(r'<button[^>]*aria-label="Regenerate for Python"[^>]*>(.*?)</button>', response.text, re.S)
         assert button is not None
         assert '<svg' in button.group(1)
@@ -61,7 +61,7 @@ def test_local_retry_icon_and_new_active_step_create_action(tmp_path, monkeypatc
         saved = client.post('/agent/practice')
         assert 'AI credentials are unavailable' in saved.text
         assert 'aria-label="Retry AI for Python"' in saved.text
-        assert saved.text.index('</article>') < saved.text.index('aria-label="Retry AI for Python"')
+        assert saved.text.index('aria-label="Retry AI for Python"') < saved.text.index('View learning path</a>')
         client.post('/progress/75')
         page = client.get('/ai-learning-coach')
         assert '>API</h2>' in page.text

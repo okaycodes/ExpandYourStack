@@ -7,17 +7,26 @@
   </svg>
   <div>
     {% if active %}
-      <p class="eyebrow">{{ 'Recommended skill' if dedicated else 'Next up with AI Learning Coach' }}</p>
-      <h2 id="coach-recommendation">{{ active.skill.name }}</h2>
-      {% if dedicated %}
-        <p>Check each task, then mark this skill complete when you’re ready for the next step.</p>
-      {% endif %}
-      <a href="{{ url_for('learning_path' if dedicated else 'learning_coach').path }}"
-         hx-boost="true"
-         hx-target="#workspace"
-         hx-swap="outerHTML show:window:top"
-         hx-on::after-request="if (!event.detail.successful) this.nextElementSibling.hidden = false">{{ 'View learning path' if dedicated else 'Open AI Learning Coach' }}</a>
-      <p hidden role="alert">Could not open the page. Check your connection and try again.</p>
+      <div class="coach-recommendation-header">
+        <div>
+          <p class="eyebrow">{{ 'Recommended skill' if dedicated else 'Next up with AI Learning Coach' }}</p>
+          <h2 id="coach-recommendation">{{ active.skill.name }}</h2>
+          {% if dedicated %}
+            <p>Check each task, then mark this skill complete when you’re ready for the next step.</p>
+          {% endif %}
+        </div>
+        <div class="coach-recommendation-link">
+          {% if dedicated and practice %}
+            {% include "agent/practice_generation.html" %}
+          {% endif %}
+          <a href="{{ url_for('learning_path' if dedicated else 'learning_coach').path }}"
+             hx-boost="true"
+             hx-target="#workspace"
+             hx-swap="outerHTML show:window:top"
+             hx-on::after-request="if (!event.detail.successful) this.nextElementSibling.hidden = false">{{ 'View learning path' if dedicated else 'Open AI Learning Coach' }}</a>
+          <p hidden role="alert">Could not open the page. Check your connection and try again.</p>
+        </div>
+      </div>
     {% elif learning_path.is_empty %}
       <p class="eyebrow">AI Learning Coach</p>
       <h2 id="coach-recommendation">Add a goal skill to get started</h2>
@@ -32,107 +41,10 @@
                                  role="status">{{ completed_skill }} marked complete.</p>{% endif %}
       {% if practice_error %}<p role="alert">{{ practice_error }}</p>{% endif %}
       {% if practice %}
-        <article aria-label="Saved practice challenge"
-                 data-challenge-id="{{ practice.challenge.id }}">
-          {% if practice.goal %}<p>Goal: {{ practice.goal }} · {{ practice.status }}</p>{% endif %}
-          <p class="eyebrow">{{ practice.challenge.source }}</p>
-          {% if practice.challenge.fallback_reason %}<p>{{ practice.challenge.fallback_reason }}</p>{% endif %}
-          <h3>{{ practice.challenge.title }}</h3>
-          <p>Skill: {{ practice.skill }} · {{ practice.challenge.estimated_minutes }} minutes</p>
-          <p>{{ practice.challenge.introduction }}</p>
-          <ol>
-            {% for task in practice.tasks %}
-              <li>
-                <form class="practice-task"
-                      method="post"
-                      action="{{ url_for('save_task_completion', task_id=task.id).path }}"
-                      hx-post="{{ url_for('save_task_completion', task_id=task.id).path }}"
-                      hx-trigger="change, submit"
-                      hx-target="#practice-panel"
-                      hx-swap="outerHTML"
-                      hx-disabled-elt="#practice-panel .practice-task input, #practice-panel .practice-task button, #practice-panel .practice-complete button"
-                      hx-on::before-request="this.querySelector('[role=alert]').hidden = true"
-                      hx-on::after-request="if (!event.detail.successful) { this.querySelector('input[type=checkbox]').checked = this.querySelector('input[type=checkbox]').defaultChecked; this.querySelector('[role=alert]').hidden = false; }">
-                  <input type="hidden" name="goal_id" value="{{ history_goal.id }}">
-                  <input type="hidden" name="skill_id" value="{{ practice.skill_id }}">
-                  <input type="hidden" name="challenge_id" value="{{ practice.challenge.id }}">
-                  <input type="hidden"
-                         name="step_incarnation"
-                         value="{{ practice.challenge.step_incarnation }}">
-                  <label for="practice-task-{{ task.id }}">
-                    <input type="checkbox"
-                           id="practice-task-{{ task.id }}"
-                           name="done"
-                           value="true"
-                           {% if task.done %}checked{% endif %}>
-                    {{ task.instruction }}
-                  </label>
-                  <button type="submit" class="button-secondary">Save</button>
-                  <span class="task-saving" role="status">Saving task…</span>
-                  <p hidden role="alert">Task check was not saved. Please retry or reload Coach.</p>
-                </form>
-              </li>
-            {% endfor %}
-          </ol>
-          <h4>Expected outcome</h4>
-          <p>{{ practice.challenge.expected_outcome }}</p>
-        </article>
-        {% if practice.can_complete %}
-          <form class="practice-complete"
-                method="post"
-                action="{{ url_for('complete_coach_skill', challenge_id=practice.challenge.id).path }}"
-                hx-post="{{ url_for('complete_coach_skill', challenge_id=practice.challenge.id).path }}"
-                hx-target="#workspace"
-                hx-swap="outerHTML show:window:top"
-                hx-disabled-elt="#practice-panel button, #practice-panel input"
-                onsubmit="if (!window.htmx) { this.querySelector('button').disabled = true; this.classList.add('htmx-request'); }"
-                hx-on::before-request="this.querySelector('[role=alert]').hidden = true"
-                hx-on::after-request="if (!event.detail.successful) this.querySelector('[role=alert]').hidden = false">
-            <input type="hidden" name="goal_id" value="{{ history_goal.id }}">
-            <input type="hidden" name="skill_id" value="{{ practice.skill_id }}">
-            <input type="hidden"
-                   name="step_incarnation"
-                   value="{{ practice.challenge.step_incarnation }}">
-            <button type="submit">Mark skill complete</button>
-            <span class="completion-pending" role="status">Marking skill complete…</span>
-            <p hidden
-               role="alert">Could not confirm skill completion. Reload Coach and try again.</p>
-          </form>
-        {% endif %}
+        {% include "agent/practice_challenge.html" %}
       {% endif %}
-      {% if active %}
-        {% set action_label = (('Retry AI' if practice.challenge.source == 'Local challenge' else 'Regenerate') ~ ' for ' ~ active.skill.name) if practice else 'Create a practice challenge' %}
-        <form class="practice-actions"
-              method="post"
-              onsubmit="clearTimeout(this.practiceTimer); this.querySelector('.practice-delayed').hidden = true; this.practiceTimer = setTimeout(() => { this.querySelector('.practice-delayed').hidden = false; }, 10000); if (!window.htmx) { this.querySelector('button').disabled = true; this.classList.add('htmx-request'); }"
-              action="{{ url_for('create_practice').path }}"
-              hx-post="{{ url_for('create_practice').path }}"
-              hx-target="#practice-panel"
-              hx-swap="outerHTML"
-              hx-disabled-elt="find button"
-              hx-indicator="find .practice-pending"
-              hx-on::before-request="this.querySelector('[role=alert]').hidden = true"
-              hx-on::after-request="clearTimeout(this.practiceTimer); this.classList.remove('htmx-request'); this.querySelector('button').disabled = false; this.querySelector('.practice-delayed').hidden = true; if (!event.detail.successful) this.querySelector('[role=alert]').hidden = false"
-              hx-on::before-cleanup-element="clearTimeout(this.practiceTimer)">
-          {% if practice %}
-            <button type="submit"
-                    class="button-secondary practice-regenerate"
-                    aria-label="{{ action_label }}"
-                    title="{{ action_label }}">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1" />
-              </svg>
-            </button>
-          {% else %}
-            <button type="submit">{{ action_label }}</button>
-          {% endif %}
-          <p hidden
-             role="alert">Could not create your challenge. Check your connection and try again.</p>
-          <span class="practice-pending" role="status">Creating your practice challenge…</span>
-          <span class="practice-delayed"
-                role="status"
-                hidden>Taking longer than expected. Still creating your challenge…</span>
-        </form>
+      {% if active and not practice %}
+        {% include "agent/practice_generation.html" %}
       {% endif %}
       {% if history is defined %}
         <nav aria-label="Practice history">

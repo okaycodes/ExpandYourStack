@@ -1,0 +1,31 @@
+{% set action_label = (('Retry AI' if practice.challenge.source == 'Local challenge' else 'Regenerate') ~ ' for ' ~ active.skill.name) if practice else 'Create a practice challenge' %}
+<form class="practice-actions"
+      method="post"
+      onsubmit="clearTimeout(this.practiceTimer); this.querySelector('.practice-delayed').hidden = true; this.practiceTimer = setTimeout(() => { this.querySelector('.practice-delayed').hidden = false; }, 10000); if (!window.htmx) { this.querySelector('button').disabled = true; this.classList.add('htmx-request'); }"
+      action="{{ url_for('create_practice').path }}"
+      hx-post="{{ url_for('create_practice').path }}"
+      hx-target="#practice-panel"
+      hx-swap="outerHTML"
+      hx-disabled-elt="find button"
+      hx-indicator="find .practice-pending"
+      hx-on::before-request="this.querySelector('[role=alert]').hidden = true"
+      hx-on::after-request="clearTimeout(this.practiceTimer); this.classList.remove('htmx-request'); this.querySelector('button').disabled = false; this.querySelector('.practice-delayed').hidden = true; if (!event.detail.successful) this.querySelector('[role=alert]').hidden = false"
+      hx-on::before-cleanup-element="clearTimeout(this.practiceTimer)">
+  {% if practice %}
+    <button type="submit"
+            class="button-secondary practice-regenerate"
+            aria-label="{{ action_label }}"
+            title="{{ action_label }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1" />
+      </svg>
+    </button>
+  {% else %}
+    <button type="submit">{{ action_label }}</button>
+  {% endif %}
+  <p hidden role="alert">Could not create your challenge. Check your connection and try again.</p>
+  <span class="practice-pending" role="status">Creating your practice challenge…</span>
+  <span class="practice-delayed"
+        role="status"
+        hidden>Taking longer than expected. Still creating your challenge…</span>
+</form>

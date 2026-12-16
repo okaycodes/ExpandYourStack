@@ -97,12 +97,46 @@
   }
 }
 
-.practice-pending { display: none; }
-.htmx-request .practice-pending { display: inline; }
+.practice-pending {
+  display: none;
+}
+.htmx-request .practice-pending {
+  display: inline;
+}
 
 .coach-workspace {
   padding-right: 1.5rem;
   background: white;
+}
+.coach-workspace .coach-recommendation-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.coach-workspace .coach-recommendation-header > div:first-child {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.coach-workspace .coach-recommendation-link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-left: auto;
+  text-align: right;
+}
+.coach-workspace .coach-recommendation-link .practice-actions {
+  margin-top: 0;
+  text-align: left;
+}
+.coach-workspace .coach-recommendation-link > [role="alert"] {
+  flex-basis: 100%;
+}
+.coach-workspace .coach-recommendation-link a {
+  margin-top: 0;
 }
 .practice-actions {
   margin-top: 1.25rem;
@@ -130,8 +164,9 @@
 }
 .practice-task label {
   display: flex;
-  align-items: baseline;
+  align-items: flex-end;
   gap: 0.5rem;
+  cursor: pointer;
 }
 .practice-task input[type="checkbox"] {
   flex: none;
