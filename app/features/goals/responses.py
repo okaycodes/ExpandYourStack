@@ -6,7 +6,7 @@ from app.core.database import database_session
 from app.core.exceptions import ApplicationError
 from app.core.htmx import is_htmx_request, trigger_after_swap
 from app.core.templates import templates
-from app.features.goals.schemas import GoalSelection
+from app.features.goals.schemas import GoalSelection, InvalidGoalReference
 from app.features.goals.service import list_goals
 
 
@@ -30,6 +30,8 @@ def render_goals(
             "saved_goals": list_goals(session, selection.learner_id),
             "active_goal_id": selection.active_goal_id,
             "saved": saved,
+            "activated": notice == "activated",
+            "activation_error": getattr(request.state, "activation_error", None),
             "no_match": notice == "no-match",
             "error": error,
             "draft": draft,
@@ -62,3 +64,23 @@ def goal_creation_error_response(request: Request, error: ApplicationError) -> R
             draft=request.state.draft_goal,
             status_code=error.status_code,
         )
+
+
+def goal_activated_response(request: Request, session: Session, selection: GoalSelection) -> Response:
+    if not is_htmx_request(request):
+        return RedirectResponse("/goals?notice=activated", status_code=303)
+    return trigger_after_swap(render_goals(request, session, selection, notice="activated"), "profileChanged")
+
+
+def goal_activation_error_response(request: Request, error: ApplicationError) -> Response:
+    if is_htmx_request(request):
+        return JSONResponse({"detail": str(error)}, status_code=error.status_code)
+    request.state.activation_error = str(error)
+    with database_session(request) as session:
+        return render_goals(request, session, request.state.goal_selection, status_code=error.status_code)
+
+
+def invalid_goal_reference_response(request: Request, error: Exception) -> Response:
+    if not isinstance(error, InvalidGoalReference):
+        raise error
+    return goal_activation_error_response(request, error)

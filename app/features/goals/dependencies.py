@@ -10,7 +10,7 @@ from app.features.agent import (
     GoalSkillSuggestionProvider,
     get_goal_skill_suggestion_provider,
 )
-from app.features.goals.schemas import GoalCreator, GoalSelection
+from app.features.goals.schemas import GoalActivator, GoalCreator, GoalSelection
 from app.features.skill_catalog import SkillGraph, get_skill_graph
 
 
@@ -72,3 +72,11 @@ def get_goal_creator(
         return profile.active_goal_id, notice
 
     return create
+
+
+def get_goal_activator(
+    request: Request,
+    session: Session = Depends(get_database_session),
+) -> GoalActivator:
+    activate: Callable[[Session, int], None] = request.app.state.goal_profile_activator
+    return partial(activate, session)

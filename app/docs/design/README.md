@@ -61,7 +61,7 @@ Follow [profile.png](profile.png) for the My Skill Profile heading, four summary
 - Use the shared sidebar and shell for Goals. Show saved goal descriptions and identify the active goal.
 - Add goal opens a dialog with a free-text goal, Save and Cancel. Explain that the new goal becomes active and earlier goals are kept. Retain Dashboard's Edit goal entry point with the same explanation.
 - Unchanged saves preserve the current goal. Invalid or failed submissions keep drafts available for retry. Cancel and Escape discard unsaved input. Use pending, success and error feedback and the existing responsive controls.
-- Unmatched goals start with empty requirements and a notice linking to manual skill search. Goal switching and deletion belong to later Step 6 tickets.
+- Unmatched goals start with empty requirements and a notice linking to manual skill search. Inactive saved goals offer Make active with pending, success and retry feedback. Activation restores saved requirements and preserves profile skills. Deletion belongs to a later Step 6 ticket.
 
 ## Implementation guidance
 

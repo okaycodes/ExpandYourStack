@@ -5,6 +5,11 @@ from sqlalchemy.orm import Session
 from app.core.database import database_session
 from app.core.htmx import is_htmx_request, trigger_after_swap
 from app.core.templates import templates
+from app.features.dashboard.responses import render_dashboard
+from app.features.goals.responses import (
+    goal_activation_error_response,
+    goal_creation_error_response,
+)
 from app.features.gap_analysis.service import (
     NO_MATCH_NOTICE,
     get_goal_requirement_graph_for_profile,
@@ -67,11 +72,25 @@ def profile_error_response(request: Request, error: Exception) -> Response:
     if not isinstance(error, ProfileError):
         raise error
 
+    route_name = request.scope["route"].name
+    if route_name == "activate_learning_goal":
+        return goal_activation_error_response(request, error)
+    if route_name == "create_learning_goal":
+        return goal_creation_error_response(request, error)
+
     if is_htmx_request(request) or "text/html" not in request.headers.get("accept", ""):
         return JSONResponse({"detail": str(error)}, status_code=error.status_code)
 
-    if request.scope["route"].name == "update_goal":
-        return RedirectResponse(url="/?notice=invalid-goal", status_code=303)
+    if route_name == "update_goal":
+        with database_session(request) as session:
+            return render_dashboard(
+                request,
+                session,
+                get_skill_graph(request),
+                goal_draft=request.state.draft_goal,
+                goal_error=str(error),
+                status_code=error.status_code,
+            )
 
     graph = get_skill_graph(request)
     with database_session(request) as session:

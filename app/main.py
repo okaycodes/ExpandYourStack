@@ -25,7 +25,7 @@ from app.features.health.router import router as health_router
 from app.features.progress.router import router as progress_router
 from app.features.skill_catalog import SkillGraph
 from app.features.skill_profile.router import router as skill_profile_router
-from app.features.skill_profile.service import ensure_demo_profile, get_learner_profile_view, save_goal_change
+from app.features.skill_profile.service import activate_goal, ensure_demo_profile, get_learner_profile_view, save_goal_change
 
 APP_DIRECTORY = Path(__file__).parent
 DEFAULT_SKILL_CATALOG_PATH = Path(__file__).resolve().parents[1] / "skills.json"
@@ -61,6 +61,7 @@ def create_app(
         else goal_skill_suggestion_provider
     )
 
+    application.state.goal_profile_activator = activate_goal
     application.state.goal_profile_reader = get_learner_profile_view
     application.state.goal_profile_saver = save_goal_change
     application.state.goal_requirements_initializer = refresh_goal_skills_on_goal_change

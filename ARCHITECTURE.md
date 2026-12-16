@@ -115,7 +115,7 @@ Features communicate through explicit service interfaces. Avoid direct dependenc
 
 Step 6 introduces `goals` to own goal records, creation, activation and deletion. Skill profile retains learner skills and stores the active-goal foreign key. Gap analysis keeps requirement calculation and persistence, now scoped to a goal. Learning paths owns one persisted path per goal and durable step identities; ordering remains deterministic and progress continues to derive completion from current held skills.
 
-The first slice migrates goal descriptions and direct requirement sets to goal ownership and adds the Goals list. The profile selects an owned goal through a composite foreign key. Initialized empty requirement sets remain persisted. Goal creation from Goals or Dashboard now preserves earlier goals and initializes the new requirements and active selection in one transaction. Unchanged saves preserve identity and manual requirements. Unmatched goals persist initialized empty requirements. Durable path/step identities and saved-goal activation/deletion actions remain pending.
+The first slice migrates goal descriptions and direct requirement sets to goal ownership and adds the Goals list. The profile selects an owned goal through a composite foreign key. Initialized empty requirement sets remain persisted. Goal creation from Goals or Dashboard now preserves earlier goals and initializes the new requirements and active selection in one transaction. Unchanged saves preserve identity and manual requirements. Unmatched goals persist initialized empty requirements. Saved-goal activation changes the profile reference through an injected public profile setter, validates ownership through the public Goals service, and reuses saved requirements without provider dependencies. Durable path/step identities and deletion actions remain pending.
 
 Paths reference goal records rather than goal-text snapshots. Removed requirements retain their step identities for history but are excluded from the current path; reintroduced requirements reuse those identities. Only inactive goals may be deleted, cascading through their requirements, paths and steps, and future agent-owned challenges/tasks. Learner skills and unrelated goals remain intact.
 
@@ -206,7 +206,7 @@ Step 5 design (D14) gives Dashboard, My Profile, Learning Path, Skill Gap Analys
 
 Dashboard (D15) composes the overview from public skill profile, gap analysis and progress services. It reuses feature-owned panels and has no persistence of its own. Profile actions that return to the overview redirect to the home route.
 
-Business services should remain independent of HTTP and presentation concerns.
+Business services should remain independent of HTTP and presentation concerns. Feature-specific error response handlers live in their owning feature’s responses module. The application exception-handler module registers those handlers and owns only the generic application-error response.
 
 ## 9. Agent architecture
 

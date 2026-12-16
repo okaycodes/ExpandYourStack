@@ -182,7 +182,8 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 - **Area:** dashboard navigation and scope.
 - **Choice:** the owner chose a shared shell with five addressable views over a single editing page. Keep the overview readable and give profile, path, graph and coach room for detail.
 - **Trade-off:** detailed edits take an extra navigation step. Extend D13 by offering completion from both the path and graph through the same profile update. Graph selection is temporary and leaves the active step unchanged. Practice generation stays in Step 6.
-- **Agent's role:** compared the reference with the app and proposed the split. **Commits:** `471874a` (Dashboard/My Profile navigation; includes `Decision: D14`), `0b4af66` (Learning Path view and completion), `e0dd01d` (Skill Gap Analysis view), `0e3217d` (graph selection), `a30ee70` (AI Learning Coach view). The latter four lack `Decision: D14` trailers.
+- **Agent's role:** compared the reference with the app and proposed the split.
+- **Commits:** `471874a` (Dashboard/My Profile navigation; includes `Decision: D14`), `0b4af66` (Learning Path view and completion), `e0dd01d` (Skill Gap Analysis view), `0e3217d` (graph selection), `a30ee70` (AI Learning Coach view). The latter four lack `Decision: D14` trailers.
 
 ### D15. Give the dashboard ownership of the overview
 
@@ -190,7 +191,8 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 - **Area:** feature boundaries.
 - **Choice:** move the home route, overview template and composition into dashboard. Use public profile, gap analysis and progress services. Keep the shell shared.
 - **Why:** keeping the overview in skill profile couples profile editing to every dashboard panel. A dedicated feature adds a small module and keeps each domain rule with its owner.
-- **Agent's role:** proposed the extraction after the owner identified the missing ticket. The owner approved it before live metrics. **Commits:** `64041bc` (dashboard extraction), `8701ce8` (live metrics through dashboard composition). Neither has a `Decision: D15` trailer.
+- **Agent's role:** proposed the extraction after the owner identified the missing ticket. The owner approved it before live metrics.
+- **Commits:** `64041bc` (dashboard extraction), `8701ce8` (live metrics through dashboard composition). Neither has a `Decision: D15` trailer.
 
 ### D16. Keep feature styles with their templates
 
@@ -198,7 +200,9 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 - **Area:** presentation and static assets.
 - **Choice:** split the global stylesheet into shared foundations, components and layout plus feature-owned CSS. Load them together on each full page.
 - **Why:** the extra initial requests keep HTMX swaps styled without a bundler or client-side stylesheet loading. Feature changes can stay local.
-- **Agent's role:** the owner proposed colocation and approved the split suggested by the agent. **Commits:** `7388452` (specification, architecture and D16), `259e9eb` (shared/feature CSS split and asset loading). Neither has a `Decision: D16` trailer.
+- **Agent's role:** the owner proposed colocation and approved the split suggested by the agent.
+- **Commits:** `7388452` (specification, architecture and D16), `259e9eb` (shared/feature CSS split and asset loading). Neither has a `Decision: D16` trailer.
+- **Looking back:** Following the feature folder structure, colocating CSS is the better approach even if we expected very little styling
 
 ### D17. Format Jinja templates with djLint
 
@@ -206,7 +210,9 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 - **Area:** development tooling.
 - **Choice:** use djLint’s Jinja profile with two-space indentation for HTML on save in VS Code. Keep Prettier for standalone CSS and JavaScript.
 - **Why:** Prettier’s HTML formatter rewrote a Jinja comparison and broke the dashboard. A template-aware formatter adds a development dependency but avoids maintaining individual formatting exceptions.
-- **Agent's role:** the owner added and configured djLint. The agent verified the settings and recorded the decision. **Commits:** `0e74a67` (djLint dependency, Jinja configuration, editor settings and D17). No `Decision: D17` trailer.
+- **Agent's role:** the owner added and configured djLint. The agent verified the settings and recorded the decision.
+- **Commits:** `0e74a67` (djLint dependency, Jinja configuration, editor settings and D17). No `Decision: D17` trailer.
+- **Looking back:** Jinja Formatting should have been configured alongside prettier from the start
 
 ### D18. Manage profile skills individually
 
@@ -214,7 +220,9 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 - **Area:** My Profile.
 - **Choice:** use a responsive skills table, live profile summaries and individual add, edit and removal dialogs. Keep goal editing on Dashboard. Limit search to the Add Skill catalog picker and omit sorting controls.
 - **Why:** individual saves protect unrelated entries. The mockup’s per-skill percentages have no basis in the held-skill model. Goal progress remains based on exact skill membership.
-- **Agent's role:** compared the mockup with the domain rules. The owner approved the design with table search and sorting excluded. **Commits:** `b6f06cc` (profile specification and design), `b7f52ce` (individual skill editing, summaries, table and dialogs), `c5c6c8c` (D18 worklog entry). None has a `Decision: D18` trailer.
+- **Agent's role:** compared the mockup with the domain rules. The owner approved the design with table search and sorting excluded.
+- **Commits:** `b6f06cc` (profile specification and design), `b7f52ce` (individual skill editing, summaries, table and dialogs), `c5c6c8c` (D18 worklog entry). None has a `Decision: D18` trailer.
+- **Looking back:** The approach to manage Skill individually in it's own page offers the better user experience.
 
 ### D19. Establish persisted goals and learning paths before practice history
 
@@ -225,5 +233,5 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 - **Choice:** Add goal management as Step 6 before coaching in Step 7. Goals own paths; the learner profile selects an active goal. A changed goal creates a new goal and path and preserves the previous goal. Provide a Goals sidebar view to list, add and activate goals. Only inactive goals can be deleted, cascading through requirements, paths, steps and future challenges/tasks. Goals owns lifecycle; learning_paths owns path/step persistence. Saved-goal activation reuses requirements without an LLM call and recalculates completion from current held skills. New goals use existing suggestions/fallbacks, saving an empty set with a notice if no skills match. Retain and reuse removed step identities. Migrate existing data; verify public HTTP/HTMX behavior and migration with isolated SQLite/fake providers; UI checks are manual.
 - **Why:** Stable goal and step identities support retained challenge history and revisiting earlier goals. This expands scope and requires a migration and architecture update; estimate after specification.
 - **Agent's role:** Explained current tables and proposed relationships. The owner requested goal normalization and a separate prerequisite feature. The owner confirmed ownership, inactive-only cascading deletion, saved-goal activation, requirement initialization, step retention, migration and public test seams. This extends D10/D11’s single-goal scope and D13’s derived-only path storage; ordering and profile-backed completion remain unchanged.
-- **Commits:** `210dd89` (ticket 01 goal migration and list). Ticket 02 creation is implemented and reviewed, with 163 tests passing; changes remain uncommitted after Git staging approval was declined. Its future implementation commit needs a `Decision: D19` trailer. Tickets 03–05 remain pending.
-- **Looking back:** Owner reflection not yet recorded.
+- **Commits:** `210dd89` (ticket 01 migration and list), `0cd0c39` (ticket 02 creation). Ticket 03 activation is implemented and reviewed, with 168 tests passing; changes remain uncommitted and need a `Decision: D19` trailer when committed. Tickets 04–05 remain pending.
+- **Looking back:** Goal Should have been persisted from the get-go

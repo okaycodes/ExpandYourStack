@@ -3,9 +3,9 @@ from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from app.core.database import get_database_session
-from app.features.goals.dependencies import get_goal_creator, get_goal_selection
-from app.features.goals.responses import goal_created_response, render_goals
-from app.features.goals.schemas import GoalCreator, GoalSelection
+from app.features.goals.dependencies import get_goal_activator, get_goal_creator, get_goal_selection
+from app.features.goals.responses import goal_activated_response, goal_created_response, render_goals
+from app.features.goals.schemas import GoalActivator, GoalCreator, GoalSelection, parse_goal_reference
 
 router = APIRouter()
 
@@ -36,3 +36,17 @@ def create_learning_goal(
     return goal_created_response(
         request, session, GoalSelection(selection.learner_id, goal_id), notice
     )
+
+
+@router.post("/goals/{goal_id}/activate", name="activate_learning_goal")
+def activate_learning_goal(
+    request: Request,
+    goal_id: str,
+    session: Session = Depends(get_database_session),
+    selection: GoalSelection = Depends(get_goal_selection),
+    activate: GoalActivator = Depends(get_goal_activator),
+) -> Response:
+    request.state.goal_selection = selection
+    selected = parse_goal_reference(goal_id)
+    activate(selected)
+    return goal_activated_response(request, session, GoalSelection(selection.learner_id, selected))

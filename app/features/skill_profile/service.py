@@ -260,3 +260,18 @@ def _require_catalog_skill(graph: SkillGraph, skill_id: int) -> Skill:
         return graph.get_skill(skill_id)
     except KeyError as error:
         raise UnknownSkillError(f"Skill {skill_id} is not in the catalog") from error
+
+
+def activate_goal(session: Session, goal_id: int) -> None:
+    """Select an owned saved goal without changing requirements or held skills."""
+    profile = _require_profile(session)
+    try:
+        get_goal(session, profile.id, goal_id)
+    except ValueError as error:
+        raise ProfileError("This saved goal is unavailable. Choose another goal.") from error
+    try:
+        profile.active_goal_id = goal_id
+        session.commit()
+    except SQLAlchemyError as error:
+        session.rollback()
+        raise ProfileSaveError("Could not activate your goal. Please try again.") from error

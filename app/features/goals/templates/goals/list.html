@@ -10,6 +10,9 @@
             onclick="document.getElementById('add-goal-dialog').showModal()">Add goal</button>
   </header>
   {% if saved %}<p class="message" role="status">Goal saved.</p>{% endif %}
+  {% if activated %}<p class="message" role="status">Goal activated.</p>{% endif %}
+  {% if activation_error %}<p class="message-error"
+                              role="alert">{{ activation_error }}</p>{% endif %}
   {% if no_match %}
     <p class="message" role="status">No catalog skills matched this goal. This goal starts with empty requirements; you can add skills manually.</p>
     <a href="{{ url_for('skill_gap_analysis').path }}#goal-skill-search">Search skills to add a requirement</a>
@@ -19,7 +22,24 @@
       {% for goal in saved_goals %}
         <li class="panel">
           <h2>{{ goal.description }}</h2>
-          {% if goal.id == active_goal_id %}<span class="badge">Active goal</span>{% endif %}
+          {% if goal.id == active_goal_id %}
+            <span class="badge">Active goal</span>
+          {% else %}
+            <form method="post"
+                  action="{{ url_for('activate_learning_goal', goal_id=goal.id).path }}"
+                  hx-post="{{ url_for('activate_learning_goal', goal_id=goal.id).path }}"
+                  hx-target="#workspace"
+                  hx-swap="outerHTML"
+                  hx-disabled-elt="button"
+                  hx-on::before-request="this.querySelector('[role=alert]').hidden = true"
+                  hx-on::after-request="if (!event.detail.successful) { const alert = this.querySelector('[role=alert]'); alert.textContent = event.detail.xhr.getResponseHeader('Content-Type')?.includes('application/json') ? JSON.parse(event.detail.xhr.responseText).detail : 'Could not activate your goal. Please try again.'; alert.hidden = false }">
+              <button type="submit">Make active</button>
+              <p class="pending message" role="status">Activating goal…</p>
+              <p class="message-error"
+                 role="alert"
+                 hidden>Could not activate your goal. Please try again.</p>
+            </form>
+          {% endif %}
         </li>
       {% endfor %}
     </ul>
