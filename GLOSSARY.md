@@ -51,3 +51,6 @@ The percentage of **Goal requirements** that are **Held skills**, including prer
 
 **Selected skill**:
 The **Skill** the learner is currently inspecting in the requirement graph. Selecting a skill leaves the **Active step** and **Goal requirements** unchanged.
+
+**Practice challenge**:
+A contextual exercise for the **Active step** that connects the learner's existing knowledge to their goal.

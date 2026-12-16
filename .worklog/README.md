@@ -185,14 +185,16 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 
 ### D15. Give the dashboard ownership of the overview
 
-- **When:** 2026-12-15. **Area:** feature boundaries.
+- **When:** 2026-12-15.
+- **Area:** feature boundaries.
 - **Choice:** move the home route, overview template and composition into dashboard. Use public profile, gap analysis and progress services. Keep the shell shared.
 - **Why:** keeping the overview in skill profile couples profile editing to every dashboard panel. A dedicated feature adds a small module and keeps each domain rule with its owner.
 - **Agent's role:** proposed the extraction after the owner identified the missing ticket. The owner approved it before live metrics. **Commits:** `64041bc` (extraction, missing D15 trailer).
 
 ### D16. Keep feature styles with their templates
 
-- **When:** 2026-12-15. **Area:** presentation and static assets.
+- **When:** 2026-12-15
+- **Area:** presentation and static assets.
 - **Choice:** split the global stylesheet into shared foundations, components and layout plus feature-owned CSS. Load them together on each full page.
 - **Why:** the extra initial requests keep HTMX swaps styled without a bundler or client-side stylesheet loading. Feature changes can stay local.
 - **Agent's role:** the owner proposed colocation and approved the split suggested by the agent. **Commits:** pending implementation.
@@ -203,3 +205,11 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 - **Choice:** use djLint’s Jinja profile with two-space indentation for HTML on save in VS Code. Keep Prettier for standalone CSS and JavaScript.
 - **Why:** Prettier’s HTML formatter rewrote a Jinja comparison and broke the dashboard. A template-aware formatter adds a development dependency but avoids maintaining individual formatting exceptions.
 - **Agent's role:** the owner added and configured djLint. The agent verified the settings and recorded the decision. **Commits:** pending.
+
+### D18. Manage profile skills individually
+
+- **When:** 2026-12-16.
+- **Area:** My Profile.
+- **Choice:** use a responsive skills table, live profile summaries and individual add, edit and removal dialogs. Keep goal editing on Dashboard. Limit search to the Add Skill catalog picker and omit sorting controls.
+- **Why:** individual saves protect unrelated entries. The mockup’s per-skill percentages have no basis in the held-skill model. Goal progress remains based on exact skill membership.
+- **Agent's role:** compared the mockup with the domain rules. The owner approved the design with table search and sorting excluded. **Commits:** pending.
