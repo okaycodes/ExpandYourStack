@@ -23,8 +23,8 @@ from app.features.skill_profile.service import (
 )
 
 NO_MATCH_NOTICE = (
-    "No catalog skills matched this goal. Your current requirements "
-    "were kept; you can edit them manually."
+    "No catalog skills matched this goal. This goal starts with empty requirements; "
+    "you can add skills manually."
 )
 
 DEMO_GOAL_SKILLS = (
@@ -110,12 +110,15 @@ def refresh_goal_skills_on_goal_change(
     previous_goal: str,
     goal: str,
     provider: GoalSkillSuggestionProvider,
+    *,
+    commit: bool = True,
 ) -> str | None:
     if previous_goal == goal:
         return None
 
     catalog = graph.all_skills()
     catalog_skill_ids = {skill.id for skill in catalog}
+    notice = None
     try:
         skill_ids = suggest_goal_skill_ids(goal, catalog, provider)
         if any(skill_id not in catalog_skill_ids for skill_id in skill_ids):
@@ -125,15 +128,17 @@ def refresh_goal_skills_on_goal_change(
     except GoalSkillSuggestionError:
         skill_ids = _fallback_goal_skill_ids(goal, graph)
         if not skill_ids:
-            return NO_MATCH_NOTICE
+            notice = NO_MATCH_NOTICE
 
-    requirement_set = _get_requirement_set(session, goal_id)
+    requirement_set = get_goal_requirement_set(session, goal_id)
+    if requirement_set is None:
+        requirement_set = GoalRequirementSet(goal_id=goal_id, goal_skills=[])
     requirement_set.goal_skills = [
         GoalSkill(goal_id=goal_id, skill_id=skill_id)
         for skill_id in skill_ids
     ]
-    save_goal_requirement_set(session, requirement_set)
-    return None
+    save_goal_requirement_set(session, requirement_set, commit=commit)
+    return notice
 
 
 def _fallback_goal_skill_ids(goal: str, graph: SkillGraph) -> list[int]:

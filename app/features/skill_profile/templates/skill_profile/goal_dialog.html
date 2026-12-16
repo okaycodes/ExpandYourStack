@@ -1,8 +1,9 @@
 <dialog id="goal-dialog"
         class="panel"
+        data-saved-goal="{{ profile.goal }}"
         aria-labelledby="goal-title"
         oncancel="if (this.querySelector('.htmx-request')) event.preventDefault()"
-        onclose="this.querySelector('form').reset(); this.querySelector('[role=alert]').hidden = true">
+        onclose="this.querySelector('form').reset(); this.querySelector('textarea').value = this.dataset.savedGoal; this.querySelector('[role=alert]').hidden = true">
   <form method="post"
         action="{{ url_for('update_goal').path }}"
         class="form-stack"
@@ -28,9 +29,11 @@
               rows="3"
               required
               autofocus
-              aria-describedby="goal-warning">{{ profile.goal }}</textarea>
-    <p id="goal-warning" class="muted">Changing your goal generates a new set of requirements.</p>
-    <p role="alert" class="message-error" hidden></p>
+              aria-describedby="goal-warning">{{ goal_draft if goal_draft is not none and goal_draft is defined else profile.goal }}</textarea>
+    <p id="goal-warning" class="muted">Changing your goal generates a new set of requirements. A new goal becomes active; your previous goal is kept.</p>
+    <p role="alert"
+       class="message-error"
+       {% if not goal_error %}hidden{% endif %}>{{ goal_error or '' }}</p>
     <p role="status" class="pending message">Saving goal…</p>
     <div class="item-row">
       <button type="button"
@@ -40,3 +43,8 @@
     </div>
   </form>
 </dialog>
+{% if goal_error %}
+  <script>
+      document.getElementById("goal-dialog").showModal()
+  </script>
+{% endif %}

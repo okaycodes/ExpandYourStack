@@ -1,10 +1,12 @@
 from dataclasses import dataclass
+from collections.abc import Callable
 
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
 
-from app.features.goals.service import create_goal, get_goal, update_goal_description
+from app.features.goals.service import create_goal, get_goal
 from app.features.skill_catalog import Skill, SkillGraph
-from app.features.skill_profile.errors import ProfileError, UnknownSkillError
+from app.features.skill_profile.errors import ProfileError, ProfileSaveError, UnknownSkillError
 from app.features.skill_profile.models import LearnerProfile, ProfileSkill
 from app.features.skill_profile.repository import (
     get_learner_profile,
@@ -135,11 +137,32 @@ def save_profile(
     return _save_profile(session, graph, goal, skills)
 
 
+def save_goal_change(
+    session: Session,
+    graph: SkillGraph,
+    goal: str,
+    initialize_requirements: Callable[[int, str, str], str | None],
+    skills: list[SkillEntry] | None = None,
+) -> tuple[LearnerProfileView, str | None]:
+    """Save goal selection and its requirements in the caller's single transaction."""
+    try:
+        previous_goal = get_learner_profile_view(session, graph).goal
+        profile = _save_profile(session, graph, goal, skills, commit=False)
+        notice = initialize_requirements(profile.active_goal_id, previous_goal, profile.goal)
+        session.commit()
+    except SQLAlchemyError as error:
+        session.rollback()
+        raise ProfileSaveError("Could not save your goal. Please try again.") from error
+    return profile, notice
+
+
 def _save_profile(
     session: Session,
     graph: SkillGraph,
     goal: str,
     skills: list[SkillEntry] | None,
+    *,
+    commit: bool = True,
 ) -> LearnerProfileView:
     goal = _validated_goal(goal)
     profile = _require_profile(session)
@@ -148,8 +171,12 @@ def _save_profile(
         raise RuntimeError("The learner profile has no active goal")
     if skills is not None:
         _replace_skills(profile, graph, skills)
-    update_goal_description(session, profile.id, active_goal_id, goal)
-    save_learner_profile(session, profile)
+    if _normalize_goal(get_goal(session, profile.id, active_goal_id).description) != goal:
+        profile.active_goal_id = create_goal(session, profile.id, goal)
+    if commit:
+        save_learner_profile(session, profile)
+    else:
+        session.flush()
     return get_learner_profile_view(session, graph)
 
 

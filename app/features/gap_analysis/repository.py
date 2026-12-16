@@ -15,7 +15,10 @@ def get_goal_requirement_set(
 
 
 def save_goal_requirement_set(
-    session: Session, requirement_set: GoalRequirementSet
+    session: Session, requirement_set: GoalRequirementSet, *, commit: bool = True
 ) -> None:
     session.add(requirement_set)
-    session.commit()
+    if commit:
+        session.commit()
+    else:
+        session.flush()

@@ -6,7 +6,7 @@ from app.core.database import get_database_session
 from app.core.htmx import is_htmx_request
 from app.core.templates import templates
 from app.features.dashboard.service import get_dashboard_view
-from app.features.gap_analysis.service import NO_MATCH_NOTICE
+from app.features.dashboard.responses import render_dashboard
 from app.features.skill_catalog import SkillGraph, get_skill_graph
 
 router = APIRouter()
@@ -20,25 +20,7 @@ def dashboard(
     session: Session = Depends(get_database_session),
     graph: SkillGraph = Depends(get_skill_graph),
 ) -> Response:
-    view = get_dashboard_view(session, graph)
-    return templates.TemplateResponse(
-        request=request,
-        name="dashboard/dashboard.html",
-        context={
-            "profile": view.profile,
-            "metrics": view.metrics,
-            "goal_requirements": view.goal_requirements,
-            "learning_path": view.learning_path,
-            "selected": selected,
-            "goal_skill_ids": view.goal_requirements.goal_skill_ids,
-            "search_query": "",
-            "search_results": (),
-            "goal_saved": notice in {"goal-saved", "goal-no-match"},
-            "goal_notice": NO_MATCH_NOTICE if notice == "goal-no-match" else None,
-            "invalid_goal": notice == "invalid-goal",
-            "requirement_notice": NO_MATCH_NOTICE if notice == "no-match" else None,
-        },
-    )
+    return render_dashboard(request, session, graph, notice=notice, selected=selected)
 
 
 @router.get("/dashboard/overview", name="dashboard_overview")

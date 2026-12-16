@@ -1,0 +1,29 @@
+#add-goal-dialog {
+  width: min(32rem, 94vw);
+  color: inherit;
+  background: white;
+}
+
+#add-goal-dialog::backdrop {
+  background: #10244766;
+}
+
+#add-goal-dialog .item-row {
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+}
+
+#add-goal-dialog form:not(.htmx-request, [aria-busy="true"]) .pending {
+  display: none;
+}
+
+.saved-goals {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.saved-goals h2 {
+  overflow-wrap: anywhere;
+}

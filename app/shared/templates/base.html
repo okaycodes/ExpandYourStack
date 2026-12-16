@@ -26,6 +26,8 @@
             href="{{ url_for('progress_static', path='/css/progress.css').path }}">
       <link rel="stylesheet"
             href="{{ url_for('agent_static', path='/css/coach.css').path }}">
+      <link rel="stylesheet"
+            href="{{ url_for('goals_static', path='/css/goals.css').path }}">
       <script src="{{ url_for('static', path='/vendor/htmx.min.js') }}" defer></script>
       {% if request.method == "GET" %}
         <script>

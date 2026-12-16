@@ -40,8 +40,9 @@ def test_workspace_assets_are_served_locally(tmp_path) -> None:
             "/static/gap_analysis/css/gap-analysis.css",
             "/static/progress/css/progress.css",
             "/static/agent/css/coach.css",
+            "/static/goals/css/goals.css",
         ]
-        for url in ("/", "/profile", "/ai-learning-coach"):
+        for url in ("/", "/profile", "/ai-learning-coach", "/goals"):
             page = client.get(url)
             assert re.findall(r'href="([^"]+\.css)"', page.text) == stylesheets
             assert "/static/vendor/htmx.min.js" in page.text

@@ -41,7 +41,7 @@ This guide governs visual design and interaction conventions for BeyondStack. Se
 - Omit skill descriptions throughout, including the active learning step and graph details.
 - Draw prerequisite arrows only for relationships in [skills.json](../../../skills.json). For example, Docker has no prerequisite in the catalog.
 - Calculate skill counts and progress from the current profile and goal requirements. The example figures in the mockup illustrate one learner's progress.
-- In Step 5, show the coach preview for the active step. Challenge generation, difficulty, duration and offline fallback belong to Step 6 of the [build plan](../../../BUILD_PLAN.md).
+- In Step 5, show the coach preview for the active step. Challenge generation, difficulty, duration and offline fallback belong to Step 7 of the [build plan](../../../BUILD_PLAN.md).
 
 ## My Profile
 
@@ -54,7 +54,14 @@ Follow [profile.png](profile.png) for the My Skill Profile heading, four summary
 - Confirm removal by name. Explain the impact on the path and progress for a direct requirement or derived prerequisite. Use a simple confirmation for an unrelated skill.
 - Follow the Edit goal dialog pattern. Cancel and Escape discard unsaved changes. Show pending and success feedback, preserve input for retry and refresh the summary cards and table together after a successful save.
 - On narrow screens, arrange summary cards in two columns and stack each row's labelled fields and actions without horizontal scrolling.
-- Keep Edit goal exclusively on Dashboard. This supersedes the inline My Profile goal editor from dashboard ticket 01. Skill profile retains ownership of the learning goal.
+- Keep Edit goal exclusively on Dashboard. This supersedes the inline My Profile goal editor from dashboard ticket 01. Goals owns saved goal records; skill profile retains learner skills and the active-goal reference (D19).
+
+## Goals
+
+- Use the shared sidebar and shell for Goals. Show saved goal descriptions and identify the active goal.
+- Add goal opens a dialog with a free-text goal, Save and Cancel. Explain that the new goal becomes active and earlier goals are kept. Retain Dashboard's Edit goal entry point with the same explanation.
+- Unchanged saves preserve the current goal. Invalid or failed submissions keep drafts available for retry. Cancel and Escape discard unsaved input. Use pending, success and error feedback and the existing responsive controls.
+- Unmatched goals start with empty requirements and a notice linking to manual skill search. Goal switching and deletion belong to later Step 6 tickets.
 
 ## Implementation guidance
 

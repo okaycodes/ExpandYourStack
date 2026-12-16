@@ -5,15 +5,68 @@
     <p class="eyebrow">Your learning workspace</p>
     <h1>Goals</h1>
     <p>Your saved learning goals.</p>
+    <button type="button"
+            aria-haspopup="dialog"
+            onclick="document.getElementById('add-goal-dialog').showModal()">Add goal</button>
   </header>
+  {% if saved %}<p class="message" role="status">Goal saved.</p>{% endif %}
+  {% if no_match %}
+    <p class="message" role="status">No catalog skills matched this goal. This goal starts with empty requirements; you can add skills manually.</p>
+    <a href="{{ url_for('skill_gap_analysis').path }}#goal-skill-search">Search skills to add a requirement</a>
+  {% endif %}
   <section class="card" aria-label="Saved goals">
-    <ul>
+    <ul class="saved-goals">
       {% for goal in saved_goals %}
-        <li>
+        <li class="panel">
           <h2>{{ goal.description }}</h2>
           {% if goal.id == active_goal_id %}<span class="badge">Active goal</span>{% endif %}
         </li>
       {% endfor %}
     </ul>
   </section>
+  <dialog id="add-goal-dialog"
+          class="panel"
+          aria-labelledby="add-goal-title"
+          data-retry="{{ 'true' if error else 'false' }}"
+          oncancel="if (this.querySelector('.htmx-request, [aria-busy=true]')) event.preventDefault()"
+          onclose="this.querySelector('textarea').value = ''; this.querySelector('[role=alert]').hidden = true">
+    <form method="post"
+          action="{{ url_for('create_learning_goal').path }}"
+          class="form-stack"
+          hx-post="{{ url_for('create_learning_goal').path }}"
+          hx-target="#workspace"
+          hx-swap="outerHTML"
+          hx-disabled-elt="#add-goal-dialog button, #add-goal-dialog textarea"
+          hx-on::before-request="this.querySelector('[role=alert]').hidden = true"
+          hx-on::after-request="if (!event.detail.successful) {
+            const alert = this.querySelector('[role=alert]')
+            const xhr = event.detail.xhr
+            alert.textContent = xhr.getResponseHeader('Content-Type')?.includes('application/json')
+              ? JSON.parse(xhr.responseText).detail
+              : 'Could not save your goal. Please try again.'
+            alert.hidden = false
+          }">
+      <h2 id="add-goal-title">Add goal</h2>
+      <label for="new-goal">Learning goal</label>
+      <textarea id="new-goal"
+                name="goal"
+                rows="3"
+                required
+                autofocus
+                aria-describedby="add-goal-warning">{{ draft }}</textarea>
+      <p id="add-goal-warning"
+         class="muted">This creates a new goal and makes it active. Your previous goals are kept.</p>
+      <p role="alert"
+         class="message-error"
+         {% if not error %}hidden{% endif %}>{{ error or 'Could not save your goal. Please try again.' }}</p>
+      <p role="status" class="pending message">Saving goal…</p>
+      <div class="item-row">
+        <button type="button"
+                class="button-secondary"
+                onclick="this.closest('dialog').close()">Cancel</button>
+        <button type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="{{ url_for('goals_static', path='/js/goals.js').path }}"></script>
 {% endblock %}

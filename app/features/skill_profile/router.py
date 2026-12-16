@@ -1,3 +1,5 @@
+from functools import partial
+
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
@@ -26,8 +28,7 @@ from app.features.skill_profile.service import (
     edit_skill as edit_profile_skill,
     get_learner_profile_view,
     remove_skill as remove_profile_skill,
-    save_goal,
-    save_profile,
+    save_goal_change,
 )
 
 router = APIRouter()
@@ -57,10 +58,10 @@ def update_profile(
         get_goal_skill_suggestion_provider
     ),
 ) -> Response:
-    previous_goal = get_learner_profile_view(session, graph).goal
-    profile = save_profile(session, graph, goal, skills)
-    requirement_notice = refresh_goal_skills_on_goal_change(
-        session, graph, profile.active_goal_id, previous_goal, profile.goal, suggestion_provider
+    profile, requirement_notice = save_goal_change(
+        session, graph, goal,
+        partial(refresh_goal_skills_on_goal_change, session, graph, provider=suggestion_provider, commit=False),
+        skills,
     )
     notice = "no-match" if requirement_notice else "saved"
     return profile_changed_response(request, session, profile, graph, notice, requirement_notice)
@@ -76,10 +77,10 @@ def update_goal(
         get_goal_skill_suggestion_provider
     ),
 ) -> Response:
-    previous_goal = get_learner_profile_view(session, graph).goal
-    profile = save_goal(session, graph, goal)
-    requirement_notice = refresh_goal_skills_on_goal_change(
-        session, graph, profile.active_goal_id, previous_goal, profile.goal, suggestion_provider
+    request.state.draft_goal = goal
+    _, requirement_notice = save_goal_change(
+        session, graph, goal,
+        partial(refresh_goal_skills_on_goal_change, session, graph, provider=suggestion_provider, commit=False),
     )
     return goal_changed_response(request, requirement_notice)
 

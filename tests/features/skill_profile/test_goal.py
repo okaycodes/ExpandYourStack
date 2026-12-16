@@ -94,7 +94,7 @@ def test_multiline_goal_preserves_manual_requirements_across_submission_modes(tm
 
 
 @pytest.mark.parametrize("headers", [{}, HTMX])
-def test_no_match_preserves_manual_requirements_and_explains_why(tmp_path, headers):
+def test_no_match_keeps_previous_goal_and_starts_new_requirements_empty(tmp_path, headers):
     app = create_app(
         database_path=tmp_path / "learner.db",
         goal_skill_suggestion_provider=FakeGoalSkillSuggestionProvider(RuntimeError()),
@@ -111,7 +111,8 @@ def test_no_match_preserves_manual_requirements_and_explains_why(tmp_path, heade
         if headers:
             assert response.headers["HX-Trigger-After-Swap"] == "profileChanged"
         assert response.text.count(notice) == 1
-        assert "Node.js" in client.get("/goal/requirements").text
+        assert "Node.js" not in client.get("/goal/requirements").text
+        assert DEMO in client.get("/goals").text
 
 
 def test_dashboard_offers_prefilled_goal_only_dialog(tmp_path):
@@ -163,8 +164,9 @@ def test_html_validation_retries_only_the_goal(tmp_path, goal):
         response = client.post(
             "/profile/goal", data={"goal": goal}, headers={"Accept": "text/html"}
         )
-        assert response.history[0].status_code == 303
-        assert response.url.path == "/"
+        assert response.status_code == 422
+        assert response.history == []
+        assert f'>{goal}</textarea>' in response.text
         assert "Enter a learning goal." in response.text
         assert 'action="/profile/goal"' in response.text
         assert 'name="skill_ids"' not in response.text

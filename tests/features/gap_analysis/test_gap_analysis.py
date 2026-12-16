@@ -624,7 +624,7 @@ def test_provider_failure_for_exact_demo_goal_restores_the_eight_demo_skills(
 
 
 @pytest.mark.parametrize("method", ["PUT", "POST"])
-def test_unmatched_goal_keeps_existing_requirements_and_shows_notice(
+def test_unmatched_new_goal_starts_empty_and_shows_notice(
     tmp_path, method: str
 ) -> None:
     provider = FakeGoalSkillSuggestionProvider(RuntimeError("provider unavailable"))
@@ -654,8 +654,7 @@ def test_unmatched_goal_keeps_existing_requirements_and_shows_notice(
     assert "No catalog skills matched this goal" in response.text
     parser = GoalRequirementParser()
     parser.feed(dashboard.text)
-    assert parser.requirements["Node.js"]["kind"] == "Goal skill"
-    assert parser.requirements["Python"]["kind"] == "Goal skill"
+    assert parser.requirements == {}
 
 
 def test_suggested_requirements_survive_restart_without_another_agent_call(
