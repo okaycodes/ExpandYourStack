@@ -144,3 +144,10 @@
 .practice-task:not(.htmx-request) .task-saving {
   display: none;
 }
+
+.practice-complete {
+  margin-top: 1.25rem;
+}
+.practice-complete:not(.htmx-request) .completion-pending {
+  display: none;
+}

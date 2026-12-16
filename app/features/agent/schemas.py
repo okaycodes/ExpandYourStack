@@ -21,6 +21,7 @@ class HistoryEntry(TypedDict):
 class HistoryDetail(HistoryEntry):
     tasks: tuple[TaskView, ...]
     goal: str
+    can_complete: bool
 
 
 class HistoryContext(TypedDict, total=False):
@@ -37,12 +38,15 @@ class TaskView:
     done: bool
 
 
-class TaskCompletionUpdate(BaseModel):
-    task_id: int = Field(gt=0, le=2**63 - 1)
+class ChallengeReference(BaseModel):
     challenge_id: int = Field(gt=0, le=2**63 - 1)
     goal_id: int = Field(gt=0, le=2**63 - 1)
     skill_id: int = Field(gt=0, le=2**63 - 1)
     step_incarnation: str = Field(pattern=r"^[0-9a-f]{32}$")
+
+
+class TaskCompletionUpdate(ChallengeReference):
+    task_id: int = Field(gt=0, le=2**63 - 1)
     done: bool
 
 

@@ -12,6 +12,17 @@ from app.features.agent.practice_provider import PracticeProvider
 router = APIRouter()
 
 
+@router.post("/agent/challenges/{challenge_id}/complete", name="complete_coach_skill")
+async def complete_coach_skill(
+    challenge_id: str,
+    request: Request,
+    session: Session = Depends(get_database_session),
+    graph: SkillGraph = Depends(get_skill_graph),
+) -> Response:
+    from app.features.agent.responses import coach_completion_response
+    return await coach_completion_response(request, session, graph, challenge_id)
+
+
 @router.post("/agent/tasks/{task_id}", name="save_task_completion")
 async def save_task_completion(
     task_id: str,

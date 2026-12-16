@@ -46,7 +46,10 @@ def read_history(session: Session, graph: SkillGraph, profile: LearnerProfileVie
             practice = next((item for item in history if item['skill_id'] == default_skill), None)
         detail: HistoryDetail | None
         if practice is not None:
-            detail = HistoryDetail(**practice, tasks=challenge_tasks(session, practice['challenge'].id), goal=goal.description)
+            tasks = challenge_tasks(session, practice['challenge'].id)
+            detail = HistoryDetail(**practice, tasks=tasks, goal=goal.description,
+                can_complete=goal.id == profile.active_goal_id and practice['status'] == 'Active'
+                and bool(tasks) and all(task.done for task in tasks))
         else:
             detail = None
         return HistoryContext(history=history, history_goal=goal, history_skill=skill, practice=detail)
