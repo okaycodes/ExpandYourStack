@@ -85,6 +85,12 @@ class GoalRequirementGraph:
         )
 
 
+@dataclass(frozen=True)
+class PreparedGoalRequirements:
+    skill_ids: tuple[int, ...]
+    notice: str | None
+
+
 def ensure_demo_goal_requirements(
     session: Session, graph: SkillGraph, goal_id: int
 ) -> None:
@@ -104,16 +110,12 @@ def ensure_demo_goal_requirements(
     _save_requirements_and_path(session, graph, requirement_set)
 
 
-def refresh_goal_skills_on_goal_change(
-    session: Session,
-    graph: SkillGraph,
-    goal_id: int,
+def prepare_goal_requirements(
     previous_goal: str,
     goal: str,
+    graph: SkillGraph,
     provider: GoalSkillSuggestionProvider,
-    *,
-    commit: bool = True,
-) -> str | None:
+) -> PreparedGoalRequirements | None:
     if previous_goal == goal:
         return None
 
@@ -131,15 +133,26 @@ def refresh_goal_skills_on_goal_change(
         if not skill_ids:
             notice = NO_MATCH_NOTICE
 
+    return PreparedGoalRequirements(tuple(skill_ids), notice)
+
+
+def save_prepared_goal_requirements(
+    session: Session,
+    graph: SkillGraph,
+    goal_id: int,
+    prepared: PreparedGoalRequirements,
+    *,
+    commit: bool = True,
+) -> str | None:
     requirement_set = get_goal_requirement_set(session, goal_id)
     if requirement_set is None:
         requirement_set = GoalRequirementSet(goal_id=goal_id, goal_skills=[])
     requirement_set.goal_skills = [
         GoalSkill(goal_id=goal_id, skill_id=skill_id)
-        for skill_id in skill_ids
+        for skill_id in prepared.skill_ids
     ]
     _save_requirements_and_path(session, graph, requirement_set, commit=commit)
-    return notice
+    return prepared.notice
 
 
 def _fallback_goal_skill_ids(goal: str, graph: SkillGraph) -> list[int]:

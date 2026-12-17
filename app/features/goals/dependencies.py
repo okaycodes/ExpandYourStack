@@ -1,6 +1,6 @@
 from collections.abc import Callable
 from functools import partial
-from typing import Protocol
+from typing import Any, Protocol
 
 from fastapi import Depends, Request
 from sqlalchemy.orm import Session
@@ -22,23 +22,21 @@ class _ProfileSelection(Protocol):
     def active_goal_id(self) -> int: ...
 
 
-class _RequirementInitializer(Protocol):
+class _RequirementPreparer(Protocol):
     def __call__(
         self,
-        session: Session,
-        graph: SkillGraph,
-        goal_id: int,
         previous_goal: str,
         goal: str,
-        provider: GoalSkillSuggestionProvider,
-        *,
-        commit: bool = True,
-    ) -> str | None: ...
+    ) -> Any | None: ...
+
+
+class _RequirementInitializer(Protocol):
+    def __call__(self, goal_id: int, prepared: Any) -> str | None: ...
 
 
 _ProfileReader = Callable[[Session, SkillGraph], _ProfileSelection]
 _GoalSaver = Callable[
-    [Session, SkillGraph, str, Callable[[int, str, str], str | None]],
+    [Session, SkillGraph, str, _RequirementPreparer, _RequirementInitializer],
     tuple[_ProfileSelection, str | None],
 ]
 
@@ -60,14 +58,25 @@ def get_goal_creator(
     provider: GoalSkillSuggestionProvider = Depends(get_goal_skill_suggestion_provider),
 ) -> GoalCreator:
     save_goal: _GoalSaver = request.app.state.goal_profile_saver
-    initialize: _RequirementInitializer = request.app.state.goal_requirements_initializer
+    prepare: _RequirementPreparer = partial(
+        request.app.state.goal_requirement_preparer,
+        graph=graph,
+        provider=provider,
+    )
+    initialize: _RequirementInitializer = partial(
+        request.app.state.goal_requirements_initializer,
+        session,
+        graph,
+        commit=False,
+    )
 
     def create(description: str) -> tuple[int, str | None]:
         profile, notice = save_goal(
             session,
             graph,
             description,
-            partial(initialize, session, graph, provider=provider, commit=False),
+            prepare,
+            initialize,
         )
         return profile.active_goal_id, notice
 

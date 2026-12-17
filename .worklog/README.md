@@ -274,3 +274,16 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 - **Verification:** Ticket 01 adds AI generation, validation and atomic quiz/question persistence. Ticket 02 adds one-question navigation and browser-temporary answers with confirmed incomplete submission. Focused tests and the agent test suite passed; manual browser verification remains pending. Further ticket implementation is in progress.
 - **Commits:** No implementation commit yet. Add `Decision: D22` to commits implementing this decision.
 - **Looking back:** Quizzez allows us offer more than just suggested tasks.
+
+### D23. Prepare goal suggestions outside the SQLite write transaction
+
+- **When:** 2026-12-17
+- **Area:** goal creation and requirement persistence.
+- **Context:** A slow suggestion call ran after the new goal row had been flushed, holding a SQLite write lock. A concurrent goal save then failed with the recoverable 503.
+- **Options considered:** Keep the provider call inside the transaction and rely on retries; prepare catalog suggestions before writes; serialize goal submissions.
+- **Choice:** Release the request's read transaction, prepare suggestions first, then persist the goal, requirements, learning path and active selection together in one short database transaction.
+- **Why:** This preserves atomic persistence while keeping provider latency outside SQLite's lock window. Concurrent valid goal submissions can both complete.
+- **Agent's role:** Built a concurrent TestClient reproducer. It failed before the fix with a 503 on the second save, then passed for both Dashboard and Goals after separating suggestion preparation from persistence.
+- **Verification:** Nine focused tests pass, including both concurrent submission paths, successful suggestions, and unchanged-goal behavior. A single isolated broad-goal request using the configured provider also returned successfully (303) in 9 seconds.
+- **Commits:** Implementation is uncommitted. Add `Decision: D23` to its commit.
+- **Looking back:** External provider latency should not hold a database write lock.

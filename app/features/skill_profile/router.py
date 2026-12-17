@@ -10,7 +10,10 @@ from app.features.agent import (
     GoalSkillSuggestionProvider,
     get_goal_skill_suggestion_provider,
 )
-from app.features.gap_analysis.service import refresh_goal_skills_on_goal_change
+from app.features.gap_analysis.service import (
+    prepare_goal_requirements,
+    save_prepared_goal_requirements,
+)
 from app.features.skill_catalog import SkillGraph, get_skill_graph
 from app.features.skill_profile.dependencies import (
     get_edited_skill,
@@ -60,7 +63,8 @@ def update_profile(
 ) -> Response:
     profile, requirement_notice = save_goal_change(
         session, graph, goal,
-        partial(refresh_goal_skills_on_goal_change, session, graph, provider=suggestion_provider, commit=False),
+        partial(prepare_goal_requirements, graph=graph, provider=suggestion_provider),
+        partial(save_prepared_goal_requirements, session, graph, commit=False),
         skills,
     )
     notice = "no-match" if requirement_notice else "saved"
@@ -80,7 +84,8 @@ def update_goal(
     request.state.draft_goal = goal
     _, requirement_notice = save_goal_change(
         session, graph, goal,
-        partial(refresh_goal_skills_on_goal_change, session, graph, provider=suggestion_provider, commit=False),
+        partial(prepare_goal_requirements, graph=graph, provider=suggestion_provider),
+        partial(save_prepared_goal_requirements, session, graph, commit=False),
     )
     return goal_changed_response(request, requirement_notice)
 
