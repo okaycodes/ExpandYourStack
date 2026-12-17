@@ -177,7 +177,7 @@ Path order is prerequisite-first, then by the agreed learning-path phase priorit
 
 ## References
 
-- Challenge requirements and submission rules: [`README.md`](README.md).
+- Challenge requirements and submission rules: [`HACKATHON_INSTRUCTIONS.md`](HACKATHON_INSTRUCTIONS.md).
 - Supplied graph: [`skills.json`](skills.json).
 - Decision-log and commit-trailer rules: [`.worklog/README.md`](.worklog/README.md).
 - [FastAPI templates guide](https://fastapi.tiangolo.com/advanced/templates/), [HTMX documentation](https://htmx.org/docs/), and the [OpenAI Python SDK](https://github.com/openai/openai-python).

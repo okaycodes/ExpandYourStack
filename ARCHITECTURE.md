@@ -86,6 +86,7 @@ AGENTS.md
 ARCHITECTURE.md
 BUILD_PLAN.md
 README.md
+HACKATHON_INSTRUCTIONS.md
 pyproject.toml
 .worklog/
 └── README.md

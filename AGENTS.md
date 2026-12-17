@@ -2,7 +2,7 @@
 
 ## Project context
 
-- Build the hackathon solution described in [README.md](README.md), following the scope and acceptance walkthrough in [BUILD_PLAN.md](BUILD_PLAN.md).
+- Build the hackathon solution described in [HACKATHON_INSTRUCTIONS.md](HACKATHON_INSTRUCTIONS.md), following the scope and acceptance walkthrough in [BUILD_PLAN.md](BUILD_PLAN.md).
 - The core stack is Python 3.12, FastAPI, Jinja, HTMX, CSS, and OpenAI. Keep the core product in this stack; treat the Kotlin Android client as deferred.
 - Treat [ARCHITECTURE.md](ARCHITECTURE.md) as the source of truth for the system architecture, module boundaries, and technical constraints.
 - Read relevant project documentation, the domain glossary, and ADRs before changing behavior. Use the vocabulary and decisions they establish.
@@ -17,7 +17,8 @@ Use each authoritative reference for the decisions it governs.
 
 | Reference                                 | Authority                                                                  |
 | ----------------------------------------- | -------------------------------------------------------------------------- |
-| [README.md](README.md)                    | Hackathon requirements, project overview, and local setup                  |
+| [README.md](README.md)                    | Project overview, stack, and local setup                                    |
+| [Hackathon instructions](HACKATHON_INSTRUCTIONS.md) | Original challenge requirements and submission rules              |
 | [BUILD_PLAN.md](BUILD_PLAN.md)            | Product scope, delivery phases, priorities, and acceptance walkthrough     |
 | [ARCHITECTURE.md](ARCHITECTURE.md)        | System structure, feature boundaries, and technical constraints            |
 | [GLOSSARY.md](GLOSSARY.md)                | Domain terminology and definitions                                         |
@@ -48,7 +49,7 @@ If implementation requirements conflict with documented architecture:
 At the beginning of every new Codex conversation:
 
 1. Read this file.
-2. Read [README.md](README.md) and [BUILD_PLAN.md](BUILD_PLAN.md).
+2. Read [README.md](README.md), [HACKATHON_INSTRUCTIONS.md](HACKATHON_INSTRUCTIONS.md), and [BUILD_PLAN.md](BUILD_PLAN.md).
 3. Read [ARCHITECTURE.md](ARCHITECTURE.md) to understand the current system design.
 4. Read [.worklog/README.md](.worklog/README.md) to understand existing decisions and their IDs.
 5. Inspect the current Git state using `git status` and relevant recent commits.
