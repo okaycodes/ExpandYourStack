@@ -81,7 +81,7 @@ Follow [profile.png](profile.png) for the My Skill Profile heading, four summary
 - Show persisted checkboxes alongside ordered task instructions. Existing tasks start unchecked when this feature is introduced. Historical task checks remain editable, including for completed and excluded steps; changing checks does not change held skills.
 - Reveal Mark skill complete only when every task is saved as checked and the challenge belongs to the current Active step. An older challenge for that same step can qualify. Enforce this rule on the server and reject stale goal/step submissions. Path and graph completion remain available independently.
 - After explicit completion, remain in Coach and display the next Active step's saved challenge or Create action, or the existing all-complete guidance. Do not automatically generate another exercise.
-- Keep practice history in a native accordion, collapsed by default. Inside, show Challenge, Skill, Step status, Source, Created and a compact View action, with the displayed exercise highlighted. Keep the table's horizontal scrolling within its container on narrow screens. Show Return to current practice only for a selected history view.
+- Keep practice history in a native accordion, collapsed by default. Filter it to the displayed challenge's skill within the selected goal; default to the Active step's skill. Inside, show Challenge, Skill, Step status, Source, Created and a compact View action, with the displayed exercise highlighted. Keep the table's horizontal scrolling within its container on narrow screens. Show Return to current practice only for a selected history view.
 - These decisions supersede the earlier instruction-only scope, the previous bottom regeneration placement and the mockup's challenge-completion label. Difficulty, solution submission and bookmarks remain outside scope.
 
 ## Readiness quiz (D22)
@@ -89,7 +89,7 @@ Follow [profile.png](profile.png) for the My Skill Profile heading, four summary
 - Keep the practice challenge as the primary AI Learning Coach card. Link to Readiness quiz from a separate compact card below it; the quiz questions and results live on their own Coach page.
 - Put the Generate or Regenerate quiz action in the top-right of the quiz card title row, using the same normal-flow flex alignment as the challenge header.
 - When a quiz already exists, make Regenerate open a confirmation modal explaining that a new 20-question quiz becomes current while the existing quiz and any submitted result remain in Readiness quiz history. Generate only after confirmation.
-- Show saved quiz and result history in a native collapsed accordion with a compact, horizontally scrollable table, matching Practice history.
+- Show quiz and result history for the displayed quiz's skill across saved goals in a native collapsed accordion; default to the Active step's skill, and follow the selected quiz when viewing history. Keep the compact, horizontally scrollable table pattern from Practice history.
 
 ## Implementation guidance
 

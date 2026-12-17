@@ -44,6 +44,7 @@ def learning_coach_response(
     result_history = ()
     active_step_results = ()
     quiz_history = []
+    visible_quiz_history = []
     if request.url.path in {"/ai-learning-coach", "/ai-learning-coach/readiness-quiz"} or dedicated:
         from app.features.goals.service import list_goals
         from app.features.learning_paths.service import get_saved_steps
@@ -125,6 +126,11 @@ def learning_coach_response(
                                    and quiz is not None and entry["quiz"].step_id == quiz.step_id)
         else:
             result_history = active_step_results
+        quiz_history_skill = next((entry["skill_id"] for entry in quiz_history
+                                   if quiz is not None and entry["quiz"].id == quiz.id),
+                                  active.skill.id if active is not None else None)
+        visible_quiz_history = [entry for entry in quiz_history
+                                if quiz_history_skill is not None and entry["skill_id"] == quiz_history_skill]
     return templates.TemplateResponse(
         request=request,
         name="agent/recommendation.html" if preview else "agent/coach.html",
@@ -147,7 +153,7 @@ def learning_coach_response(
             "readiness_quiz_result": quiz_result,
             "readiness_quiz_result_history": result_history,
             "readiness_completion_result": next((item for item in active_step_results if item.ready), None),
-            "readiness_quiz_history": quiz_history,
+            "readiness_quiz_history": visible_quiz_history,
             "readiness_quiz_result_answers": __import__("json").loads(quiz_result.answers_json) if quiz_result else {},
             "readiness_quiz_result_levels": __import__("json").loads(quiz_result.level_scores_json) if quiz_result else {},
             "readiness_quiz_review": [
