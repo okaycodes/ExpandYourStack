@@ -96,3 +96,156 @@
     font-size: 0.72rem;
   }
 }
+
+.practice-pending {
+  display: none;
+}
+.htmx-request .practice-pending {
+  display: inline;
+}
+
+.coach-workspace {
+  padding-right: 1.5rem;
+  background: white;
+}
+.coach-workspace .coach-recommendation-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.coach-workspace .coach-recommendation-header > div:first-child {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.coach-workspace .coach-recommendation-link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-left: auto;
+  text-align: right;
+}
+.coach-workspace .coach-recommendation-link .practice-actions {
+  margin-top: 0;
+  text-align: left;
+}
+.coach-workspace .coach-recommendation-link > [role="alert"] {
+  flex-basis: 100%;
+}
+.coach-workspace .coach-recommendation-link a {
+  margin-top: 0;
+}
+.practice-actions {
+  margin-top: 1.25rem;
+}
+.practice-regenerate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.6rem;
+}
+.practice-regenerate svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.practice-task {
+  margin-block: 0.75rem;
+}
+.practice-task label {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+.practice-task input[type="checkbox"] {
+  flex: none;
+  width: auto;
+}
+.practice-task button {
+  margin-top: 0.4rem;
+  padding: 0.25rem 0.6rem;
+}
+.practice-task:not(.htmx-request) .task-saving {
+  display: none;
+}
+
+.practice-complete {
+  margin-top: 1.25rem;
+}
+.practice-complete:not(.htmx-request) .completion-pending {
+  display: none;
+}
+
+.practice-history {
+  display: block;
+  position: static;
+  inset: auto;
+  margin-top: 1.5rem;
+  min-width: 0;
+}
+.practice-history > summary {
+  background: #f5faf8;
+  border: 1px solid var(--border);
+  color: var(--primary);
+  padding: 0.75rem 1rem;
+}
+.practice-history-scroll {
+  overflow-x: auto;
+  margin-top: 0.75rem;
+}
+.practice-history table {
+  width: 100%;
+  min-width: 42rem;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+}
+.practice-history caption {
+  text-align: left;
+  color: var(--muted);
+  padding-bottom: 0.75rem;
+}
+.practice-history th,
+.practice-history td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.practice-history thead {
+  background: #f5faf8;
+}
+.practice-history tbody th {
+  font-weight: 600;
+}
+.practice-history .is-viewing {
+  background: #edf8f3;
+}
+.practice-history time {
+  white-space: nowrap;
+}
+.practice-history .history-view {
+  margin: 0;
+  padding: 0.35rem 0.7rem;
+  background: white;
+  border: 1px solid var(--border);
+  color: var(--primary);
+}
+.practice-history .history-view::after {
+  content: none;
+}
+.coach-card .practice-history-return {
+  padding: 0;
+  background: transparent;
+  color: var(--primary);
+}

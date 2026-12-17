@@ -35,7 +35,7 @@ def test_coach_matches_dashboard_and_supports_navigation_without_a_provider(tmp_
             assert f'href="{COACH}" aria-current="page"' in response.text
             assert response.text.count('<main id="workspace">') == 1
             assert "Build a task-tracker REST API with Python/FastAPI" in response.text
-            assert "/agent/practice" not in response.text
+            assert 'action="/agent/practice"' in response.text
         assert provider.calls == []
 
 

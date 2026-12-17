@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.features.learning_paths.repository import retain_path_steps
 from app.features.skill_catalog import Skill
+from app.features.learning_paths.schemas import SavedStepContext
 
 _PHASES = {
     "Python": (0, 0),
@@ -52,3 +53,20 @@ def reconcile_learning_path(
 ) -> None:
     """Stage identities in the caller's transaction, retaining excluded steps."""
     retain_path_steps(session, goal_id, required_skill_ids)
+
+
+def get_saved_steps(session: Session, goal_id: int) -> tuple[tuple[int, int], ...]:
+    """Return retained (step identity, catalog skill identity) context for a saved goal."""
+    from app.features.learning_paths.repository import saved_steps_for_goal
+    return saved_steps_for_goal(session, goal_id)
+
+
+def get_saved_step_context(session: Session, goal_id: int, skill_id: int) -> SavedStepContext | None:
+    """Capture retained parent identity without changing requirements or completion."""
+    from app.features.learning_paths.repository import saved_step_context
+    return saved_step_context(session, goal_id, skill_id)
+
+
+def saved_step_context_exists(session: Session, original: SavedStepContext) -> bool:
+    """Recheck the original relationship, including deletion/recreation identity."""
+    return get_saved_step_context(session, original.goal_id, original.skill_id) == original

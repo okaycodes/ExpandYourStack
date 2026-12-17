@@ -17,7 +17,7 @@ class LearningPathParser(HTMLParser):
         if tag == "section" and attributes.get("id") == "learning-path":
             self._in_path = True
         elif self._in_path and tag == "li" and "learning-path-step" in classes:
-            self._current_step = {"name": "", "status": ""}
+            self._current_step = {"name": "", "status": attributes.get("data-status") or ""}
         elif self._current_step is not None and tag == "h3":
             self._capturing = "name"
         elif self._current_step is not None and "step-status" in classes:

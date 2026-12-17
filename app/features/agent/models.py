@@ -1,0 +1,33 @@
+from datetime import datetime, timezone
+from sqlalchemy import ForeignKey, ForeignKeyConstraint, UniqueConstraint, CheckConstraint, false
+from sqlalchemy.orm import Mapped, mapped_column
+from app.core.database import Base
+
+
+class PracticeChallenge(Base):
+    __tablename__ = "practice_challenges"
+    __table_args__ = (
+        CheckConstraint("estimated_minutes > 0"),
+        ForeignKeyConstraint(["step_id", "step_incarnation"],
+            ["learning_path_steps.id", "learning_path_steps.incarnation"], ondelete="CASCADE"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    step_id: Mapped[int]
+    step_incarnation: Mapped[str]
+    title: Mapped[str]
+    introduction: Mapped[str]
+    expected_outcome: Mapped[str]
+    estimated_minutes: Mapped[int]
+    fallback_reason: Mapped[str | None]
+    source: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc))
+
+
+class ChallengeTask(Base):
+    __tablename__ = "challenge_tasks"
+    __table_args__ = (UniqueConstraint("challenge_id", "position"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    challenge_id: Mapped[int] = mapped_column(ForeignKey("practice_challenges.id", ondelete="CASCADE"))
+    position: Mapped[int]
+    instruction: Mapped[str]
+    done: Mapped[bool] = mapped_column(default=False, server_default=false())

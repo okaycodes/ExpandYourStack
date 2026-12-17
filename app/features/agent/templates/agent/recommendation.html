@@ -1,21 +1,32 @@
 {% set active = learning_path.active_step %}
-<section class="coach-card panel" aria-labelledby="coach-recommendation">
+<section id="practice-panel"
+         class="coach-card{% if dedicated %} coach-workspace{% endif %} panel"
+         aria-labelledby="coach-recommendation">
   <svg class="coach-icon" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9zM19 2v6m-3-3h6m-2 12v4m-2-2h4" />
   </svg>
   <div>
     {% if active %}
-      <p class="eyebrow">{{ 'Recommended skill' if dedicated else 'Next up with AI Learning Coach' }}</p>
-      <h2 id="coach-recommendation">{{ active.skill.name }}</h2>
-      {% if dedicated %}
-        <p>Mark this skill complete in your learning path when you’re ready for the next step.</p>
-      {% endif %}
-      <a href="{{ url_for('learning_path' if dedicated else 'learning_coach').path }}"
-         hx-boost="true"
-         hx-target="#workspace"
-         hx-swap="outerHTML show:window:top"
-         hx-on::after-request="if (!event.detail.successful) this.nextElementSibling.hidden = false">{{ 'View learning path' if dedicated else 'Open AI Learning Coach' }}</a>
-      <p hidden role="alert">Could not open the page. Check your connection and try again.</p>
+      <div class="coach-recommendation-header">
+        <div>
+          <p class="eyebrow">{{ 'Recommended skill' if dedicated else 'Next up with AI Learning Coach' }}</p>
+          <h2 id="coach-recommendation">{{ active.skill.name }}</h2>
+          {% if dedicated %}
+            <p>Check each task, then mark this skill complete when you’re ready for the next step.</p>
+          {% endif %}
+        </div>
+        <div class="coach-recommendation-link">
+          {% if dedicated and practice %}
+            {% include "agent/practice_generation.html" %}
+          {% endif %}
+          <a href="{{ url_for('learning_path' if dedicated else 'learning_coach').path }}"
+             hx-boost="true"
+             hx-target="#workspace"
+             hx-swap="outerHTML show:window:top"
+             hx-on::after-request="if (!event.detail.successful) this.nextElementSibling.hidden = false">{{ 'View learning path' if dedicated else 'Open AI Learning Coach' }}</a>
+          <p hidden role="alert">Could not open the page. Check your connection and try again.</p>
+        </div>
+      </div>
     {% elif learning_path.is_empty %}
       <p class="eyebrow">AI Learning Coach</p>
       <h2 id="coach-recommendation">Add a goal skill to get started</h2>
@@ -24,6 +35,68 @@
       <p class="eyebrow">AI Learning Coach</p>
       <h2 id="coach-recommendation">All requirements complete</h2>
       <a href="{{ url_for('learning_path').path }}">Review learning path</a>
+    {% endif %}
+    {% if dedicated %}
+      {% if completed_skill %}<p class="message"
+                                 role="status">{{ completed_skill }} marked complete.</p>{% endif %}
+      {% if practice_error %}<p role="alert">{{ practice_error }}</p>{% endif %}
+      {% if practice %}
+        {% include "agent/practice_challenge.html" %}
+      {% endif %}
+      {% if active and not practice %}
+        {% include "agent/practice_generation.html" %}
+      {% endif %}
+      {% if history is defined %}
+        {% if practice and (history_skill is not none or request.query_params.get("challenge_id") or request.query_params.get("goal_id")) %}
+          <a href="{{ url_for('learning_coach').path }}"
+             class="practice-history-return"
+             hx-boost="true"
+             hx-target="#workspace"
+             hx-swap="outerHTML show:window:top">Return to current practice</a>
+        {% endif %}
+        <details class="practice-history">
+          <summary>Practice history ({{ history|length }})</summary>
+          {% if history %}
+            <div class="practice-history-scroll">
+              <table>
+                {% if history_goal %}<caption>Saved practice for {{ history_goal.description }}</caption>{% endif %}
+                <thead>
+                  <tr>
+                    <th scope="col">Challenge</th>
+                    <th scope="col">Skill</th>
+                    <th scope="col">Step status</th>
+                    <th scope="col">Source</th>
+                    <th scope="col">Created (UTC)</th>
+                    <th scope="col">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for item in history %}
+                    <tr{% if practice and item.challenge.id == practice.challenge.id %} class="is-viewing"{% endif %}>
+                      <th scope="row">{{ item.challenge.title }}</th>
+                      <td>{{ item.skill }}</td>
+                      <td>{{ item.status }}</td>
+                      <td>{{ item.challenge.source }}</td>
+                      <td><time datetime="{{ item.challenge.created_at.isoformat() }}">{{ item.challenge.created_at.strftime("%Y-%m-%d %H:%M") }}</time></td>
+                      <td>
+                        <a href="{{ url_for('learning_coach').path }}?goal_id={{ history_goal.id }}&amp;skill_id={{ item.skill_id }}&amp;challenge_id={{ item.challenge.id }}"
+                           class="history-view"
+                           aria-label="View {{ item.challenge.title }} for {{ item.skill }}"
+                           {% if practice and item.challenge.id == practice.challenge.id %}aria-current="true"{% endif %}
+                           hx-boost="true"
+                           hx-target="#workspace"
+                           hx-swap="outerHTML show:window:top">View</a>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p>No saved practice challenges for this selection.</p>
+          {% endif %}
+        </details>
+      {% endif %}
     {% endif %}
   </div>
 </section>

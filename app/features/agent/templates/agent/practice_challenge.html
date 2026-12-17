@@ -1,0 +1,65 @@
+<article aria-label="Saved practice challenge"
+         data-challenge-id="{{ practice.challenge.id }}">
+  {% if practice.goal %}<p>Goal: {{ practice.goal }} · {{ practice.status }}</p>{% endif %}
+  <p class="eyebrow">{{ practice.challenge.source }}</p>
+  {% if practice.challenge.fallback_reason %}<p>{{ practice.challenge.fallback_reason }}</p>{% endif %}
+  <h3>{{ practice.challenge.title }}</h3>
+  <p>Skill: {{ practice.skill }} · {{ practice.challenge.estimated_minutes }} minutes</p>
+  <p>{{ practice.challenge.introduction }}</p>
+  <ol>
+    {% for task in practice.tasks %}
+      <li>
+        <form class="practice-task"
+              method="post"
+              action="{{ url_for('save_task_completion', task_id=task.id).path }}"
+              hx-post="{{ url_for('save_task_completion', task_id=task.id).path }}"
+              hx-trigger="change, submit"
+              hx-target="#practice-panel"
+              hx-swap="outerHTML"
+              hx-disabled-elt="#practice-panel .practice-task input, #practice-panel .practice-task button, #practice-panel .practice-complete button"
+              hx-on::before-request="this.querySelector('[role=alert]').hidden = true"
+              hx-on::after-request="if (!event.detail.successful) { this.querySelector('input[type=checkbox]').checked = this.querySelector('input[type=checkbox]').defaultChecked; this.querySelector('[role=alert]').hidden = false; }">
+          <input type="hidden" name="goal_id" value="{{ history_goal.id }}">
+          <input type="hidden" name="skill_id" value="{{ practice.skill_id }}">
+          <input type="hidden" name="challenge_id" value="{{ practice.challenge.id }}">
+          <input type="hidden"
+                 name="step_incarnation"
+                 value="{{ practice.challenge.step_incarnation }}">
+          <label for="practice-task-{{ task.id }}">
+            <input type="checkbox"
+                   id="practice-task-{{ task.id }}"
+                   name="done"
+                   value="true"
+                   {% if task.done %}checked{% endif %}>
+            {{ task.instruction }}
+          </label>
+          <span class="task-saving" role="status">Saving task…</span>
+          <p hidden role="alert">Task check was not saved. Please retry or reload Coach.</p>
+        </form>
+      </li>
+    {% endfor %}
+  </ol>
+  <h4>Expected outcome</h4>
+  <p>{{ practice.challenge.expected_outcome }}</p>
+</article>
+{% if practice.can_complete %}
+  <form class="practice-complete"
+        method="post"
+        action="{{ url_for('complete_coach_skill', challenge_id=practice.challenge.id).path }}"
+        hx-post="{{ url_for('complete_coach_skill', challenge_id=practice.challenge.id).path }}"
+        hx-target="#workspace"
+        hx-swap="outerHTML show:window:top"
+        hx-disabled-elt="#practice-panel button, #practice-panel input"
+        onsubmit="if (!window.htmx) { this.querySelector('button').disabled = true; this.classList.add('htmx-request'); }"
+        hx-on::before-request="this.querySelector('[role=alert]').hidden = true"
+        hx-on::after-request="if (!event.detail.successful) this.querySelector('[role=alert]').hidden = false">
+    <input type="hidden" name="goal_id" value="{{ history_goal.id }}">
+    <input type="hidden" name="skill_id" value="{{ practice.skill_id }}">
+    <input type="hidden"
+           name="step_incarnation"
+           value="{{ practice.challenge.step_incarnation }}">
+    <button type="submit">Mark skill complete</button>
+    <span class="completion-pending" role="status">Marking skill complete…</span>
+    <p hidden role="alert">Could not confirm skill completion. Reload Coach and try again.</p>
+  </form>
+{% endif %}

@@ -61,15 +61,17 @@ Done with the five core capabilities? Go further with features of your own, and 
 
 ## Submission checklist
 
-| Item         | What we need                                                                                                                                                                                                                                        |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Repository   | A link to your code in your own public repository.                                                                                                                                                                                                  |
-| README       | Names the stack you built in and explains how to run the service locally.                                                                                                                                                                           |
-| Stack        | The stack you built in, entered in the submission form.                                                                                                                                                                                             |
-| Demo video   | Up to 3 minutes, screen recording only. All five core capabilities running on screen. Host it anywhere (YouTube, Vimeo, Loom) and send the link.                                                                                                    |
-| Decision log | Your main decisions and why you made them. Use the template, keep it under 200 lines, and be kind to the humans that will read it.                                                                                                                  |
-| Agent files  | Your agent configuration as it lives in your repo (for example AGENTS.md, hooks, plugins, a `.claude` folder), plus any session logs your tool keeps. There's no set format. Remove paths, emails and account IDs from your logs before you submit. |
-| Git history  | Keep it as it is: don't squash, rebase or force-push.                                                                                                                                                                                               |
+| Item         | What we need                                                                                                                                     |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Repository   | A link to your code in your own public repository.                                                                                               |
+| README       | Names the stack you built in and explains how to run the service locally.                                                                        |
+| Stack        | The stack you built in, entered in the submission form.                                                                                          |
+| Demo video   | Up to 3 minutes, screen recording only. All five core capabilities running on screen. Host it anywhere (YouTube, Vimeo, Loom) and send the link. |
+| Decision log | Your main decisions and why you made them. Use the template, keep it under 200 lines, and be kind to the humans that will read it.               |
+| Agent files  | Your agent configuration as it lives in your repo (for example AGENTS.md, hooks, plugins,                                                        |
+|              | a `.claude` folder), plus any session logs your tool keeps.                                                                                      |
+|              | There's no set format. Remove paths, emails and account IDs from your logs before you submit.                                                    |
+| Git history  | Keep it as it is: don't squash, rebase or force-push.                                                                                            |
 
 If your tool keeps no session logs, you can still submit your solution. The downside is that your agentic engineering practice will not be reviewed.
 
@@ -84,3 +86,15 @@ Submit using the challenge page in the Proxify Hackathons app, **before Wed 9 De
 - Your first commit comes after kick-off. Public templates, generators, libraries, plugins, and skills are fine; your own earlier code isn't, unless it's a public plugin or skill you wrote that other people already use.
 - Build in one of the stacks that was assigned based on your distance tier. Solutions built in a different stack are discarded.
 - Deadline: Wed 9 Dec, 09:00 CET.
+
+## Practice challenges
+
+Dashboard shows a compact next-step card linking to AI Learning Coach. Coach offers explicit practice creation for the current Active step and an accessible regeneration icon below the saved exercise. The OpenAI Responses API receives held skill names, proficiency and experience, the current goal and active skill. Exercises and ordered tasks are saved locally and survive restart; Regenerate and Retry AI create new records while retaining earlier ones. Earlier exercises can be revisited through Coach history, including completed and excluded steps. Opening a page does not generate practice.
+
+Set `OPENAI_API_KEY` in the environment before starting the server to enable contextual AI practice. Optional `OPENAI_MODEL` selects the model (default `gpt-6-luna`). Without credentials, generation immediately uses reviewed local practice. Timeouts, API/network errors, refusal and invalid output also use local content with a concise reason and Retry AI action. The local catalog covers all 100 supplied skills, including design, project management and productivity tools. Exercises involving online services include offline design or sample-data work that needs no service account.
+
+The overall provider attempt is limited to 60 seconds with SDK retries disabled. Forms provide pending feedback and a delayed message after ten seconds. Results remain attached to the originating saved step when context changes during generation, and are discarded if its goal was deleted. Storage failures show a recoverable error and preserve earlier exercises.
+
+Coach task checkboxes are saved independently for each challenge, including older exercises and completed or excluded steps. With HTMX, changing a checkbox saves it; the Save button also supports normal form submission. Saved checks survive restart. Existing tasks and newly generated challenges start unchecked, while regeneration preserves earlier checks. Checking tasks does not automatically complete a skill or undo held skills. A fully checked challenge for the current Active step offers Mark skill complete; submission rechecks eligibility and stays in Coach with refreshed progress and the next step's saved exercise or Create action, without another provider call. Path and graph completion remain available independently.
+
+Automated HTTP/HTMX tests use fake providers and isolated SQLite without live OpenAI calls. Actual timing, disabled/retry controls, responsive layout and navigation require owner manual verification; these tests do not establish a live AI demonstration.

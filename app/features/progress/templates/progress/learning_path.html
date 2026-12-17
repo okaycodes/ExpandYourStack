@@ -41,22 +41,37 @@
         {% for step in (learning_path.steps if full_path else learning_path.preview_steps) %}
           <li data-number="{{ start + loop.index }}"
               class="learning-path-step item-row"
-              data-status="{{ step.status.value }}">
+              data-status="{{ step.status.value }}"
+              aria-label="{{ step.skill.name }}: {{ step.status.value }}">
             <h3>{{ step.skill.name }}</h3>
-            <span class="step-status badge{% if step.status.value in ('Active', 'Completed') %} badge-positive{% endif %}">{{ step.status.value }}</span>
-            {% if step.status.value != "Completed" %}
-              {% set complete_url = url_for('complete_requirement', skill_id=step.skill.id).path %}
-              <form method="post"
-                    action="{{ complete_url }}"
-                    hx-post="{{ complete_url }}"
-                    hx-target="#learning-path"
-                    hx-swap="outerHTML">
-                {% if full_path %}<input type="hidden" name="full_path" value="true" />{% endif %}
-                <button type="submit"
-                        class="button-secondary"
-                        aria-label="Mark complete: {{ step.skill.name }}">Mark complete</button>
-              </form>
-            {% endif %}
+            <div class="path-step-actions">
+              {% if step.status.value != "Completed" %}
+                {% set complete_url = url_for('complete_requirement', skill_id=step.skill.id).path %}
+                <form method="post"
+                      action="{{ complete_url }}"
+                      hx-post="{{ complete_url }}"
+                      hx-target="#learning-path"
+                      hx-swap="outerHTML">
+                  {% if full_path %}
+                    <input type="hidden" name="full_path" value="true" />
+                  {% endif %}
+                  <button type="submit"
+                          class="button-secondary"
+                          aria-label="Mark complete: {{ step.skill.name }}">Mark complete</button>
+                </form>
+              {% endif %}
+              <a class="path-step-view"
+                 href="{{ url_for('learning_coach').path }}?goal_id={{ profile.active_goal_id }}&amp;skill_id={{ step.skill.id }}"
+                 hx-boost="true"
+                 hx-target="#workspace"
+                 hx-swap="outerHTML show:window:top"
+                 aria-label="View practice: {{ step.skill.name }}"
+                 title="View in AI Learning Coach">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m9 5 11 7-11 7z" />
+                </svg>
+              </a>
+            </div>
           </li>
         {% endfor %}
       </ol>
