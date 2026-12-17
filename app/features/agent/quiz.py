@@ -1,5 +1,6 @@
 import asyncio
 import json
+import re
 
 from openai import OpenAIError
 from sqlalchemy.exc import SQLAlchemyError
@@ -20,6 +21,25 @@ from app.features.skill_profile.service import get_learner_profile_view
 
 class ReadinessQuizError(Exception):
     pass
+
+
+def submit_quiz_answers(session: Session, quiz_id: int, answers: dict[str, str]) -> None:
+    from sqlalchemy import select
+
+    quiz = session.get(ReadinessQuiz, quiz_id)
+    if quiz is None or quiz.submission_json is not None:
+        raise ReadinessQuizError("This quiz is no longer available for submission.")
+    if any(not re.fullmatch(r"answer_(?:[1-9]|1[0-9]|20)", key) or value not in {"A", "B", "C", "D"}
+           for key, value in answers.items()):
+        raise ReadinessQuizError("Quiz answers are invalid. Reload the quiz and try again.")
+    questions = tuple(session.scalars(select(ReadinessQuizQuestion).where(
+        ReadinessQuizQuestion.quiz_id == quiz_id
+    ).order_by(ReadinessQuizQuestion.position)))
+    if len(questions) != 20:
+        raise ReadinessQuizError("This quiz is unavailable. Reload Coach and try again.")
+    normalized = {str(index): answers.get(f"answer_{index}") for index in range(1, 21)}
+    quiz.submission_json = json.dumps(normalized)
+    session.commit()
 
 
 async def generate_readiness_quiz(session: Session, graph: SkillGraph, provider: QuizProvider) -> bool:

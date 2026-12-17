@@ -1,4 +1,5 @@
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 
 from app.main import create_app
 
@@ -54,6 +55,24 @@ def test_coach_generates_and_saves_complete_contextual_readiness_quiz(tmp_path):
         }
         assert "Basic question 1" in client.get("/ai-learning-coach").text
 
+        second = client.get("/ai-learning-coach?question=2")
+        assert "Intermediate question 2" not in second.text
+        assert "Basic question 2" in second.text
+        assert "Question 2 of 20" in second.text
+        assert 'href="/ai-learning-coach?question=1&amp;quiz_id=1"' in second.text
+        assert 'href="/ai-learning-coach?question=3&amp;quiz_id=1"' in second.text
+        assert "Basic question 1" not in second.text
+
+        final = client.get("/ai-learning-coach?question=20")
+        assert "Expert question 5" in final.text
+        assert "Submit quiz" in final.text
+        assert "Basic question 1" not in final.text
+        assert client.get("/ai-learning-coach?question=21").status_code == 404
+        submitted = client.post("/agent/readiness-quizzes/1/submit", data={"answer_20": "A"}, follow_redirects=False)
+        assert submitted.status_code == 303
+        assert "quiz_submitted=1" in submitted.headers["location"]
+        assert client.post("/agent/readiness-quizzes/1/submit", data={"answer_20": "A"}, follow_redirects=False).status_code == 409
+
 
 def test_invalid_quiz_output_does_not_replace_existing_saved_quiz(tmp_path):
     provider = FakeQuizProvider()
@@ -67,4 +86,20 @@ def test_invalid_quiz_output_does_not_replace_existing_saved_quiz(tmp_path):
         assert "Could not generate quiz" in failed.text
         assert "Basic question 1" in failed.text
         assert "question" in failed.text
+
+
+def test_database_at_quiz_revision_upgrades_submission_column_and_coach_loads(tmp_path):
+    database = tmp_path / "revision-0009.db"
+    app = create_app(database_path=database)
+    with TestClient(app):
+        with app.state.database_engine.begin() as connection:
+            connection.exec_driver_sql("ALTER TABLE readiness_quizzes DROP COLUMN submission_json")
+            connection.execute(text("UPDATE alembic_version SET version_num='0009_readiness_quizzes'"))
+
+    with TestClient(create_app(database_path=database)) as client:
+        assert client.get("/ai-learning-coach").status_code == 200
+        with client.app.state.database_engine.connect() as connection:
+            columns = {row[1] for row in connection.exec_driver_sql("PRAGMA table_info(readiness_quizzes)")}
+            assert "submission_json" in columns
+            assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0010_readiness_quiz_submissions"
 

@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from sqlalchemy import Text
 from sqlalchemy import ForeignKey, ForeignKeyConstraint, UniqueConstraint, CheckConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column
 from app.core.database import Base
@@ -44,6 +45,7 @@ class ReadinessQuiz(Base):
     step_id: Mapped[int]
     step_incarnation: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc))
+    submission_json: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 class ReadinessQuizQuestion(Base):

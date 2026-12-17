@@ -61,3 +61,10 @@ async def generate_quiz(request: Request,
                     provider: QuizProvider = Depends(get_quiz_provider)) -> Response:
     from app.features.agent.responses import readiness_quiz_response
     return await readiness_quiz_response(request, session, graph, provider)
+
+
+@router.post("/agent/readiness-quizzes/{quiz_id}/submit", name="submit_readiness_quiz")
+async def submit_quiz(quiz_id: int, request: Request,
+                    session: Session = Depends(get_database_session)) -> Response:
+    from app.features.agent.responses import submit_readiness_quiz_response
+    return await submit_readiness_quiz_response(request, session, quiz_id)

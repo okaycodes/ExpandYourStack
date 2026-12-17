@@ -1,4 +1,5 @@
 from fastapi import Request
+from fastapi import HTTPException
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
@@ -34,6 +35,8 @@ def learning_coach_response(
     from sqlalchemy import select
     quiz = None
     quiz_questions = ()
+    quiz_question = None
+    quiz_question_number = 1
     if request.url.path == "/ai-learning-coach" or dedicated:
         active = get_current_learning_path(session, graph, profile=profile).active_step
         if active is not None:
@@ -49,6 +52,14 @@ def learning_coach_response(
                     quiz_questions = tuple(session.scalars(select(ReadinessQuizQuestion).where(
                         ReadinessQuizQuestion.quiz_id == quiz.id
                     ).order_by(ReadinessQuizQuestion.position)))
+                    raw_question = request.query_params.get("question", "1")
+                    try:
+                        quiz_question_number = int(raw_question)
+                    except ValueError as error:
+                        raise HTTPException(status_code=404, detail="Question not found") from error
+                    if not 1 <= quiz_question_number <= len(quiz_questions):
+                        raise HTTPException(status_code=404, detail="Question not found")
+                    quiz_question = quiz_questions[quiz_question_number - 1]
     return templates.TemplateResponse(
         request=request,
         name="agent/recommendation.html" if preview else "agent/coach.html",
@@ -62,7 +73,9 @@ def learning_coach_response(
             "practice_error": practice_error or request.query_params.get("practice_error"),
             "completed_skill": completed_skill or request.query_params.get("completed_skill"),
             "readiness_quiz": quiz,
-            "readiness_quiz_question": quiz_questions[0] if quiz_questions else None,
+            "readiness_quiz_question": quiz_question,
+            "readiness_quiz_options": __import__("json").loads(quiz_question.options_json) if quiz_question else (),
+            "readiness_quiz_question_number": quiz_question_number,
         },
     )
 
@@ -82,6 +95,23 @@ async def readiness_quiz_response(request: Request, session: Session, graph: Ski
     if changed:
         return RedirectResponse("/ai-learning-coach?practice_changed=1", status_code=303)
     return RedirectResponse("/ai-learning-coach" + ("?quiz_error=1" if error else ""), status_code=303)
+
+
+async def submit_readiness_quiz_response(request: Request, session: Session, quiz_id: int) -> Response:
+    import json
+    from fastapi import HTTPException
+    from fastapi.responses import RedirectResponse
+    from sqlalchemy import select
+    from app.features.agent.models import ReadinessQuiz, ReadinessQuizQuestion
+    from app.features.agent.quiz import ReadinessQuizError, submit_quiz_answers
+
+    form = await request.form()
+    answers = {key: value for key, value in form.items() if key.startswith("answer_")}
+    try:
+        submit_quiz_answers(session, quiz_id, answers)
+    except ReadinessQuizError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    return RedirectResponse("/ai-learning-coach?quiz_submitted=1", status_code=303)
 
 
 async def practice_response(request: Request, session: Session, graph: SkillGraph, provider) -> Response:
