@@ -223,5 +223,5 @@ def test_database_at_quiz_revision_upgrades_submission_column_and_coach_loads(tm
         with upgraded_app.state.database_engine.connect() as connection:
             columns = {row[1] for row in connection.exec_driver_sql("PRAGMA table_info(readiness_quizzes)")}
             assert "submission_json" in columns
-            assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0011_readiness_quiz_results"
+            assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0012_goal_skill_cascade"
 

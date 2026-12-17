@@ -115,7 +115,7 @@ def test_delete_inactive_goal_cascades_populated_excluded_history(tmp_path):
         client.post('/agent/practice')
         for skill in (75,221,377,430,92,277,414,13):
             client.delete(f'/goal/skills/{skill}')
-        assert 'Build a Python task list' in client.get('/ai-learning-coach').text
+        assert 'Build a Python task list' in client.get('/ai-learning-coach?goal_id=1&skill_id=75&challenge_id=1').text
         client.post('/goals', data={'goal':'Learn Node.js'})
         assert 'Build a Python task list' not in client.get('/ai-learning-coach').text
         client.post('/goals/1/delete')

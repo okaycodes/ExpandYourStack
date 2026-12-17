@@ -84,3 +84,43 @@ def test_inactive_delete_confirmation_cancel_and_pending_controls(tmp_path):
         assert 'onclick="this.closest(\'dialog\').close()"' in page
         assert 'oncancel=' in page
         assert client.get('/goals').text == page
+
+
+def test_recreating_same_goal_with_reused_id_keeps_only_new_requirements(tmp_path):
+    provider = FakeGoalSkillSuggestionProvider([33])
+    app = create_app(database_path=tmp_path / 'reuse.db', goal_skill_suggestion_provider=provider)
+    with TestClient(app) as client:
+        goal = {'goal': 'Learn Node.js'}
+        client.post('/goals', data=goal)
+        client.post('/goals/1/activate')
+        assert client.post('/goals/2/delete', follow_redirects=False).status_code == 303
+        provider.result = [75]
+        client.post('/goals', data=goal)
+        with app.state.database_engine.connect() as connection:
+            assert connection.scalars(text('SELECT skill_id FROM goal_skills WHERE goal_id = 2')).all() == [75]
+
+
+def test_upgrade_removes_only_orphaned_goal_skills(tmp_path):
+    from alembic import command
+    from alembic.config import Config
+    from app.core.database import PROJECT_ROOT, create_database_engine
+    from app.core.migrations import upgrade_database
+
+    engine = create_database_engine(tmp_path / 'legacy.db')
+    config = Config(str(PROJECT_ROOT / 'alembic.ini'))
+    with engine.begin() as connection:
+        config.attributes['connection'] = connection
+        command.upgrade(config, '0011_readiness_quiz_results')
+        connection.execute(text('INSERT INTO learner_profiles (id) VALUES (1)'))
+        connection.execute(text("INSERT INTO goals VALUES (1, 1, 'Learn Python')"))
+        connection.execute(text('INSERT INTO goal_requirement_sets VALUES (1)'))
+        connection.execute(text('INSERT INTO goal_skills VALUES (1, 75), (2, 33)'))
+
+    upgrade_database(engine)
+    with engine.begin() as connection:
+        skills = text('SELECT goal_id, skill_id FROM goal_skills')
+        assert connection.execute(skills).all() == [(1, 75)]
+        connection.execute(text('DELETE FROM goals WHERE id = 1'))
+        assert connection.execute(skills).all() == []
+        assert connection.exec_driver_sql('PRAGMA foreign_key_check').all() == []
+    engine.dispose()
