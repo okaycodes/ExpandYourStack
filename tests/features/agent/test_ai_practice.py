@@ -61,7 +61,7 @@ def test_provider_failure_uses_local_without_exposing_details(tmp_path):
 
 def test_deadline_returns_local_and_retry(tmp_path, monkeypatch):
     import asyncio
-    monkeypatch.setattr('app.features.agent.practice.PROVIDER_DEADLINE_SECONDS', 0.01, raising=False)
+    monkeypatch.setattr('app.features.agent.services.practice.PROVIDER_DEADLINE_SECONDS', 0.01, raising=False)
     class SlowProvider:
         async def generate_practice(self, context):
             await asyncio.sleep(1)

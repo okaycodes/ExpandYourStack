@@ -21,7 +21,7 @@ def learning_coach_response(
     history_context: HistoryContext = {}
     quiz_page = request.url.path == "/ai-learning-coach/readiness-quiz"
     if (request.url.path in {"/ai-learning-coach", "/ai-learning-coach/readiness-quiz"} and not preview) or dedicated:
-        from app.features.agent.history import read_history
+        from app.features.agent.services.history import read_history
         from app.features.agent.errors import PracticeError
         from sqlalchemy.exc import SQLAlchemyError
         try:
@@ -160,7 +160,7 @@ def learning_coach_response(
 
 async def readiness_quiz_response(request: Request, session: Session, graph: SkillGraph, provider) -> Response:
     from fastapi.responses import RedirectResponse
-    from app.features.agent.quiz import ReadinessQuizError, generate_readiness_quiz
+    from app.features.agent.services.readiness_quiz import ReadinessQuizError, generate_readiness_quiz
     error = None
     changed = False
     try:
@@ -177,7 +177,7 @@ async def submit_readiness_quiz_response(request: Request, session: Session, qui
     from fastapi import HTTPException
     from fastapi.responses import RedirectResponse
     from sqlalchemy import select
-    from app.features.agent.quiz import ReadinessQuizError, submit_quiz_answers
+    from app.features.agent.services.readiness_quiz import ReadinessQuizError, submit_quiz_answers
 
     form = await request.form()
     answers: dict[str, str] = {
@@ -196,7 +196,7 @@ async def quiz_completion_response(request: Request, session: Session, graph: Sk
     from fastapi import HTTPException
     from fastapi.responses import RedirectResponse
     from pydantic import ValidationError
-    from app.features.agent.completion import complete_quiz_skill
+    from app.features.agent.services.completion import complete_quiz_skill
     from app.features.agent.errors import PracticeError
     from app.features.agent.schemas import ReadinessQuizCompletionReference
 
@@ -218,7 +218,7 @@ async def quiz_completion_response(request: Request, session: Session, graph: Sk
 
 async def practice_response(request: Request, session: Session, graph: SkillGraph, provider) -> Response:
     from fastapi.responses import RedirectResponse
-    from app.features.agent.practice import create_practice
+    from app.features.agent.services.practice import create_practice
     from app.features.agent.errors import PracticeError
     error = None
     changed = False
@@ -242,7 +242,7 @@ async def task_completion_response(request: Request, session: Session, graph: Sk
     from fastapi.responses import RedirectResponse
     from pydantic import ValidationError
     from app.features.agent.errors import PracticeError
-    from app.features.agent.tasks import set_task_completion
+    from app.features.agent.services.tasks import set_task_completion
 
     form = await request.form()
     selection = None
@@ -276,7 +276,7 @@ async def coach_completion_response(request: Request, session: Session, graph: S
     from fastapi.responses import RedirectResponse
     from pydantic import ValidationError
     from app.core.htmx import trigger_after_swap
-    from app.features.agent.completion import complete_practice_skill
+    from app.features.agent.services.completion import complete_practice_skill
     from app.features.agent.errors import PracticeError
 
     form = await request.form()
