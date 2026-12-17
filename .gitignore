@@ -4,3 +4,12 @@ __pycache__/
 .env
 instance/*.db
 instance/*.db-*
+# Codex logs pending verification
+/scripts
+/sessions
+/.codex/sessions/
+
+# Local sensitive values
+/.codex/sensitive-values.json
+/.codex/redaction-config.json
+/.codex/redaction-report.json
