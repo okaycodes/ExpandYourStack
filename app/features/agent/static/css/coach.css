@@ -112,7 +112,10 @@
 }
 .readiness-quiz-score-summary {
   display: grid;
-  grid-template-columns: minmax(8rem, 0.6fr) minmax(9rem, 0.7fr) minmax(16rem, 2fr);
+  grid-template-columns: minmax(8rem, 0.6fr) minmax(9rem, 0.7fr) minmax(
+      16rem,
+      2fr
+    );
   align-items: stretch;
   gap: 1rem;
   margin-bottom: 1.5rem;
@@ -377,6 +380,29 @@
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.practice-actions + dialog {
+  width: min(32rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  color: inherit;
+}
+.practice-actions + dialog h2 {
+  text-align: center;
+}
+.practice-actions + dialog::backdrop {
+  background: #10244780;
+}
+.practice-dialog-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+}
+.practice-dialog-actions .button-secondary {
+  color: var(--primary);
 }
 
 .practice-task {

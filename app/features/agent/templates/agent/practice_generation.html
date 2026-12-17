@@ -1,7 +1,8 @@
 {% set action_label = (('Retry AI' if practice.challenge.source == 'Local challenge' else 'Regenerate') ~ ' for ' ~ active.skill.name) if practice else 'Create a practice challenge' %}
 <form class="practice-actions"
       method="post"
-      onsubmit="clearTimeout(this.practiceTimer); this.querySelector('.practice-delayed').hidden = true; this.practiceTimer = setTimeout(() => { this.querySelector('.practice-delayed').hidden = false; }, 10000); if (!window.htmx) { this.querySelector('button').disabled = true; this.classList.add('htmx-request'); }"
+      data-requires-confirmation="{{ 'true' if practice else 'false' }}"
+      onsubmit="if (this.dataset.requiresConfirmation === 'true' && this.dataset.confirmRegeneration !== 'true') { event.preventDefault(); document.getElementById('regenerate-practice-dialog').showModal(); return false; } this.dataset.confirmRegeneration = 'false'; clearTimeout(this.practiceTimer); this.querySelector('.practice-delayed').hidden = true; this.practiceTimer = setTimeout(() => { this.querySelector('.practice-delayed').hidden = false; }, 10000); if (!window.htmx) { this.querySelector('button').disabled = true; this.classList.add('htmx-request'); }"
       action="{{ url_for('create_practice').path }}"
       hx-post="{{ url_for('create_practice').path }}"
       hx-target="#practice-panel"
@@ -12,10 +13,11 @@
       hx-on::after-request="clearTimeout(this.practiceTimer); this.classList.remove('htmx-request'); this.querySelector('button').disabled = false; this.querySelector('.practice-delayed').hidden = true; if (!event.detail.successful) this.querySelector('[role=alert]').hidden = false"
       hx-on::before-cleanup-element="clearTimeout(this.practiceTimer)">
   {% if practice %}
-    <button type="submit"
+    <button type="button"
             class="button-secondary practice-regenerate"
             aria-label="{{ action_label }}"
-            title="{{ action_label }}">
+            title="{{ action_label }}"
+            onclick="document.getElementById('regenerate-practice-dialog').showModal()">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1" />
       </svg>
@@ -29,3 +31,16 @@
         role="status"
         hidden>Taking longer than expected. Still creating your challenge…</span>
 </form>
+{% if practice %}
+  <dialog id="regenerate-practice-dialog" aria-labelledby="regenerate-practice-title">
+    <h2 id="regenerate-practice-title">Generate a new challenge?</h2>
+    <p>A new challenge and its tasks will be generated. Your current challenge and its task checks will remain in Practice history.</p>
+    <div class="practice-dialog-actions">
+      <button type="button"
+              class="button-secondary"
+              onclick="this.closest('dialog').close()">Cancel</button>
+      <button type="button"
+              onclick="const dialog = this.closest('dialog'); const form = dialog.previousElementSibling; form.dataset.confirmRegeneration = 'true'; dialog.close(); form.requestSubmit();">Confirm</button>
+    </div>
+  </dialog>
+{% endif %}

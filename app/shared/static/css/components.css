@@ -109,7 +109,7 @@ button:disabled {
   flex: none;
   padding: 0.45rem 0.65rem;
   min-height: 2.2rem;
-  font-size: 0.825rem;
+  font-size: 0.93rem;
   color: var(--primary);
   background: var(--mint);
 }
