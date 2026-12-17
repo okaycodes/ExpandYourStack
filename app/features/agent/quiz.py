@@ -1,0 +1,77 @@
+import asyncio
+import json
+
+from openai import OpenAIError
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from app.features.agent.models import ReadinessQuiz, ReadinessQuizQuestion
+from app.features.agent.quiz_provider import QuizCredentialsUnavailable, QuizProvider
+from app.features.agent.schemas import (
+    PracticeSkillContext,
+    ReadinessQuizContent,
+    ReadinessQuizContext,
+)
+from app.features.learning_paths.service import get_saved_step_context, saved_step_context_exists
+from app.features.progress import get_current_learning_path
+from app.features.skill_catalog import SkillGraph
+from app.features.skill_profile.service import get_learner_profile_view
+
+
+class ReadinessQuizError(Exception):
+    pass
+
+
+async def generate_readiness_quiz(session: Session, graph: SkillGraph, provider: QuizProvider) -> bool:
+    profile = get_learner_profile_view(session, graph)
+    active = get_current_learning_path(session, graph, profile=profile).active_step
+    if active is None:
+        raise ReadinessQuizError("There is no Active step for a readiness quiz.")
+    origin = get_saved_step_context(session, profile.active_goal_id, active.skill.id)
+    if origin is None:
+        raise ReadinessQuizError("This Learning path step is unavailable. Reload Coach and try again.")
+    context = ReadinessQuizContext(
+        goal=profile.goal,
+        active_skill=active.skill.name,
+        held_skills=[
+            PracticeSkillContext(
+                name=item.skill.name,
+                proficiency=item.proficiency_level,
+                years_experience=item.years_experience,
+            )
+            for item in profile.skills
+        ],
+    )
+    session.rollback()
+    try:
+        async with asyncio.timeout(60):
+            raw = await provider.generate_quiz(context)
+        content = ReadinessQuizContent.model_validate(raw)
+    except (QuizCredentialsUnavailable, TimeoutError, OpenAIError, OSError, ValueError) as error:
+        raise ReadinessQuizError("Could not generate quiz. Please try again.") from error
+    if not saved_step_context_exists(session, origin):
+        session.rollback()
+        return True
+    try:
+        quiz = ReadinessQuiz(step_id=origin.step_id, step_incarnation=origin.incarnation)
+        session.add(quiz)
+        session.flush()
+        session.add_all(
+            ReadinessQuizQuestion(
+                quiz_id=quiz.id,
+                position=position,
+                level=question.level,
+                prompt=question.prompt,
+                options_json=json.dumps(question.options),
+                correct_option=question.correct_option,
+                explanation=question.explanation,
+            )
+            for position, question in enumerate(content.questions, 1)
+        )
+        session.commit()
+        current = get_learner_profile_view(session, graph)
+        current_active = get_current_learning_path(session, graph, profile=current).active_step
+        return current != profile or current_active is None or current_active.skill.id != active.skill.id
+    except SQLAlchemyError as error:
+        session.rollback()
+        raise ReadinessQuizError("Could not save readiness quiz. Please try again.") from error

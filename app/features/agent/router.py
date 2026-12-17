@@ -8,6 +8,8 @@ from app.features.skill_catalog import SkillGraph, get_skill_graph
 
 from app.features.agent.dependencies import get_practice_provider
 from app.features.agent.practice_provider import PracticeProvider
+from app.features.agent.dependencies import get_quiz_provider
+from app.features.agent.quiz_provider import QuizProvider
 
 router = APIRouter()
 
@@ -50,3 +52,12 @@ async def create_practice(request: Request,
                     provider: PracticeProvider = Depends(get_practice_provider)) -> Response:
     from app.features.agent.responses import practice_response
     return await practice_response(request, session, graph, provider)
+
+
+@router.post("/agent/readiness-quizzes", name="generate_readiness_quiz")
+async def generate_quiz(request: Request,
+                    session: Session = Depends(get_database_session),
+                    graph: SkillGraph = Depends(get_skill_graph),
+                    provider: QuizProvider = Depends(get_quiz_provider)) -> Response:
+    from app.features.agent.responses import readiness_quiz_response
+    return await readiness_quiz_response(request, session, graph, provider)

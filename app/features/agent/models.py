@@ -31,3 +31,29 @@ class ChallengeTask(Base):
     position: Mapped[int]
     instruction: Mapped[str]
     done: Mapped[bool] = mapped_column(default=False, server_default=false())
+
+
+class ReadinessQuiz(Base):
+    __tablename__ = "readiness_quizzes"
+    __table_args__ = (ForeignKeyConstraint(
+        ["step_id", "step_incarnation"],
+        ["learning_path_steps.id", "learning_path_steps.incarnation"],
+        ondelete="CASCADE",
+    ),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    step_id: Mapped[int]
+    step_incarnation: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc))
+
+
+class ReadinessQuizQuestion(Base):
+    __tablename__ = "readiness_quiz_questions"
+    __table_args__ = (UniqueConstraint("quiz_id", "position"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    quiz_id: Mapped[int] = mapped_column(ForeignKey("readiness_quizzes.id", ondelete="CASCADE"))
+    position: Mapped[int]
+    level: Mapped[str]
+    prompt: Mapped[str]
+    options_json: Mapped[str]
+    correct_option: Mapped[str]
+    explanation: Mapped[str]

@@ -30,6 +30,25 @@ def learning_coach_response(
             practice_error = str(error) if isinstance(error, PracticeError) else "Could not load practice history. Reload Coach and try again."
     if hide_practice or request.query_params.get("practice_changed"):
         history_context.update(practice=None, history=[])
+    from app.features.agent.models import ReadinessQuiz, ReadinessQuizQuestion
+    from sqlalchemy import select
+    quiz = None
+    quiz_questions = ()
+    if request.url.path == "/ai-learning-coach" or dedicated:
+        active = get_current_learning_path(session, graph, profile=profile).active_step
+        if active is not None:
+            origin = __import__("app.features.learning_paths.service", fromlist=["get_saved_step_context"]).get_saved_step_context(
+                session, profile.active_goal_id, active.skill.id
+            )
+            if origin is not None:
+                quiz = session.scalar(select(ReadinessQuiz).where(
+                    ReadinessQuiz.step_id == origin.step_id,
+                    ReadinessQuiz.step_incarnation == origin.incarnation,
+                ).order_by(ReadinessQuiz.id.desc()))
+                if quiz is not None:
+                    quiz_questions = tuple(session.scalars(select(ReadinessQuizQuestion).where(
+                        ReadinessQuizQuestion.quiz_id == quiz.id
+                    ).order_by(ReadinessQuizQuestion.position)))
     return templates.TemplateResponse(
         request=request,
         name="agent/recommendation.html" if preview else "agent/coach.html",
@@ -42,8 +61,27 @@ def learning_coach_response(
             **history_context,
             "practice_error": practice_error or request.query_params.get("practice_error"),
             "completed_skill": completed_skill or request.query_params.get("completed_skill"),
+            "readiness_quiz": quiz,
+            "readiness_quiz_question": quiz_questions[0] if quiz_questions else None,
         },
     )
+
+
+async def readiness_quiz_response(request: Request, session: Session, graph: SkillGraph, provider) -> Response:
+    from fastapi.responses import RedirectResponse
+    from app.features.agent.quiz import ReadinessQuizError, generate_readiness_quiz
+    error = None
+    changed = False
+    try:
+        changed = await generate_readiness_quiz(session, graph, provider)
+    except ReadinessQuizError as failure:
+        error = str(failure)
+    if is_htmx_request(request):
+        return learning_coach_response(request, session, graph, dedicated=True,
+            practice_error=error, hide_practice=False)
+    if changed:
+        return RedirectResponse("/ai-learning-coach?practice_changed=1", status_code=303)
+    return RedirectResponse("/ai-learning-coach" + ("?quiz_error=1" if error else ""), status_code=303)
 
 
 async def practice_response(request: Request, session: Session, graph: SkillGraph, provider) -> Response:

@@ -28,6 +28,7 @@ from app.features.skill_profile.router import router as skill_profile_router
 from app.features.skill_profile.service import activate_goal, ensure_demo_profile, get_learner_profile_view, save_goal_change
 
 from app.features.agent.practice_provider import PracticeProvider, OpenAIPracticeProvider
+from app.features.agent.quiz_provider import QuizProvider, OpenAIQuizProvider
 
 APP_DIRECTORY = Path(__file__).parent
 DEFAULT_SKILL_CATALOG_PATH = Path(__file__).resolve().parents[1] / "skills.json"
@@ -38,6 +39,7 @@ def create_app(
     skill_catalog_path: Path = DEFAULT_SKILL_CATALOG_PATH,
     goal_skill_suggestion_provider: GoalSkillSuggestionProvider | None = None,
     practice_provider: PracticeProvider | None = None,
+    quiz_provider: QuizProvider | None = None,
 ) -> FastAPI:
     engine = create_database_engine(database_path)
     graph = SkillGraph.from_file(skill_catalog_path)
@@ -56,6 +58,7 @@ def create_app(
 
     application = FastAPI(lifespan=lifespan)
     application.state.practice_provider = OpenAIPracticeProvider() if practice_provider is None else practice_provider
+    application.state.quiz_provider = OpenAIQuizProvider() if quiz_provider is None else quiz_provider
     application.state.database_engine = engine
     application.state.session_factory = create_session_factory(engine)
     application.state.skill_graph = graph
