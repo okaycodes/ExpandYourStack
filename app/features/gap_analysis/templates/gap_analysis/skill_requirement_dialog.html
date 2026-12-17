@@ -1,0 +1,37 @@
+{% set requirement_dialog_expanded = expanded|default(false) %}
+<dialog id="add-goal-skill-dialog"
+        class="panel"
+        aria-labelledby="add-goal-skill-title"
+        onclose="this.querySelector('form').reset(); this.querySelector('[role=alert]').hidden = true">
+  <form method="post"
+        action="{{ url_for('add_goal_skill').path }}"
+        hx-post="{{ url_for('add_goal_skill').path }}"
+        hx-target="#goal-requirements"
+        hx-select="#goal-requirements"
+        hx-swap="outerHTML"
+        hx-sync="this:replace"
+        hx-on::before-request="this.querySelector('[role=alert]').hidden = true"
+        hx-on::after-request="if (!event.detail.successful) { const alert = this.querySelector('[role=alert]'); alert.textContent = 'Could not save this skill. Please try again.'; alert.hidden = false; }">
+    <div class="form-stack">
+      <h2 id="add-goal-skill-title">Add a goal skill</h2>
+      <label for="available-goal-skills">Available skills <span aria-hidden="true">*</span></label>
+      <select id="available-goal-skills"
+              name="skill_id"
+              required
+              autofocus
+              aria-describedby="available-skills-help">
+        <option value="" selected disabled>Choose a skill</option>
+        {% for skill in available_skills %}<option value="{{ skill.id }}">{{ skill.name }}</option>{% endfor %}
+      </select>
+      <p id="available-skills-help" class="muted">Choose a catalog skill to add it as a direct goal requirement.</p>
+      {% if requirement_dialog_expanded %}<input type="hidden" name="expanded" value="true">{% endif %}
+      <p class="dialog-error message-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="button-secondary"
+                type="button"
+                onclick="this.closest('dialog').close()">Cancel</button>
+        <button type="submit">Save</button>
+      </div>
+    </div>
+  </form>
+</dialog>

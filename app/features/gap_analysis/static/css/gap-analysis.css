@@ -1,17 +1,7 @@
-.goal-skill-editor {
-  margin-top: 1.2rem;
-}
-
-.skill-search-results {
-  display: grid;
-  gap: 0.6rem;
-}
-.skill-search-results li {
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 0.5rem;
-}
-.skill-search-results form {
-  flex: none;
+.requirement-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .expand-gap {
@@ -22,17 +12,57 @@
   border: 1px solid var(--border);
   border-radius: 0.65rem;
 }
-.expand-gap:hover {
+.add-goal-skill {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: white;
+  color: var(--primary);
+  cursor: pointer;
+}
+.expand-gap:hover,
+.add-goal-skill:hover {
   background: var(--mint);
 }
-.catalog-search {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.5rem;
+#add-goal-skill-dialog {
+  width: min(36rem, 94vw);
+  max-height: 88vh;
+  color: inherit;
+  background: white;
 }
-.skill-search-results {
-  max-height: 18rem;
-  overflow-y: auto;
+#add-goal-skill-dialog::backdrop {
+  background: #10244766;
+}
+#add-goal-skill-dialog #skill-search-results {
+  width: 100%;
+}
+#add-goal-skill-dialog .dialog-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 7rem);
+  grid-auto-rows: 2.8rem;
+  width: 100%;
+  justify-content: flex-end;
+  justify-items: stretch;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+#add-goal-skill-dialog .dialog-actions > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 7rem;
+  height: 2.8rem;
+  min-height: 2.8rem;
+  margin: 0;
+  padding: 0 0.75rem;
+  line-height: 1;
+}
+#add-goal-skill-dialog .dialog-error {
+  margin: 0;
 }
 .requirement-notice {
   margin-top: 1rem;
@@ -71,9 +101,6 @@
 .gap-summary dl div:last-child dd {
   color: #4f4194;
 }
-.gap-analysis .goal-skill-editor {
-  max-width: 36rem;
-}
 .gap-analysis:not(:has(.htmx-request)) .gap-loading {
   display: none;
 }
@@ -85,9 +112,6 @@
   z-index: 1;
 }
 @media (max-width: 480px) {
-  .catalog-search button {
-    padding-inline: 0.75rem;
-  }
   .gap-summary dl {
     width: 100%;
     justify-content: space-between;

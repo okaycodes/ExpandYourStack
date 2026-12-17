@@ -49,6 +49,11 @@ def render_goal_requirements(
             "learning_path": path,
             "selected": selected,
             "goal_requirements": view.requirements,
+            "available_skills": tuple(
+                skill
+                for skill in graph.all_skills()
+                if skill.id not in view.requirements.goal_skill_ids
+            ),
             "search_query": query,
             "search_results": view.search_results,
             "goal_skill_ids": view.requirements.goal_skill_ids,

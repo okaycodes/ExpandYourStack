@@ -61,6 +61,10 @@ Follow [profile.png](profile.png) for the My Skill Profile heading, four summary
 - Omit visible Active, Pending and Completed badges on step rows. Retain the Active highlight and completed check marker; fade completed rows while preserving accessible status labels.
 - Align row controls on the right: the existing Mark complete button where available, followed by an accessible play-icon link to AI Learning Coach using that step's existing goal/skill URL. Completed rows retain the view link without a completion button. Keep controls usable when the layout wraps on narrow screens.
 
+## Skill Gap Analysis
+
+- Put an accessible plus button at the right of the Goal requirements header on Dashboard and Skill Gap Analysis. Both open the same native dialog with one required select listing available catalog skills. Align equal-size Save and Cancel actions to the right.
+
 ## Goals
 
 - Use the shared sidebar and shell for Goals. Show saved goal descriptions and identify the active goal.

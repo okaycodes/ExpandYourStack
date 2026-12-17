@@ -25,6 +25,11 @@ def render_dashboard(
             "goal_error": goal_error,
             "metrics": view.metrics,
             "goal_requirements": view.goal_requirements,
+            "available_skills": tuple(
+                skill
+                for skill in graph.all_skills()
+                if skill.id not in view.goal_requirements.goal_skill_ids
+            ),
             "learning_path": view.learning_path,
             "selected": selected,
             "goal_skill_ids": view.goal_requirements.goal_skill_ids,
