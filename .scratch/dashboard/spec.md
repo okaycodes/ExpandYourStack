@@ -1,4 +1,4 @@
-# Step 5 — BeyondStack dashboard and detail views
+# Step 5 — ExpandStack dashboard and detail views
 
 **Status:** ready-for-agent
 
@@ -8,11 +8,11 @@ The learner has to scan an editable profile, requirement cards and the entire le
 
 ## Solution
 
-Give the learner a BeyondStack overview with the current goal, live progress, a preview of the next step with the AI Learning Coach, a short learning path and an interactive graph. Keep common actions close to the overview. Provide dedicated views for managing the profile, following the complete path, exploring and editing goal requirements, and seeing the coach recommendation. Each view remains reachable by a normal link. My Profile summarises held skills and lets the learner manage one skill at a time. Dashboard is the only place to edit the learning goal.
+Give the learner a ExpandStack overview with the current goal, live progress, a preview of the next step with the AI Learning Coach, a short learning path and an interactive graph. Keep common actions close to the overview. Provide dedicated views for managing the profile, following the complete path, exploring and editing goal requirements, and seeing the coach recommendation. Each view remains reachable by a normal link. My Profile summarises held skills and lets the learner manage one skill at a time. Dashboard is the only place to edit the learning goal.
 
 ## User Stories
 
-1. As a learner, I want to recognise BeyondStack and its “Expand your capabilities” tagline across views, so that I know I am in the same workspace.
+1. As a learner, I want to recognise ExpandStack and its “Expand your capabilities” tagline across views, so that I know I am in the same workspace.
 2. As a learner, I want to navigate between Dashboard, My Profile, Learning Path, Skill Gap Analysis and AI Learning Coach, so that I can concentrate on one task at a time.
 3. As a learner, I want to open, bookmark and reload each view directly, so that I can return to the same destination.
 4. As a learner, I want navigation to update the current address and support Back and Forward, so that I can retrace my steps.

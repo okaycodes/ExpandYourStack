@@ -69,14 +69,14 @@ Use this as the working plan. Check off items as they are completed. If the scop
 
 **Done when:** the learner can see the ordered path, status of every requirement, and next recommended step; graph completion and requirement/profile edits update all affected panels, and path changes persist through the existing goal and profile data.
 
-### 5. Build the BeyondStack dashboard and detail views — original estimate 3 hours
+### 5. Build the ExpandStack dashboard and detail views — original estimate 3 hours
 
 **Specification:** [Dashboard and detail views](.scratch/dashboard/spec.md), including the My Skill Profile redesign (D14–D18). Step 6 supersedes its earlier single-goal ownership and no-match fallback assumptions; practice generation belongs to Step 7.
 
 **Status:** implemented with recorded automated coverage. Ticket 08 has checked acceptance items, but its status and the profile ticket still leave owner browser acceptance outstanding; do not treat those checkmarks as owner sign-off.
 
 - [x] Give dashboard ownership of the home route, overview template and cross-feature composition before adding live metrics.
-- [x] Implement the approved light theme, primary colour `#176b57`, BeyondStack branding and “Expand your capabilities” tagline. Follow the design references and approved exceptions; omit the header avatar, notification bell and skill descriptions throughout.
+- [x] Implement the approved light theme, primary colour `#176b57`, ExpandStack branding and “Expand your capabilities” tagline. Follow the design references and approved exceptions; omit the header avatar, notification bell and skill descriptions throughout.
 - [x] Provide Dashboard, My Profile, Learning Path, Skill Gap Analysis and AI Learning Coach in one shared layout. Support direct URLs, normal links, HTMX navigation, refresh, Back and Forward without duplicated shells or stale navigation state. Step 6 adds Goals as a sixth destination.
 - [x] Show the current goal and progress overview with three live metrics, a full-width coach preview, then the learning path and interactive requirement graph side by side on desktop. Use feature-owned CSS loaded with the shared shell.
 - [x] Count all profile skills as current skills and all unheld requirements as skills to learn. Show held requirements divided by all requirements, including prerequisites, rounded to the nearest whole percent. Show 0% for an empty set.
@@ -195,7 +195,7 @@ Path order is prerequisite-first, then by the agreed learning-path phase priorit
 | 2026-12-14 | Generate direct goal skills with the agent when the current goal text changes, preserve editable requirements, and move the completion action into Step 3; defer multiple goals. | Let the learner adapt requirements to free-text goals while keeping gap calculation and held status deterministic. |
 | 2026-12-15 | Derive Step 4 path order and statuses from current goal requirements and exact profile membership; update affected dashboard panels with HTMX fragments. | Keep prerequisite order deterministic, avoid duplicate progress state, and follow the existing feature boundaries. |
 | 2026-12-15 | Complete Step 4 with prerequisite-first phase ordering, Automation Testing in fresh demo requirements, profile-backed path states, and owner-rendered HTMX panel updates. | Reflect the approved learning sequence and keep the profile, requirement graph, and path synchronized. |
-| 2026-12-15 | Expand Step 5 into the BeyondStack overview and four detail views (D14). | Keep the overview legible while giving the interactive graph and editing tools dedicated space. |
+| 2026-12-15 | Expand Step 5 into the ExpandStack overview and four detail views (D14). | Keep the overview legible while giving the interactive graph and editing tools dedicated space. |
 | 2026-12-15 | Extract the overview into the dashboard feature before live metrics (D15). | Keep profile editing independent of dashboard composition. |
 | 2026-12-16 | Insert goal management and durable path/step identities as Step 6; move coaching to Step 7 and delivery verification to Step 8. | The owner chose retained per-step practice history and normalized goal relationships. Goal management is a separate prerequisite feature; deletion and lifecycle details remain open. |
 | 2026-12-16 | Reconcile Steps 5 and 6 with the dashboard and goals specifications and implementation tickets; mark implemented work, include the individual-skill profile redesign and finalized goal lifecycle, and retain owner manual verification as pending. | Replace stale planning status with repository evidence, apply D19 over earlier mutable-goal assumptions and keep Step 7 practice generation separate. No browser tests were run for this documentation update. |

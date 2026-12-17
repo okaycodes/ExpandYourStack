@@ -1,6 +1,6 @@
 # UI/UX Design
 
-This guide governs visual design and interaction conventions for BeyondStack. See [project documentation](../../../AGENTS.md#project-documentation) for the scope of each authoritative reference.
+This guide governs visual design and interaction conventions for ExpandStack. See [project documentation](../../../AGENTS.md#project-documentation) for the scope of each authoritative reference.
 
 ## Design principles
 

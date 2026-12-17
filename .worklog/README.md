@@ -176,7 +176,7 @@ Before submission, check trailers with `git log --grep="Decision: D4" --oneline`
 - **Change to D10:** the Step 4 spec added Automation Testing as the eighth direct skill for fresh seeds and exact-demo fallback so the path covers testing. QA comes from the graph. Preserve existing saved requirements. This clarification was added to the log during closeout.
 - **Commits:** `ae99355` (spec and D13), `3d7c0a1` (demo seed and fallback), `690cc33` (ordering and progress), `323ce13` (dashboard updates), `04aab66` (Step 4 integration, regression coverage and closeout). None has a `Decision: D13` trailer.
 
-### D14. Split BeyondStack into five linked views
+### D14. Split ExpandStack into five linked views
 
 - **When:** 2026-12-15 (day 4)
 - **Area:** dashboard navigation and scope.
