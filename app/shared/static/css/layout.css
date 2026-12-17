@@ -8,6 +8,11 @@ body {
 
 /* Workspace navigation */
 aside {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  overflow-y: auto;
   padding: 1.9rem 0.875rem;
   background: linear-gradient(#fff, #f9faff);
   border-right: 1px solid #e9edf4;
@@ -102,7 +107,11 @@ header p:last-child {
     background-size: 80% 12rem;
   }
   aside {
-    position: relative;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: auto;
+    overflow: visible;
     padding: 1rem;
     border-bottom: 1px solid var(--border);
   }
@@ -117,14 +126,32 @@ header p:last-child {
     right: 1rem;
   }
   summary {
-    padding-inline: 0.75rem;
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    place-items: center;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
   }
   details:not([open]) + nav,
   nav::after {
     display: none;
   }
   nav {
-    margin-top: 1rem;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    max-height: calc(100vh - 5rem);
+    margin: 0;
+    padding: 0.5rem 1rem 1rem;
+    overflow-y: auto;
+    background: linear-gradient(#fff, #f9faff);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 0.5rem 1rem #10244718;
   }
   main {
     padding-top: 1.75rem;
