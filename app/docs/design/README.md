@@ -79,6 +79,12 @@ Follow [profile.png](profile.png) for the My Skill Profile heading, four summary
 - Keep practice history in a native accordion, collapsed by default. Inside, show Challenge, Skill, Step status, Source, Created and a compact View action, with the displayed exercise highlighted. Keep the table's horizontal scrolling within its container on narrow screens. Show Return to current practice only for a selected history view.
 - These decisions supersede the earlier instruction-only scope, the previous bottom regeneration placement and the mockup's challenge-completion label. Difficulty, solution submission and bookmarks remain outside scope.
 
+## Readiness quiz (D22)
+
+- Keep the practice challenge as the primary AI Learning Coach card. Link to Readiness quiz from a separate compact card below it; the quiz questions and results live on their own Coach page.
+- Put the Generate or Regenerate quiz action in the top-right of the quiz card title row, using the same normal-flow flex alignment as the challenge header.
+- Show saved quiz and result history in a native collapsed accordion with a compact, horizontally scrollable table, matching Practice history.
+
 ## Implementation guidance
 
 The mockups communicate visual intent, layout and interaction hierarchy. They are not authoritative sources for domain logic, skill relationships, progress calculations or application state.

@@ -45,6 +45,13 @@ def learning_coach(
     return learning_coach_response(request, session, graph)
 
 
+@router.get("/ai-learning-coach/readiness-quiz", name="readiness_quiz_page")
+def readiness_quiz_page(request: Request,
+    session: Session = Depends(get_database_session),
+    graph: SkillGraph = Depends(get_skill_graph)) -> Response:
+    return learning_coach_response(request, session, graph)
+
+
 @router.post("/agent/practice", name="create_practice")
 async def create_practice(request: Request,
                     session: Session = Depends(get_database_session),

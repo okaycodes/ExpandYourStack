@@ -39,35 +39,42 @@ def test_coach_generates_and_saves_complete_contextual_readiness_quiz(tmp_path):
     app = create_app(database_path=tmp_path / "quiz.db", quiz_provider=provider)
     with TestClient(app) as client:
         before = client.get("/ai-learning-coach")
-        assert "Generate readiness quiz" in before.text
+        assert "Open readiness quiz" in before.text
         assert provider.contexts == []
 
         response = client.post("/agent/readiness-quizzes")
         assert response.status_code == 200
+        assert response.url.path == "/ai-learning-coach/readiness-quiz"
         assert "Basic question 1" in response.text
         assert "Expert question 5" not in response.text
-        assert "AI-generated readiness quiz" in response.text
         assert len(provider.contexts) == 1
         assert provider.contexts[0].active_skill == "Python"
         assert provider.contexts[0].goal == "Build a task-tracker REST API with Python/FastAPI"
         assert {skill.name for skill in provider.contexts[0].held_skills} == {
             "JavaScript", "React.js", "TypeScript"
         }
-        assert "Basic question 1" in client.get("/ai-learning-coach").text
+        coach = client.get("/ai-learning-coach")
+        assert "Basic question 1" not in coach.text
+        assert "Readiness quiz" in coach.text
+        quiz_page = client.get("/ai-learning-coach/readiness-quiz")
+        assert "Basic question 1" in quiz_page.text
+        assert "AI-generated readiness quiz" in quiz_page.text
+        assert "Saved practice challenge" not in quiz_page.text
+        assert "Your tasks" not in quiz_page.text
 
-        second = client.get("/ai-learning-coach?question=2")
+        second = client.get("/ai-learning-coach/readiness-quiz?question=2")
         assert "Intermediate question 2" not in second.text
         assert "Basic question 2" in second.text
         assert "Question 2 of 20" in second.text
-        assert 'href="/ai-learning-coach?question=1&amp;quiz_id=1"' in second.text
-        assert 'href="/ai-learning-coach?question=3&amp;quiz_id=1"' in second.text
+        assert 'href="/ai-learning-coach/readiness-quiz?question=1&amp;quiz_id=1"' in second.text
+        assert 'href="/ai-learning-coach/readiness-quiz?question=3&amp;quiz_id=1"' in second.text
         assert "Basic question 1" not in second.text
 
-        final = client.get("/ai-learning-coach?question=20")
+        final = client.get("/ai-learning-coach/readiness-quiz?question=20")
         assert "Expert question 5" in final.text
         assert "Submit quiz" in final.text
         assert "Basic question 1" not in final.text
-        assert client.get("/ai-learning-coach?question=21").status_code == 404
+        assert client.get("/ai-learning-coach/readiness-quiz?question=21").status_code == 404
         answers = {f"answer_{number}": "A" for number in range(1, 21)}
         answers.pop("answer_1")
         submitted = client.post("/agent/readiness-quizzes/1/submit", data=answers, follow_redirects=False)
@@ -80,7 +87,9 @@ def test_coach_generates_and_saves_complete_contextual_readiness_quiz(tmp_path):
         assert "Question 1: Basic question 1" in result.text
         assert "Correct answer: Option A" in result.text
         assert "Explanation for Basic question 1" in result.text
-        assert "Assessment history" in result.text
+        assert "Readiness quiz history" in result.text
+        assert "<details class=\"practice-history readiness-quiz-history\">" in result.text
+        assert "<table>" in result.text
         assert "Mark skill complete" in result.text
 
 
@@ -93,7 +102,7 @@ def test_passing_result_requires_explicit_server_validated_completion(tmp_path):
         before.feed(client.get("/profile").text)
         assert not any(row.startswith("Python ") for row in before.rows)
         client.post("/agent/readiness-quizzes/1/submit", data={f"answer_{i}": "A" for i in range(1, 21)})
-        result = client.get("/ai-learning-coach?result_id=1")
+        result = client.get("/ai-learning-coach/readiness-quiz?result_id=1")
         assert "Mark skill complete" in result.text
         from html.parser import HTMLParser
         class CompletionAction(HTMLParser):
@@ -125,7 +134,7 @@ def test_prior_pass_remains_eligible_after_later_failure_and_stale_form_is_rejec
         client.post("/agent/readiness-quizzes/1/submit", data={f"answer_{i}": "A" for i in range(1, 21)})
         client.post("/agent/readiness-quizzes")
         client.post("/agent/readiness-quizzes/2/submit", data={f"answer_{i}": "B" for i in range(1, 21)})
-        current = client.get("/ai-learning-coach?result_id=2")
+        current = client.get("/ai-learning-coach/readiness-quiz?result_id=2")
         assert "Not ready" in current.text
         assert "Mark skill complete" in current.text
         forged = client.post("/agent/readiness-quizzes/results/1/complete", data={
@@ -133,6 +142,40 @@ def test_prior_pass_remains_eligible_after_later_failure_and_stale_form_is_rejec
         }, follow_redirects=False)
         assert forged.status_code == 409
         assert not forged.headers.get("location", "").endswith("completed_skill=Python")
+
+
+def test_quiz_history_survives_goal_switch_restart_and_cascades_on_delete(tmp_path):
+    from sqlalchemy import text
+    from tests.helpers import FakeGoalSkillSuggestionProvider
+
+    database = tmp_path / "quiz-lifecycle.db"
+    app = create_app(database_path=database, quiz_provider=FakeQuizProvider(),
+                     goal_skill_suggestion_provider=FakeGoalSkillSuggestionProvider([75]))
+    with TestClient(app) as client:
+        client.post("/agent/readiness-quizzes")
+        client.post("/agent/readiness-quizzes/1/submit", data={f"answer_{i}": "A" for i in range(1, 21)})
+        client.post("/progress/75")
+        client.post("/goals", data={"goal": "Learn Python for data work"})
+        client.post("/agent/readiness-quizzes")
+        assert "Learn Python for data work" in client.get("/ai-learning-coach").text
+        client.post("/goals/1/activate")
+        old_goal_history = client.get("/ai-learning-coach/readiness-quiz?quiz_id=1&result_id=1")
+        assert old_goal_history.status_code == 200
+        assert "Python" in old_goal_history.text
+        assert "Readiness quiz history" in old_goal_history.text
+        with app.state.database_engine.connect() as connection:
+            assert connection.scalar(text("SELECT count(*) FROM readiness_quiz_results")) == 1
+
+    restarted_app = create_app(database_path=database)
+    with TestClient(restarted_app) as client:
+        assert client.get("/ai-learning-coach/readiness-quiz?quiz_id=1&result_id=1").status_code == 200
+        client.post("/goals/1/activate")
+        deleted = client.post("/goals/2/delete")
+        assert deleted.status_code == 200
+        with restarted_app.state.database_engine.connect() as connection:
+            assert connection.scalar(text("SELECT count(*) FROM readiness_quizzes WHERE id=1")) == 1
+            assert connection.scalar(text("SELECT count(*) FROM readiness_quizzes WHERE id=2")) == 0
+            assert connection.scalar(text("SELECT count(*) FROM readiness_quiz_questions WHERE quiz_id=2")) == 0
 
 
 def test_readiness_requires_overall_and_every_level_threshold(tmp_path):
@@ -146,7 +189,7 @@ def test_readiness_requires_overall_and_every_level_threshold(tmp_path):
         for number in range(6, 9):
             answers.pop(f"answer_{number}")
         client.post("/agent/readiness-quizzes/1/submit", data=answers)
-        result = client.get("/ai-learning-coach?result_id=1")
+        result = client.get("/ai-learning-coach/readiness-quiz?result_id=1")
         assert "70% overall" in result.text
         assert "Not ready" in result.text
 
