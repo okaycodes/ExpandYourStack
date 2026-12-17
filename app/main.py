@@ -5,6 +5,7 @@ from typing import AsyncGenerator
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from app.core.config import load_environment
 from app.core.database import (
     DEFAULT_DATABASE_PATH,
     create_database_engine,
@@ -28,6 +29,8 @@ from app.features.progress.router import router as progress_router
 from app.features.skill_catalog import SkillGraph
 from app.features.skill_profile.router import router as skill_profile_router
 from app.features.skill_profile.service import activate_goal, ensure_demo_profile, get_learner_profile_view, save_goal_change
+
+load_environment()
 
 APP_DIRECTORY = Path(__file__).parent
 DEFAULT_SKILL_CATALOG_PATH = Path(__file__).resolve().parents[1] / "skills.json"

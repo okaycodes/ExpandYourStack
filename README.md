@@ -21,7 +21,7 @@ uv run uvicorn app.main:app --reload
 
 Open <http://127.0.0.1:8000/>. The database readiness endpoint is <http://127.0.0.1:8000/health>. Local SQLite data is stored in `instance/app.db` and created/migrated by the application.
 
-Set `OPENAI_API_KEY` in the environment before starting the server to enable AI-generated coaching and quizzes. `OPENAI_MODEL` optionally selects the model; the default is `gpt-6-luna`. Practice remains available without credentials through reviewed local exercises. Provider failures also use the local practice fallback. Readiness quiz generation requires a working provider and reports failures without saving an invalid quiz.
+The app automatically loads values from the project-root `.env` file when it starts. Shell environment variables take precedence. You can also export `OPENAI_API_KEY` before starting the server. `OPENAI_MODEL` optionally selects the model; the default is `gpt-6-luna`. Practice remains available without credentials through reviewed local exercises. Provider failures also use the local practice fallback. Readiness quiz generation requires a working provider and reports failures without saving an invalid quiz.
 
 ## Core capabilities
 
