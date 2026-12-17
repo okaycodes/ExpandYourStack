@@ -31,12 +31,14 @@ def learning_coach_response(
             practice_error = str(error) if isinstance(error, PracticeError) else "Could not load practice history. Reload Coach and try again."
     if hide_practice or request.query_params.get("practice_changed"):
         history_context.update(practice=None, history=[])
-    from app.features.agent.models import ReadinessQuiz, ReadinessQuizQuestion
+    from app.features.agent.models import ReadinessQuiz, ReadinessQuizQuestion, ReadinessQuizResult
     from sqlalchemy import select
     quiz = None
     quiz_questions = ()
     quiz_question = None
     quiz_question_number = 1
+    quiz_result = None
+    result_history = ()
     if request.url.path == "/ai-learning-coach" or dedicated:
         active = get_current_learning_path(session, graph, profile=profile).active_step
         if active is not None:
@@ -60,6 +62,23 @@ def learning_coach_response(
                     if not 1 <= quiz_question_number <= len(quiz_questions):
                         raise HTTPException(status_code=404, detail="Question not found")
                     quiz_question = quiz_questions[quiz_question_number - 1]
+                    result_history = tuple(session.scalars(
+                        select(ReadinessQuizResult)
+                        .join(ReadinessQuiz, ReadinessQuiz.id == ReadinessQuizResult.quiz_id)
+                        .where(ReadinessQuiz.step_id == origin.step_id,
+                               ReadinessQuiz.step_incarnation == origin.incarnation)
+                        .order_by(ReadinessQuizResult.submitted_at.desc(), ReadinessQuizResult.id.desc())
+                    ))
+                    wanted_result = request.query_params.get("result_id")
+                    if wanted_result:
+                        quiz_result = next((item for item in result_history if str(item.id) == wanted_result), None)
+                    elif request.query_params.get("quiz_submitted") and result_history:
+                        quiz_result = result_history[0]
+                    if quiz_result is not None and quiz_result.quiz_id != quiz.id:
+                        quiz = session.get(ReadinessQuiz, quiz_result.quiz_id)
+                        quiz_questions = tuple(session.scalars(select(ReadinessQuizQuestion).where(
+                            ReadinessQuizQuestion.quiz_id == quiz.id
+                        ).order_by(ReadinessQuizQuestion.position)))
     return templates.TemplateResponse(
         request=request,
         name="agent/recommendation.html" if preview else "agent/coach.html",
@@ -74,8 +93,17 @@ def learning_coach_response(
             "completed_skill": completed_skill or request.query_params.get("completed_skill"),
             "readiness_quiz": quiz,
             "readiness_quiz_question": quiz_question,
+            "readiness_quiz_questions": quiz_questions,
             "readiness_quiz_options": __import__("json").loads(quiz_question.options_json) if quiz_question else (),
             "readiness_quiz_question_number": quiz_question_number,
+            "readiness_quiz_result": quiz_result,
+            "readiness_quiz_result_history": result_history,
+            "readiness_quiz_result_answers": __import__("json").loads(quiz_result.answers_json) if quiz_result else {},
+            "readiness_quiz_result_levels": __import__("json").loads(quiz_result.level_scores_json) if quiz_result else {},
+            "readiness_quiz_review": [
+                {"question": item, "options": __import__("json").loads(item.options_json)}
+                for item in quiz_questions
+            ] if quiz_result else (),
         },
     )
 

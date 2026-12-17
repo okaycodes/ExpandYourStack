@@ -68,10 +68,35 @@ def test_coach_generates_and_saves_complete_contextual_readiness_quiz(tmp_path):
         assert "Submit quiz" in final.text
         assert "Basic question 1" not in final.text
         assert client.get("/ai-learning-coach?question=21").status_code == 404
-        submitted = client.post("/agent/readiness-quizzes/1/submit", data={"answer_20": "A"}, follow_redirects=False)
+        answers = {f"answer_{number}": "A" for number in range(1, 21)}
+        answers.pop("answer_1")
+        submitted = client.post("/agent/readiness-quizzes/1/submit", data=answers, follow_redirects=False)
         assert submitted.status_code == 303
         assert "quiz_submitted=1" in submitted.headers["location"]
-        assert client.post("/agent/readiness-quizzes/1/submit", data={"answer_20": "A"}, follow_redirects=False).status_code == 409
+        assert client.post("/agent/readiness-quizzes/1/submit", data=answers, follow_redirects=False).status_code == 409
+        result = client.get(submitted.headers["location"])
+        assert "95% overall" in result.text
+        assert "Ready" in result.text
+        assert "Question 1: Basic question 1" in result.text
+        assert "Correct answer: Option A" in result.text
+        assert "Explanation for Basic question 1" in result.text
+        assert "Assessment history" in result.text
+
+
+def test_readiness_requires_overall_and_every_level_threshold(tmp_path):
+    provider = FakeQuizProvider()
+    with TestClient(create_app(database_path=tmp_path / "thresholds.db", quiz_provider=provider)) as client:
+        client.post("/agent/readiness-quizzes")
+        answers = {f"answer_{number}": "A" for number in range(1, 21)}
+        # 14/20 overall and 2/5 Basic: total threshold passes but level threshold fails.
+        for number in (1, 2, 3):
+            answers.pop(f"answer_{number}")
+        for number in range(6, 9):
+            answers.pop(f"answer_{number}")
+        client.post("/agent/readiness-quizzes/1/submit", data=answers)
+        result = client.get("/ai-learning-coach?result_id=1")
+        assert "70% overall" in result.text
+        assert "Not ready" in result.text
 
 
 def test_invalid_quiz_output_does_not_replace_existing_saved_quiz(tmp_path):
@@ -93,13 +118,15 @@ def test_database_at_quiz_revision_upgrades_submission_column_and_coach_loads(tm
     app = create_app(database_path=database)
     with TestClient(app):
         with app.state.database_engine.begin() as connection:
+            connection.exec_driver_sql("DROP TABLE readiness_quiz_results")
             connection.exec_driver_sql("ALTER TABLE readiness_quizzes DROP COLUMN submission_json")
             connection.execute(text("UPDATE alembic_version SET version_num='0009_readiness_quizzes'"))
 
-    with TestClient(create_app(database_path=database)) as client:
+    upgraded_app = create_app(database_path=database)
+    with TestClient(upgraded_app) as client:
         assert client.get("/ai-learning-coach").status_code == 200
-        with client.app.state.database_engine.connect() as connection:
+        with upgraded_app.state.database_engine.connect() as connection:
             columns = {row[1] for row in connection.exec_driver_sql("PRAGMA table_info(readiness_quizzes)")}
             assert "submission_json" in columns
-            assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0010_readiness_quiz_submissions"
+            assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0011_readiness_quiz_results"
 

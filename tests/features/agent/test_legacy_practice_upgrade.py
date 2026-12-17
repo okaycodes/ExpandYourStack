@@ -16,6 +16,7 @@ def test_original_0006_database_opens_saves_and_retains_history(tmp_path):
     with sqlite3.connect(database) as connection:
         connection.executescript("""
             PRAGMA foreign_keys=OFF;
+            DROP TABLE readiness_quiz_results;
             DROP TABLE readiness_quiz_questions;
             DROP TABLE readiness_quizzes;
             ALTER TABLE challenge_tasks DROP COLUMN done;

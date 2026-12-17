@@ -62,6 +62,35 @@
       </nav>
     </section>
   {% endif %}
+  {% if readiness_quiz_result %}
+    <section aria-label="Readiness quiz result">
+      <h2>Quiz result</h2>
+      <p>{{ readiness_quiz_result.total_correct * 5 }}% overall</p>
+      <p>{% if readiness_quiz_result.ready %}Ready{% else %}Not ready{% endif %}</p>
+      <h3>Scores by level</h3>
+      <ul>{% for level, score in readiness_quiz_result_levels.items() %}<li>{{ level }}: {{ score }}%</li>{% endfor %}</ul>
+      <ol>
+        {% for review in readiness_quiz_review %}
+          {% set question = review.question %}
+          {% set answer = readiness_quiz_result_answers[question.position|string] %}
+          <li>
+            <h3>Question {{ question.position }}: {{ question.prompt }}</h3>
+            <p>Your answer: {% if answer %}{{ review.options["ABCD".index(answer)] }}{% else %}Unanswered{% endif %}</p>
+            <p>Correct answer: {{ review.options["ABCD".index(question.correct_option)] }}</p>
+            <p>{{ question.explanation }}</p>
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+  {% endif %}
+  {% if readiness_quiz_result_history %}
+    <section aria-label="Assessment history">
+      <h2>Assessment history</h2>
+      <ul>{% for result in readiness_quiz_result_history %}
+        <li><a href="{{ url_for('learning_coach').path }}?result_id={{ result.id }}">{{ result.submitted_at.strftime('%Y-%m-%d %H:%M') }} · {{ result.total_correct * 5 }}% · {% if result.ready %}Ready{% else %}Not ready{% endif %}</a></li>
+      {% endfor %}</ul>
+    </section>
+  {% endif %}
   <dialog id="missing-answers-dialog" aria-labelledby="missing-answers-title">
     <h2 id="missing-answers-title">Unanswered questions</h2>
     <p id="missing-answers-message"></p>

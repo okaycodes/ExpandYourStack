@@ -59,3 +59,15 @@ class ReadinessQuizQuestion(Base):
     options_json: Mapped[str]
     correct_option: Mapped[str]
     explanation: Mapped[str]
+
+
+class ReadinessQuizResult(Base):
+    __tablename__ = "readiness_quiz_results"
+    __table_args__ = (UniqueConstraint("quiz_id"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    quiz_id: Mapped[int] = mapped_column(ForeignKey("readiness_quizzes.id", ondelete="CASCADE"))
+    answers_json: Mapped[str] = mapped_column(Text)
+    total_correct: Mapped[int]
+    level_scores_json: Mapped[str] = mapped_column(Text)
+    ready: Mapped[bool]
+    submitted_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc))

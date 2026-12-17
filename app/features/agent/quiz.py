@@ -6,7 +6,7 @@ from openai import OpenAIError
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.features.agent.models import ReadinessQuiz, ReadinessQuizQuestion
+from app.features.agent.models import ReadinessQuiz, ReadinessQuizQuestion, ReadinessQuizResult
 from app.features.agent.quiz_provider import QuizCredentialsUnavailable, QuizProvider
 from app.features.agent.schemas import (
     PracticeSkillContext,
@@ -38,7 +38,22 @@ def submit_quiz_answers(session: Session, quiz_id: int, answers: dict[str, str])
     if len(questions) != 20:
         raise ReadinessQuizError("This quiz is unavailable. Reload Coach and try again.")
     normalized = {str(index): answers.get(f"answer_{index}") for index in range(1, 21)}
+    level_correct = {level: 0 for level in ("Basic", "Intermediate", "Advanced", "Expert")}
+    total_correct = 0
+    for position, question in enumerate(questions, 1):
+        if normalized[str(position)] == question.correct_option:
+            total_correct += 1
+            level_correct[question.level] += 1
+    level_scores = {level: correct * 20 for level, correct in level_correct.items()}
+    ready = total_correct * 5 >= 70 and all(score >= 60 for score in level_scores.values())
     quiz.submission_json = json.dumps(normalized)
+    session.add(ReadinessQuizResult(
+        quiz_id=quiz.id,
+        answers_json=json.dumps(normalized),
+        total_correct=total_correct,
+        level_scores_json=json.dumps(level_scores),
+        ready=ready,
+    ))
     session.commit()
 
 
