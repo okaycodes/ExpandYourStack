@@ -69,3 +69,15 @@ The learner's recorded done or not-done state for an individual **Challenge task
 
 **Local challenge**:
 A **Practice challenge** based on a pre-authored exercise for a catalog **Skill**, available when AI coaching cannot produce a usable response.
+
+**Readiness quiz**:
+An AI-generated, 20-question assessment attached to a **Learning path step**. It contains five questions at each of the Basic, Intermediate, Advanced and Expert levels and measures readiness for the step's Skill without changing the **Learner profile** automatically.
+
+**Quiz question**:
+A single multiple-choice question within a **Readiness quiz**, with four answer options, one correct answer, a proficiency level and an explanation.
+
+**Quiz result**:
+A learner's immutable submitted answers for a **Readiness quiz**, including score, per-level results and a readiness outcome. Results are retained as assessment history. Retaking the same quiz is a possible future extension.
+
+**Readiness outcome**:
+The deterministic result of a **Quiz attempt**. A learner is ready when the attempt reaches both the overall and per-level thresholds defined for the assessment.

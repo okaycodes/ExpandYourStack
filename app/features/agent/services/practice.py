@@ -1,11 +1,11 @@
 import asyncio
 
 from openai import OpenAIError
-from app.features.agent.practice_provider import PracticeProvider, PracticeCredentialsUnavailable
+from app.features.agent.providers.practice import PracticeProvider, PracticeCredentialsUnavailable
 from app.features.agent.schemas import PracticeContent, PracticeContext, PracticeSkillContext
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
-from app.features.agent.local_practice import LOCAL_PRACTICE
+from app.features.agent.services.local_practice import LOCAL_PRACTICE
 from app.features.agent.repository import save_challenge
 from app.features.agent.errors import PracticeError
 from app.features.learning_paths.service import get_saved_step_context, saved_step_context_exists

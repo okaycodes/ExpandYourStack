@@ -40,8 +40,8 @@
          hx-trigger="profileChanged from:body, goalRequirementsChanged from:body, progressChanged from:body"
          hx-swap="innerHTML">{% include "agent/recommendation.html" %}</div>
     <div class="dashboard-panels">
-      {% include "progress/learning_path.html" %} {% include
-        "gap_analysis/goal_requirements.html" %}
+      {% include "gap_analysis/goal_requirements.html" %}
+      {% include "progress/learning_path.html" %}
     </div>
   </div>
 {% endblock %}

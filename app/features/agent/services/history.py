@@ -33,17 +33,26 @@ def read_history(session: Session, graph: SkillGraph, profile: LearnerProfileVie
             raise ValueError
         path = get_current_learning_path(session, graph, profile=replace(profile, active_goal_id=goal.id, goal=goal.description))
         statuses = {step.skill.id: step.status.value for step in path.steps}
-        history: list[HistoryEntry] = [HistoryEntry(challenge=item, skill=graph.get_skill(steps[item.step_id]).name,
-                        skill_id=steps[item.step_id], status=statuses.get(steps[item.step_id], 'Excluded'))
-                   for item in challenge_history(session, tuple(steps))
-                   if skill is None or steps[item.step_id] == skill]
+        all_history: list[HistoryEntry] = [HistoryEntry(challenge=item, skill=graph.get_skill(steps[item.step_id]).name,
+                              skill_id=steps[item.step_id], status=statuses.get(steps[item.step_id], 'Excluded'))
+                         for item in challenge_history(session, tuple(steps))]
+        if skill is not None:
+            history_skill = skill
+        elif selected is not None:
+            selected_entry = next((item for item in all_history if item['challenge'].id == selected), None)
+            if selected_entry is None:
+                raise ValueError
+            history_skill = selected_entry['skill_id']
+        else:
+            history_skill = path.active_step.skill.id if path.active_step else None
+        history: list[HistoryEntry] = [item for item in all_history
+                                      if history_skill is not None and item['skill_id'] == history_skill]
         if selected is not None:
             practice = next((item for item in history if item['challenge'].id == selected), None)
             if practice is None:
                 raise ValueError
         else:
-            default_skill = skill if skill is not None else (path.active_step.skill.id if path.active_step else None)
-            practice = next((item for item in history if item['skill_id'] == default_skill), None)
+            practice = next((item for item in history if item['skill_id'] == history_skill), None)
         detail: HistoryDetail | None
         if practice is not None:
             tasks = challenge_tasks(session, practice['challenge'].id)

@@ -1,6 +1,6 @@
 # UI/UX Design
 
-This guide governs visual design and interaction conventions for BeyondStack. See [project documentation](../../../AGENTS.md#project-documentation) for the scope of each authoritative reference.
+This guide governs visual design and interaction conventions for ExpandStack. See [project documentation](../../../AGENTS.md#project-documentation) for the scope of each authoritative reference.
 
 ## Design principles
 
@@ -59,7 +59,12 @@ Follow [profile.png](profile.png) for the My Skill Profile heading, four summary
 ## Learning path
 
 - Omit visible Active, Pending and Completed badges on step rows. Retain the Active highlight and completed check marker; fade completed rows while preserving accessible status labels.
-- Align row controls on the right: the existing Mark complete button where available, followed by an accessible play-icon link to AI Learning Coach using that step's existing goal/skill URL. Completed rows retain the view link without a completion button. Keep controls usable when the layout wraps on narrow screens.
+- Align row controls on the right: show Mark complete only on the Active row, followed by an accessible play-icon link to AI Learning Coach using that step's existing goal/skill URL. Other rows retain the view link without a completion button. Keep controls usable when the layout wraps on narrow screens.
+
+## Skill Gap Analysis
+
+- Put an accessible plus button at the right of the Goal requirements header on Dashboard and Skill Gap Analysis. Both open the same native dialog with one required select listing available catalog skills. Align equal-size Save and Cancel actions to the right.
+- Align the selected skill's requirement action buttons together at the right of the inspector, keeping their existing gap.
 
 ## Goals
 
@@ -73,11 +78,19 @@ Follow [profile.png](profile.png) for the My Skill Profile heading, four summary
 - Dashboard shows the compact next-step card linking to AI Learning Coach. Keep generation controls and challenge details in Coach.
 - Coach defaults to the latest saved challenge for the Active step, or an explicit Create practice challenge action. Opening the page does not generate an exercise.
 - In Coach, align View learning path on the right of the recommendation heading, with the accessible regeneration/retry icon immediately before it. Keep Dashboard's Coach link beneath the title. Regeneration retains earlier challenges and their checkbox states; the new challenge starts unchecked.
+- Confirm challenge regeneration in a native modal that explains a new challenge and tasks will be generated and the current challenge and task checks will remain in Practice history. Cancel leaves the current challenge unchanged.
 - Show persisted checkboxes alongside ordered task instructions. Existing tasks start unchecked when this feature is introduced. Historical task checks remain editable, including for completed and excluded steps; changing checks does not change held skills.
 - Reveal Mark skill complete only when every task is saved as checked and the challenge belongs to the current Active step. An older challenge for that same step can qualify. Enforce this rule on the server and reject stale goal/step submissions. Path and graph completion remain available independently.
 - After explicit completion, remain in Coach and display the next Active step's saved challenge or Create action, or the existing all-complete guidance. Do not automatically generate another exercise.
-- Keep practice history in a native accordion, collapsed by default. Inside, show Challenge, Skill, Step status, Source, Created and a compact View action, with the displayed exercise highlighted. Keep the table's horizontal scrolling within its container on narrow screens. Show Return to current practice only for a selected history view.
+- Keep practice history in a native accordion, collapsed by default. Filter it to the displayed challenge's skill within the selected goal; default to the Active step's skill. Inside, show Challenge, Skill, Step status, Source, Created and a compact View action, with the displayed exercise highlighted. Keep the table's horizontal scrolling within its container on narrow screens. Show Return to current practice only for a selected history view.
 - These decisions supersede the earlier instruction-only scope, the previous bottom regeneration placement and the mockup's challenge-completion label. Difficulty, solution submission and bookmarks remain outside scope.
+
+## Readiness quiz (D22)
+
+- Keep the practice challenge as the primary AI Learning Coach card. Link to Readiness quiz from a separate compact card below it; the quiz questions and results live on their own Coach page.
+- Put the Generate or Regenerate quiz action in the top-right of the quiz card title row, using the same normal-flow flex alignment as the challenge header.
+- When a quiz already exists, make Regenerate open a confirmation modal explaining that a new 20-question quiz becomes current while the existing quiz and any submitted result remain in Readiness quiz history. Generate only after confirmation.
+- Show quiz and result history for the displayed quiz's skill across saved goals in a native collapsed accordion; default to the Active step's skill, and follow the selected quiz when viewing history. Keep the compact, horizontally scrollable table pattern from Practice history.
 
 ## Implementation guidance
 

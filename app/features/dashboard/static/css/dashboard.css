@@ -3,7 +3,7 @@
 }
 .dashboard-panels {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2.05fr);
   gap: 1.15rem;
   align-items: start;
 }

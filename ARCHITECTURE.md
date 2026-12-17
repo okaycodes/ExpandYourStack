@@ -132,6 +132,8 @@ feature_name/
 ├── repository.py
 ├── models.py
 ├── schemas.py
+├── providers/       # when a feature owns multiple external providers
+├── services/        # when a feature has multiple application services
 └── templates/
     └── feature_name/
 ```
@@ -143,6 +145,8 @@ Responsibilities:
 - `repository.py`: Feature-specific database operations.
 - `models.py`: SQLAlchemy models.
 - `schemas.py`: Data validation and contracts.
+- `providers/`: Feature-owned external provider interfaces and implementations when there is more than one provider. Keep a single provider module at feature root only while the feature has one provider.
+- `services/`: Feature-owned application services when responsibilities are split across multiple service modules. Keep HTTP handling in `router.py`/`responses.py` and persistence operations in the feature repository.
 - `templates/`: Feature-specific pages and partials.
 
 Only introduce modules that the feature actually needs.

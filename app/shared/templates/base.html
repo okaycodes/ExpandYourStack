@@ -1,6 +1,6 @@
 {% set navigating = request.headers.get("HX-Request") == "true" and request.headers.get("HX-History-Restore-Request") != "true" %}
 {% if navigating %}
-  <title>{{ title }} · BeyondStack</title>
+  <title>{{ title }} · ExpandStack</title>
   {% include "navigation.html" %}
 {% else %}
   <!DOCTYPE html>
@@ -11,7 +11,7 @@
       <meta name="theme-color" content="#176b57">
       <meta name="htmx-config"
             content='{"refreshOnHistoryMiss":true,"reportValidityOfForms":true}'>
-      <title>{{ title }} · BeyondStack</title>
+      <title>{{ title }} · ExpandStack</title>
       <link rel="stylesheet" href="{{ url_for('static', path='/css/base.css').path }}">
       <link rel="stylesheet"
             href="{{ url_for('static', path='/css/components.css').path }}">
@@ -45,7 +45,7 @@
             <path fill="currentColor" d="M1 7 12 1l11 6-11 6z" />
             <path fill="none" stroke="currentColor" stroke-width="2" d="m2 12 10 5 10-5M2 17l10 5 10-5" />
           </svg>
-          <span>BeyondStack<small>Expand your capabilities</small></span>
+          <span>ExpandStack<small>Expand your capabilities</small></span>
         </a>
         {% include "navigation.html" %}
       </aside>

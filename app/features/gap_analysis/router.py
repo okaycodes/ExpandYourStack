@@ -35,10 +35,11 @@ def skill_gap_analysis(
 def search_goal_skills(
     request: Request,
     query: str = Query(default="", alias="q"),
+    expanded: bool = Query(default=False),
     session: Session = Depends(get_database_session),
     graph: SkillGraph = Depends(get_skill_graph),
 ) -> Response:
-    return render_goal_requirements(request, session, graph, query)
+    return render_goal_requirements(request, session, graph, query, expanded=expanded)
 
 
 @router.get("/goal/requirements", name="goal_requirements_fragment")
