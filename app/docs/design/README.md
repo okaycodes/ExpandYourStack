@@ -56,6 +56,11 @@ Follow [profile.png](profile.png) for the My Skill Profile heading, four summary
 - On narrow screens, arrange summary cards in two columns and stack each row's labelled fields and actions without horizontal scrolling.
 - Keep Edit goal exclusively on Dashboard. This supersedes the inline My Profile goal editor from dashboard ticket 01. Goals owns saved goal records; skill profile retains learner skills and the active-goal reference (D19).
 
+## Learning path
+
+- Omit visible Active, Pending and Completed badges on step rows. Retain the Active highlight and completed check marker; fade completed rows while preserving accessible status labels.
+- Align row controls on the right: the existing Mark complete button where available, followed by an accessible play-icon link to AI Learning Coach using that step's existing goal/skill URL. Completed rows retain the view link without a completion button. Keep controls usable when the layout wraps on narrow screens.
+
 ## Goals
 
 - Use the shared sidebar and shell for Goals. Show saved goal descriptions and identify the active goal.

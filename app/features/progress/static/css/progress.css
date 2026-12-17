@@ -45,7 +45,8 @@
 }
 .learning-path-step {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
   padding: 0.6rem;
   border-radius: 0.65rem;
   background: #f3f6fa;
@@ -63,7 +64,7 @@
   font-weight: 700;
 }
 .learning-path-step[data-status="Completed"] {
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  opacity: 0.65;
 }
 .learning-path-step[data-status="Completed"]::before {
   content: "✓";
@@ -81,6 +82,30 @@
 .learning-path-step button {
   border-color: var(--primary);
   background: white;
+}
+.path-step-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.path-step-view {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2.6rem;
+  min-height: 2.6rem;
+  padding: 0.55rem;
+  border: 1px solid var(--primary);
+  border-radius: 0.55rem;
+  background: white;
+  color: var(--primary);
+}
+.path-step-view svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: currentColor;
 }
 .full-path-link {
   display: inline-block;
@@ -108,10 +133,11 @@
 }
 @container (max-width: 29rem) {
   .learning-path-step {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 0.5rem;
   }
-  .learning-path-step form {
+  .path-step-actions {
     grid-column: 2 / -1;
+    flex-wrap: wrap;
   }
 }
