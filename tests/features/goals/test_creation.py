@@ -145,3 +145,54 @@ def test_new_goal_keeps_old_requirement_rows_and_profile_details(tmp_path):
         profile.feed(client.get("/profile").text)
         assert "TypeScript Expert 8 years" in profile.rows
         assert "Python" in client.get("/ai-learning-coach").text
+
+
+@pytest.mark.parametrize("url", ["/goals", "/profile/goal"])
+def test_slow_suggestion_does_not_block_another_goal_save(tmp_path, url):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event, Lock
+
+    from sqlalchemy import event
+
+    started = Event()
+    release = Event()
+    call_lock = Lock()
+
+    class SlowFirstSuggestion:
+        def __init__(self):
+            self.calls = 0
+
+        def suggest_goal_skill_ids(self, goal, catalog):
+            with call_lock:
+                self.calls += 1
+                call = self.calls
+            if call == 1:
+                started.set()
+                assert release.wait(timeout=3)
+            return [33]
+
+    provider = SlowFirstSuggestion()
+    app = create_app(
+        database_path=tmp_path / "concurrent-goals.db",
+        goal_skill_suggestion_provider=provider,
+    )
+
+    def shorten_sqlite_lock_wait(connection, _record):
+        connection.execute("PRAGMA busy_timeout=100")
+
+    event.listen(app.state.database_engine, "connect", shorten_sqlite_lock_wait)
+    with TestClient(app, raise_server_exceptions=False) as client:
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            first = executor.submit(
+                client.post, url, data={"goal": "Build a commerce tool"}
+            )
+            assert started.wait(timeout=2)
+            second = executor.submit(
+                client.post, url, data={"goal": "Learn another stack"}
+            )
+            second_response = second.result(timeout=2)
+            release.set()
+            first_response = first.result(timeout=3)
+
+    assert second_response.status_code == 200
+    assert first_response.status_code == 200

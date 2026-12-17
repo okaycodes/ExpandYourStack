@@ -22,7 +22,11 @@ from app.features.agent.providers.quiz import QuizProvider, OpenAIQuizProvider
 from app.features.agent.router import router as agent_router
 from app.features.dashboard.router import router as dashboard_router
 from app.features.gap_analysis.router import router as gap_analysis_router
-from app.features.gap_analysis.service import ensure_demo_goal_requirements, refresh_goal_skills_on_goal_change
+from app.features.gap_analysis.service import (
+    ensure_demo_goal_requirements,
+    prepare_goal_requirements,
+    save_prepared_goal_requirements,
+)
 from app.features.goals.router import router as goals_router
 from app.features.health.router import router as health_router
 from app.features.progress.router import router as progress_router
@@ -73,7 +77,8 @@ def create_app(
     application.state.goal_profile_activator = activate_goal
     application.state.goal_profile_reader = get_learner_profile_view
     application.state.goal_profile_saver = save_goal_change
-    application.state.goal_requirements_initializer = refresh_goal_skills_on_goal_change
+    application.state.goal_requirement_preparer = prepare_goal_requirements
+    application.state.goal_requirements_initializer = save_prepared_goal_requirements
 
     register_exception_handlers(application)
 

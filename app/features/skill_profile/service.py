@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from collections.abc import Callable
+from typing import TypeVar
 
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
@@ -15,6 +16,7 @@ from app.features.skill_profile.repository import (
 from app.features.skill_profile.schemas import Proficiency, SkillEntry
 
 DEMO_GOAL = "Build a task-tracker REST API with Python/FastAPI"
+PreparedRequirements = TypeVar("PreparedRequirements")
 
 
 @dataclass(frozen=True)
@@ -141,14 +143,25 @@ def save_goal_change(
     session: Session,
     graph: SkillGraph,
     goal: str,
-    initialize_requirements: Callable[[int, str, str], str | None],
+    prepare_requirements: Callable[[str, str], PreparedRequirements | None],
+    initialize_requirements: Callable[[int, PreparedRequirements], str | None],
     skills: list[SkillEntry] | None = None,
 ) -> tuple[LearnerProfileView, str | None]:
-    """Save goal selection and its requirements in the caller's single transaction."""
+    """Persist goal changes atomically after preparing provider suggestions."""
     try:
+        goal = _validated_goal(goal)
         previous_goal = get_learner_profile_view(session, graph).goal
+        prepared = None
+        if previous_goal != goal:
+            # Release the read transaction before waiting on the suggestion provider.
+            session.rollback()
+            prepared = prepare_requirements(previous_goal, goal)
         profile = _save_profile(session, graph, goal, skills, commit=False)
-        notice = initialize_requirements(profile.active_goal_id, previous_goal, profile.goal)
+        notice = (
+            initialize_requirements(profile.active_goal_id, prepared)
+            if prepared is not None
+            else None
+        )
         session.commit()
     except SQLAlchemyError as error:
         session.rollback()
