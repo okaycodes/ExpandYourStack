@@ -64,6 +64,7 @@ Follow [profile.png](profile.png) for the My Skill Profile heading, four summary
 ## Skill Gap Analysis
 
 - Put an accessible plus button at the right of the Goal requirements header on Dashboard and Skill Gap Analysis. Both open the same native dialog with one required select listing available catalog skills. Align equal-size Save and Cancel actions to the right.
+- Align the selected skill's requirement action buttons together at the right of the inspector, keeping their existing gap.
 
 ## Goals
 

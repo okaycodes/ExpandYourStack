@@ -9,7 +9,7 @@
       <input type="hidden" name="expanded" value="true" />
       <input type="hidden" name="q" value="{{ search_query }}" />
     {% endif %}
-    <button type="submit">Mark complete</button>
+    <button type="submit">Add to Skill Set</button>
   </form>
 {% endif %}
 <!-- prettier-ignore -->
@@ -23,6 +23,6 @@
         hx-swap="outerHTML">
     {% if expanded %}<input type="hidden" name="expanded" value="true" />{% endif %}
     <input type="hidden" name="q" value="{{ search_query }}" />
-    <button class="button-secondary" type="submit">Remove goal skill</button>
+    <button class="button-secondary" type="submit">Remove from Goal</button>
   </form>
 {% endif %}

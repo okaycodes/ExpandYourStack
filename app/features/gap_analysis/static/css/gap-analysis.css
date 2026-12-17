@@ -257,12 +257,17 @@
   gap: 0.45rem;
   font-size: 0.88rem;
 }
-.skill-inspector dl div,
+.skill-inspector dl div {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
 .skill-actions {
   display: flex;
   gap: 0.5rem;
   flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: flex-end;
 }
 .skill-inspector dt {
   color: var(--muted);
