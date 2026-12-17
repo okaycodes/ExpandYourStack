@@ -8,7 +8,7 @@ The learner can see goal requirements and mark skills complete, but there is no 
 
 ## Solution
 
-Show a flat, ordered path containing every effective goal requirement once. Put prerequisites before dependent skills, then use the agreed curriculum phase priorities and alphabetical ties to make otherwise independent skills useful to learn in sequence. Derive each step's status from exact skill membership in the learner profile: held skills are completed, the first unheld step is active, and later unheld steps are pending. Keep completion available from the requirement graph and allow it in any order. Refresh affected dashboard panels through owner-rendered HTMX fragments and events.
+Show a flat, ordered path containing every effective goal requirement once. Put prerequisites before dependent skills, then use the agreed curriculum phase priorities and alphabetical ties to make otherwise independent skills useful to learn in sequence. Derive each step's status from exact skill membership in the learner profile: held skills are completed, the first unheld step is active, and later unheld steps are pending. Show the Learning Path completion action only for the Active skill. Keep the requirement graph's completion action available and allow it in any order. Refresh affected dashboard panels through owner-rendered HTMX fragments and events.
 
 ## User Stories
 
@@ -21,7 +21,7 @@ Show a flat, ordered path containing every effective goal requirement once. Put 
 7. As a learner, I want the path displayed as a flat list without phase headings, so that the dashboard remains focused on the steps.
 8. As a learner, I want skills already recorded in my profile marked Completed, so that the path reflects skills I hold.
 9. As a learner, I want the first unheld step marked Active and later unheld steps marked Pending, so that I can see the recommended next step.
-10. As a learner, I want Active to guide rather than restrict me, so that I can complete any missing requirement out of order from the requirement graph.
+10. As a learner, I want the Learning Path to offer completion only for the Active skill while the requirement graph still allows out-of-order completion, so that the path keeps my next step clear without removing the graph's flexibility.
 11. As a learner, I want the path to show an all-complete state and no Active step when every requirement is held, so that completion is clear.
 12. As a learner, I want an empty-path message with a way to reach skill search when no direct goal skills are selected, so that I can add requirements.
 13. As a learner, I want excluded requirements removed from the path while their profile skills remain intact, so that editing requirements does not erase my skill history.
@@ -45,7 +45,7 @@ Show a flat, ordered path containing every effective goal requirement once. Put 
 - Make `learning_paths` own path ordering and its phase-priority mapping, separate from the prerequisite relationships in `skills.json`. Apply the mapping whenever those skills occur in a path.
 - Order each effective requirement exactly once. Always enforce prerequisite edges first; among eligible skills order by phase: Foundations (Python before API), API design (REST API), Framework (FastAPI), Persistence (SQL and SQLite), Testing (QA and Automation Testing), Packaging/deployment (Docker). Alphabetize other ties within phases. Place unclassified skills after mapped skills, alphabetically. The phases affect ordering only and are not displayed as headings.
 - Derive step statuses and terminal states from the current requirements and exact profile skill IDs. Do not persist a separate path or progress record.
-- Treat held skills as Completed; the first unheld path skill as Active; later unheld skills as Pending. Active is guidance only. Keep the existing graph completion action and permit completion out of order.
+- Treat held skills as Completed; the first unheld path skill as Active; later unheld skills as Pending. Show the Learning Path completion action only for the Active step. Keep the existing graph completion action and permit out-of-order completion from the graph.
 - Derive the all-complete state when no unheld requirements remain. When there are no effective requirements, show an empty-path message that directs the learner to skill search.
 - On profile changes, requirement changes, and completion, update all affected dashboard panels with fragments rendered by the feature that owns each panel. The action-owning feature returns its fragment and emits an HTMX event for affected sibling panels to refetch from their own routes. Preserve redirects for regular non-HTMX forms.
 - Respect feature boundaries: `learning_paths` orders steps; `progress` derives next-step status and completion interactions; `gap_analysis` owns selected requirements; `skill_profile` owns held skill state. Use public feature interfaces for cross-feature data.
@@ -57,7 +57,7 @@ Show a flat, ordered path containing every effective goal requirement once. Put 
 - Follow the existing TestClient and isolated-database patterns used by skill profile and gap analysis.
 - Verify fresh seeding includes the eight direct demo skills, derives QA, does not call the LLM, and preserves existing saved requirement sets. Verify the exact-demo failure fallback includes the same eight direct skills.
 - Verify prerequisite-first ordering, phase priority for eligible independent skills, Python-before-API ordering, alphabetical ties, unclassified skills, and one occurrence per effective requirement.
-- Verify Completed, Active, Pending, out-of-order completion, and recalculation after profile and requirement changes, including retained held skills, newly added unheld skills, all-complete, and empty-path states.
+- Verify Completed, Active and Pending display, that only the Active row offers Learning Path completion, graph out-of-order completion, and recalculation after profile and requirement changes, including retained held skills, newly added unheld skills, all-complete, and empty-path states.
 - Verify persistence across reload and application restart through the existing goal and profile data, with no separate path state.
 - Verify owner-rendered HTMX fragments, update events, sibling-panel refresh behavior, and the regular form redirect behavior.
 

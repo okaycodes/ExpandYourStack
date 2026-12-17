@@ -59,7 +59,7 @@ Follow [profile.png](profile.png) for the My Skill Profile heading, four summary
 ## Learning path
 
 - Omit visible Active, Pending and Completed badges on step rows. Retain the Active highlight and completed check marker; fade completed rows while preserving accessible status labels.
-- Align row controls on the right: the existing Mark complete button where available, followed by an accessible play-icon link to AI Learning Coach using that step's existing goal/skill URL. Completed rows retain the view link without a completion button. Keep controls usable when the layout wraps on narrow screens.
+- Align row controls on the right: show Mark complete only on the Active row, followed by an accessible play-icon link to AI Learning Coach using that step's existing goal/skill URL. Other rows retain the view link without a completion button. Keep controls usable when the layout wraps on narrow screens.
 
 ## Skill Gap Analysis
 

@@ -45,7 +45,7 @@
               aria-label="{{ step.skill.name }}: {{ step.status.value }}">
             <h3>{{ step.skill.name }}</h3>
             <div class="path-step-actions">
-              {% if step.status.value != "Completed" %}
+              {% if step.status.value == "Active" %}
                 {% set complete_url = url_for('complete_requirement', skill_id=step.skill.id).path %}
                 <form method="post"
                       action="{{ complete_url }}"
