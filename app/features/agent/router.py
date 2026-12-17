@@ -68,3 +68,11 @@ async def submit_quiz(quiz_id: int, request: Request,
                     session: Session = Depends(get_database_session)) -> Response:
     from app.features.agent.responses import submit_readiness_quiz_response
     return await submit_readiness_quiz_response(request, session, quiz_id)
+
+
+@router.post("/agent/readiness-quizzes/results/{result_id}/complete", name="complete_quiz_skill")
+async def complete_quiz_skill(result_id: int, request: Request,
+                    session: Session = Depends(get_database_session),
+                    graph: SkillGraph = Depends(get_skill_graph)) -> Response:
+    from app.features.agent.responses import quiz_completion_response
+    return await quiz_completion_response(request, session, graph, result_id)

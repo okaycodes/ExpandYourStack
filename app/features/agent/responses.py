@@ -86,6 +86,7 @@ def learning_coach_response(
         context={
             "learning_path": get_current_learning_path(session, graph, profile=profile),
             "goal": profile.goal,
+            "active_goal_id": profile.active_goal_id,
             "dedicated": dedicated,
             "practice": None,
             **history_context,
@@ -98,6 +99,7 @@ def learning_coach_response(
             "readiness_quiz_question_number": quiz_question_number,
             "readiness_quiz_result": quiz_result,
             "readiness_quiz_result_history": result_history,
+            "readiness_completion_result": next((item for item in result_history if item.ready), None),
             "readiness_quiz_result_answers": __import__("json").loads(quiz_result.answers_json) if quiz_result else {},
             "readiness_quiz_result_levels": __import__("json").loads(quiz_result.level_scores_json) if quiz_result else {},
             "readiness_quiz_review": [
@@ -140,6 +142,31 @@ async def submit_readiness_quiz_response(request: Request, session: Session, qui
     except ReadinessQuizError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     return RedirectResponse("/ai-learning-coach?quiz_submitted=1", status_code=303)
+
+
+async def quiz_completion_response(request: Request, session: Session, graph: SkillGraph, result_id: int) -> Response:
+    from urllib.parse import urlencode
+    from fastapi import HTTPException
+    from fastapi.responses import RedirectResponse
+    from pydantic import ValidationError
+    from app.features.agent.completion import complete_quiz_skill
+    from app.features.agent.errors import PracticeError
+    from app.features.agent.schemas import ReadinessQuizCompletionReference
+
+    form = await request.form()
+    try:
+        reference = ReadinessQuizCompletionReference.model_validate({
+            "result_id": result_id,
+            "goal_id": form.get("goal_id"),
+            "skill_id": form.get("skill_id"),
+            "step_incarnation": form.get("step_incarnation"),
+        })
+        completed = complete_quiz_skill(session, graph, reference)
+    except ValidationError as error:
+        raise HTTPException(status_code=422, detail="This quiz result is unavailable. Reload Coach and try again.") from error
+    except PracticeError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    return RedirectResponse("/ai-learning-coach?" + urlencode({"completed_skill": completed}), status_code=303)
 
 
 async def practice_response(request: Request, session: Session, graph: SkillGraph, provider) -> Response:

@@ -83,6 +83,15 @@
       </ol>
     </section>
   {% endif %}
+  {% if readiness_completion_result and learning_path.active_step %}
+    <form method="post"
+          action="{{ url_for('complete_quiz_skill', result_id=readiness_completion_result.id).path }}">
+      <input type="hidden" name="goal_id" value="{{ active_goal_id }}">
+      <input type="hidden" name="skill_id" value="{{ learning_path.active_step.skill.id }}">
+      <input type="hidden" name="step_incarnation" value="{{ readiness_quiz.step_incarnation }}">
+      <button type="submit">Mark skill complete</button>
+    </form>
+  {% endif %}
   {% if readiness_quiz_result_history %}
     <section aria-label="Assessment history">
       <h2>Assessment history</h2>

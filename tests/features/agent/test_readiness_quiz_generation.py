@@ -81,6 +81,58 @@ def test_coach_generates_and_saves_complete_contextual_readiness_quiz(tmp_path):
         assert "Correct answer: Option A" in result.text
         assert "Explanation for Basic question 1" in result.text
         assert "Assessment history" in result.text
+        assert "Mark skill complete" in result.text
+
+
+def test_passing_result_requires_explicit_server_validated_completion(tmp_path):
+    from tests.helpers import SkillTableParser
+
+    with TestClient(create_app(database_path=tmp_path / "quiz-complete.db", quiz_provider=FakeQuizProvider())) as client:
+        client.post("/agent/readiness-quizzes")
+        before = SkillTableParser()
+        before.feed(client.get("/profile").text)
+        assert not any(row.startswith("Python ") for row in before.rows)
+        client.post("/agent/readiness-quizzes/1/submit", data={f"answer_{i}": "A" for i in range(1, 21)})
+        result = client.get("/ai-learning-coach?result_id=1")
+        assert "Mark skill complete" in result.text
+        from html.parser import HTMLParser
+        class CompletionAction(HTMLParser):
+            action = None
+            fields = {}
+            inside = False
+            def handle_starttag(self, tag, attrs):
+                values = dict(attrs)
+                if tag == "form" and (values.get("action") or "").startswith("/agent/readiness-quizzes/"):
+                    self.action = values["action"]
+                    self.inside = True
+                elif self.inside and tag == "input":
+                    self.fields[values["name"]] = values.get("value", "")
+            def handle_endtag(self, tag):
+                if tag == "form": self.inside = False
+        form = CompletionAction()
+        form.feed(result.text)
+        assert form.action is not None
+        response = client.post(form.action, data=form.fields)
+        assert "Python marked complete." in response.text
+        after = SkillTableParser()
+        after.feed(client.get("/profile").text)
+        assert any("Python Basic 0" in row for row in after.rows)
+
+
+def test_prior_pass_remains_eligible_after_later_failure_and_stale_form_is_rejected(tmp_path):
+    with TestClient(create_app(database_path=tmp_path / "quiz-prior-pass.db", quiz_provider=FakeQuizProvider())) as client:
+        client.post("/agent/readiness-quizzes")
+        client.post("/agent/readiness-quizzes/1/submit", data={f"answer_{i}": "A" for i in range(1, 21)})
+        client.post("/agent/readiness-quizzes")
+        client.post("/agent/readiness-quizzes/2/submit", data={f"answer_{i}": "B" for i in range(1, 21)})
+        current = client.get("/ai-learning-coach?result_id=2")
+        assert "Not ready" in current.text
+        assert "Mark skill complete" in current.text
+        forged = client.post("/agent/readiness-quizzes/results/1/complete", data={
+            "goal_id": "1", "skill_id": "430", "step_incarnation": "0" * 32,
+        }, follow_redirects=False)
+        assert forged.status_code == 409
+        assert not forged.headers.get("location", "").endswith("completed_skill=Python")
 
 
 def test_readiness_requires_overall_and_every_level_threshold(tmp_path):
