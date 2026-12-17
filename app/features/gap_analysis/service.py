@@ -6,9 +6,9 @@ from sqlalchemy.orm import Session
 
 from app.features.agent import (
     GoalSkillSuggestionError,
-    GoalSkillSuggestionProvider,
     suggest_goal_skill_ids,
 )
+from app.features.agent.providers.goal_skills import GoalSkillSuggestionProvider
 from app.features.gap_analysis.errors import UnknownGoalSkillError
 from app.features.gap_analysis.models import GoalRequirementSet, GoalSkill
 from app.features.gap_analysis.repository import (

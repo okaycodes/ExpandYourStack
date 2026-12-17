@@ -7,9 +7,9 @@ from app.features.agent.responses import learning_coach_response
 from app.features.skill_catalog import SkillGraph, get_skill_graph
 
 from app.features.agent.dependencies import get_practice_provider
-from app.features.agent.practice_provider import PracticeProvider
+from app.features.agent.providers.practice import PracticeProvider
 from app.features.agent.dependencies import get_quiz_provider
-from app.features.agent.quiz_provider import QuizProvider
+from app.features.agent.providers.quiz import QuizProvider
 
 router = APIRouter()
 

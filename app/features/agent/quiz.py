@@ -7,7 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.features.agent.models import ReadinessQuiz, ReadinessQuizQuestion, ReadinessQuizResult
-from app.features.agent.quiz_provider import QuizCredentialsUnavailable, QuizProvider
+from app.features.agent.providers.quiz import QuizCredentialsUnavailable, QuizProvider
 from app.features.agent.schemas import (
     PracticeSkillContext,
     ReadinessQuizContent,

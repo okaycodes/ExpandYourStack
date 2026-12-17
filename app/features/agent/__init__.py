@@ -2,7 +2,7 @@
 
 from app.features.agent.dependencies import get_goal_skill_suggestion_provider
 from app.features.agent.errors import GoalSkillSuggestionError
-from app.features.agent.provider import (
+from app.features.agent.providers.goal_skills import (
     GoalSkillSuggestionProvider,
     OpenAIGoalSkillSuggestionProvider,
 )

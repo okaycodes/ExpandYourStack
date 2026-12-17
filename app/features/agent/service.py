@@ -1,5 +1,5 @@
 from app.features.agent.errors import GoalSkillSuggestionError
-from app.features.agent.provider import GoalSkillSuggestionProvider
+from app.features.agent.providers.goal_skills import GoalSkillSuggestionProvider
 from app.features.skill_catalog import Skill
 
 

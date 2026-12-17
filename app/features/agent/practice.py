@@ -1,7 +1,7 @@
 import asyncio
 
 from openai import OpenAIError
-from app.features.agent.practice_provider import PracticeProvider, PracticeCredentialsUnavailable
+from app.features.agent.providers.practice import PracticeProvider, PracticeCredentialsUnavailable
 from app.features.agent.schemas import PracticeContent, PracticeContext, PracticeSkillContext
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError

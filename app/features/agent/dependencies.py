@@ -1,6 +1,6 @@
 from fastapi import Request
 
-from app.features.agent.provider import GoalSkillSuggestionProvider
+from app.features.agent.providers.goal_skills import GoalSkillSuggestionProvider
 
 
 def get_goal_skill_suggestion_provider(
@@ -9,14 +9,14 @@ def get_goal_skill_suggestion_provider(
     return request.app.state.goal_skill_suggestion_provider
 
 
-from app.features.agent.practice_provider import PracticeProvider
+from app.features.agent.providers.practice import PracticeProvider
 
 
 def get_practice_provider(request: Request) -> PracticeProvider:
     return request.app.state.practice_provider
 
 
-from app.features.agent.quiz_provider import QuizProvider
+from app.features.agent.providers.quiz import QuizProvider
 
 
 def get_quiz_provider(request: Request) -> QuizProvider:
