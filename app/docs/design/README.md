@@ -88,6 +88,7 @@ Follow [profile.png](profile.png) for the My Skill Profile heading, four summary
 
 - Keep the practice challenge as the primary AI Learning Coach card. Link to Readiness quiz from a separate compact card below it; the quiz questions and results live on their own Coach page.
 - Put the Generate or Regenerate quiz action in the top-right of the quiz card title row, using the same normal-flow flex alignment as the challenge header.
+- When a quiz already exists, make Regenerate open a confirmation modal explaining that a new 20-question quiz becomes current while the existing quiz and any submitted result remain in Readiness quiz history. Generate only after confirmation.
 - Show saved quiz and result history in a native collapsed accordion with a compact, horizontally scrollable table, matching Practice history.
 
 ## Implementation guidance

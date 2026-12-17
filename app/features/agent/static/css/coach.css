@@ -381,17 +381,17 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.practice-actions + dialog {
+.practice-confirmation-dialog {
   width: min(32rem, calc(100% - 2rem));
   padding: 1.5rem;
   border: 1px solid var(--border);
   border-radius: 1rem;
   color: inherit;
 }
-.practice-actions + dialog h2 {
+.practice-confirmation-dialog h2 {
   text-align: center;
 }
-.practice-actions + dialog::backdrop {
+.practice-confirmation-dialog::backdrop {
   background: #10244780;
 }
 .practice-dialog-actions {
